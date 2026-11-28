@@ -16,7 +16,7 @@ namespace ChasseGalerie
 
         static readonly FieldInfo k_Grabbed = typeof(Oar).GetField("_isGrabbed", k_Fields);
         static readonly FieldInfo k_Interactor = typeof(Oar).GetField("_interactor", k_Fields);
-        static readonly FieldInfo k_TargetRotation = typeof(Oar).GetField("_targetRotation", k_Fields);
+        static readonly FieldInfo k_TargetRotation = typeof(Oar).GetField("_targetLocalRotation", k_Fields);
         static readonly FieldInfo k_Grip = typeof(Oar).GetField("grip", k_Fields);
         static readonly FieldInfo k_Handle = typeof(Oar).GetField("handle", k_Fields);
         static readonly FieldInfo k_Pivot = typeof(Oar).GetField("pivot", k_Fields);
@@ -101,7 +101,7 @@ namespace ChasseGalerie
                 var oarWorld = oar.transform.position;
                 var oarCanoe = _canoe.InverseTransformPoint(oarWorld);
                 var oarLocal = Quaternion.Inverse(_canoe.rotation) * oar.transform.rotation;
-                var targetLocal = Quaternion.Inverse(_canoe.rotation) * target;
+                var targetLocal = target;
 
                 _line.Clear();
                 Append(phase);
