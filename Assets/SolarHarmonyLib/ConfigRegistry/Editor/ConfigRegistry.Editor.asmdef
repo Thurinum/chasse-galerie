@@ -1,0 +1,19 @@
+{
+    "name": "ConfigRegistry.Editor",
+    "references": [
+        "GUID:56b18d6775f1452e867bbd51985a54ac",
+        "GUID:5fd66a224615de3478ea1a23e7e87a2b",
+        "GUID:bb2b36e553b3dcb4f83b3babae58fa1a"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
