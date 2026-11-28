@@ -1,0 +1,45 @@
+# XR Simulator Testing
+
+Open `Assets/Scenes/Canoe.unity` and press Play. The project's XR Interaction Simulator starts automatically when no headset is connected.
+
+## Simulator controls
+
+| Input | Action |
+| --- | --- |
+| `Tab` | Cycle the simulated device |
+| `[` / `]` | Manipulate the left / right controller |
+| `H` | Manipulate the headset |
+| `WASD` | Translate the selected device |
+| `Q` / `E` | Move the selected device down / up |
+| Arrow keys | Rotate the selected device |
+| Right mouse + mouse | Toggle mouse rotation and rotate |
+| `Backquote` (`` ` ``) | Cycle the controller quick action |
+| `Space` | Hold the current quick action |
+| `R` | Reset the selected device |
+| `Y` | Open the input selection menu |
+| `X` | Open the action menu |
+
+The current device, quick action, and bindings are shown in the simulator overlay.
+
+## Grabbing and paddling
+
+1. Press `Tab` until the left or right controller is selected.
+2. Move it to an oar `Grip` with `WASD` and `Q/E`.
+3. Make sure the quick action is `Trigger` (cycle with `` ` ``).
+4. Hold `Space` to grab the oar.
+5. Keep `Space` held and move the controller fore/aft with `WASD`. The oar is a jointed Rigidbody anchored at the oarlock.
+6. Release `Space` to let go.
+
+The canoe stays still at start. The first paddle stroke engages the automatic forward flight. Pull the left oar back to turn left; pull the right oar back to turn right.
+
+If `Trigger` does not grab, cycle to `Grip` with `` ` `` and try again.
+
+## Strings
+
+Move the selected controller to a string `Grip` at the side of the canoe, hold `Space`, then move the controller down to climb or up to descend. Release `Space` to let go.
+
+## Oar pivot
+
+Each oar has an oar-side `Pivot` child on the shaft and a boat-side `Oarlock_L` / `Oarlock_R` point under the canoe. Move `Pivot` along the oar shaft to control where the oar attaches. The joint pulls the oar so its `Pivot` meets the fixed oarlock in Play mode.
+
+The oars are detached from the hull transform at runtime so PhysX does not double-transform them; the ConfigurableJoint keeps them anchored to the canoe.
