@@ -26,6 +26,6 @@ A healthy grab has `parent=Canoe`, `lossyScale=(1,1,1)`, no `REPARENT`/`SCALE`/`
 ## Removing it
 
 1. Delete the `DEBUG_OarTelemetry` GameObject from `Assets/Scenes/Canoe.unity`.
-2. Delete `Assets/ChasseGalerie/Scripts/Diagnostics/OarTelemetry.cs` (and its `.meta`).
+2. Delete `Assets/ChasseGalerie/Diagnostics/OarTelemetry.cs` (and its `.meta`).
 
 Nothing else references it, so no other scene or script changes are needed.

@@ -2,8 +2,8 @@
 
 All gameplay tuning values live in one asset instead of on scene components.
 
-- Registry asset: `Assets/ChasseGalerie/Settings/GameConfig.asset`
-- Config assets: `Assets/ChasseGalerie/Settings/Configs/`
+- Registry asset: `Assets/Settings/_ChasseGalerie/GameConfig.asset`
+- Config assets: `Assets/Settings/_ChasseGalerie/Configs/`
 - Framework: `Assets/SolarHarmonyLib/ConfigRegistry` (copied from Shape the State)
 
 ## Editing
@@ -27,9 +27,9 @@ Both oars share `OarConfig`, both strings share `CanoeTetherConfig`.
 
 ## Adding a config
 
-1. Add a `ScriptableObject` subclass in `Assets/ChasseGalerie/Scripts/Config/`, one class per file named after the class.
+1. Add a `ScriptableObject` subclass in `Assets/ChasseGalerie/Config/`, one class per file named after the class.
 2. Mark it `[RegisterConfig("Canoe")]` (the string is the category chip).
-3. Compile. The asset is created in `Assets/ChasseGalerie/Settings/Configs/` and added to the registry automatically. If it does not appear, run `Solar Harmony/Config Registry/Rebuild Config Assets`.
+3. Compile. The asset is created in `Assets/Settings/_ChasseGalerie/Configs/` and added to the registry automatically. If it does not appear, run `Solar Harmony/Config Registry/Rebuild Config Assets`.
 4. Inject it where needed with `[Inject]`.
 
 Do not add entries to `GameConfig.asset` by hand and do not rename config asset files manually; the sync handles both.
