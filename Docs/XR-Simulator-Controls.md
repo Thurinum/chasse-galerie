@@ -47,3 +47,5 @@ Move the selected controller to a string `Grip` at the side of the canoe, press 
 Each oar has an oar-side `Pivot` child on the shaft and a boat-side `Oarlock_L` / `Oarlock_R` point under the canoe. Move `Pivot` along the oar shaft to control where the oar attaches. The joint pulls the oar so its `Pivot` meets the fixed oarlock in Play mode.
 
 The oars are detached from the hull transform at runtime so PhysX does not double-transform them; the ConfigurableJoint keeps them anchored to the canoe.
+
+The oar is a physical lever with only light angular damping, not water resistance. Its blade applies air drag to the canoe; the oar itself is not dragged through water. The hull has no physics collider, and the oar grab colliders explicitly ignore the other oar and the string grips so grab volumes cannot cause collision-driven spins.
