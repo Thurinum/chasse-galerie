@@ -211,11 +211,11 @@ namespace ChasseGalerie
 
             if (force.sqrMagnitude > 0.0001f)
             {
-                var forward = _canoe.Body.transform.forward;
-                var thrust = Vector3.Project(force, forward);
+                var body = _canoe.Body;
+                var yawTorque = Vector3.up * Vector3.Cross(bladePosition - body.worldCenterOfMass, force).y;
 
-                _canoe.ApplyForce(thrust, _canoe.Body.worldCenterOfMass);
-                _canoe.ApplyForce(force - thrust, bladePosition);
+                _canoe.ApplyForce(force, body.worldCenterOfMass);
+                _canoe.ApplyTorque(yawTorque);
                 _propulsion.Engage();
             }
         }

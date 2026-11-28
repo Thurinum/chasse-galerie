@@ -71,8 +71,11 @@ namespace ChasseGalerie
                 -_config.MaxPitch * Mathf.Deg2Rad,
                 _config.MaxPitch * Mathf.Deg2Rad);
 
-            var roll = Mathf.DeltaAngle(0f, transform.eulerAngles.z) * Mathf.Deg2Rad;
-            var pitch = Mathf.DeltaAngle(0f, transform.eulerAngles.x) * Mathf.Deg2Rad;
+            var yawRotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
+            var localRotation = Quaternion.Inverse(yawRotation) * transform.rotation;
+            var localEuler = localRotation.eulerAngles;
+            var roll = Mathf.DeltaAngle(0f, localEuler.z) * Mathf.Deg2Rad;
+            var pitch = Mathf.DeltaAngle(0f, localEuler.x) * Mathf.Deg2Rad;
 
             var rollAcceleration = (targetBank - roll) * _config.BankSpring - localAngularVelocity.z * _config.BankDamping;
             var pitchAcceleration = (targetPitch - pitch) * _config.PitchSpring - localAngularVelocity.x * _config.PitchDamping;

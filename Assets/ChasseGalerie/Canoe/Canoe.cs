@@ -37,5 +37,10 @@ namespace ChasseGalerie
         {
             _body.AddForceAtPosition(force, worldPoint, ForceMode.Force);
         }
+
+        public void ApplyTorque(Vector3 torque)
+        {
+            _body.AddTorque(torque, ForceMode.Force);
+        }
     }
 }
