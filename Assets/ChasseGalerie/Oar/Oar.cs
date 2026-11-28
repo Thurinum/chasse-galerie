@@ -18,6 +18,7 @@ namespace ChasseGalerie
         ICanoeMotion _canoe;
         ICanoePropulsion _propulsion;
         OarConfig _config;
+        PaddleMotionConfig _motion;
 
         Rigidbody _body;
         Vector3 _restLocalPosition;
@@ -37,11 +38,12 @@ namespace ChasseGalerie
         IXRSelectInteractor _interactor;
 
         [Inject]
-        void Construct(ICanoeMotion canoe, ICanoePropulsion propulsion, OarConfig config)
+        void Construct(ICanoeMotion canoe, ICanoePropulsion propulsion, OarConfig config, PaddleMotionConfig motion)
         {
             _canoe = canoe;
             _propulsion = propulsion;
             _config = config;
+            _motion = motion;
         }
 
         void Awake()
@@ -199,12 +201,13 @@ namespace ChasseGalerie
             var bladeNormal = Vector3.ProjectOnPlane(transform.right, Vector3.up);
 
             if (bladeNormal.sqrMagnitude < 0.0001f)
-                bladeNormal = transform.right;
+                return;
 
             bladeNormal.Normalize();
             var normalSpeed = Vector3.Dot(_smoothedBladeVelocity, bladeNormal);
-            var dragForce = -bladeNormal * (normalSpeed * Mathf.Abs(normalSpeed) * _config.BladeDrag);
-            var force = Vector3.ClampMagnitude(dragForce, _config.MaxBladeForce);
+            var normalForce = _motion.BladeGrip * normalSpeed
+                + _motion.BladeDrag * normalSpeed * Mathf.Abs(normalSpeed);
+            var force = Vector3.ClampMagnitude(-bladeNormal * normalForce, _motion.MaxBladeForce);
 
             if (force.sqrMagnitude > 0.0001f)
             {

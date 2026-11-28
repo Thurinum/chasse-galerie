@@ -18,12 +18,6 @@ namespace ChasseGalerie
         [Tooltip("Hand poses farther than this from the canoe are ignored instead of dragging the oar.")]
         [Min(0.1f)] public float MaxHandDistance = 3f;
 
-        [Tooltip("Strength of the air push the blade applies to the canoe.")]
-        [Min(0f)] public float BladeDrag = 60f;
-
-        [Tooltip("Maximum force the blade can apply to the canoe.")]
-        [Min(0f)] public float MaxBladeForce = 2500f;
-
         [Tooltip("How quickly the blade force responds to a stroke.")]
         [Min(0.01f)] public float BladeVelocitySmoothing = 14f;
     }
