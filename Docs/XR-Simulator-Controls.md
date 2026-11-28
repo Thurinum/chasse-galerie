@@ -50,4 +50,4 @@ The oar is a kinematic hand-driven lever, not a dynamic body. Its blade applies 
 
 ## Tuning
 
-Every tuning value (oar, canoe inertia, flight, strings) is in `Assets/Settings/_ChasseGalerie/GameConfig.asset`. See `Docs/Config.md`.
+Every tuning value (oar, canoe inertia, flight, strings) is in `Assets/_ChasseGalerie/Settings/GameConfig.asset`. See `Docs/Config.md`.
