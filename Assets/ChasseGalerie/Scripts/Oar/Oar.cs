@@ -30,6 +30,7 @@ namespace ChasseGalerie
 
         Rigidbody _body;
         Vector3 _restLocalPosition;
+        Vector3 _restLocalScale;
         Quaternion _restLocalRotation;
         Vector3 _handleLocal;
         Vector3 _pivotLocal;
@@ -60,9 +61,16 @@ namespace ChasseGalerie
             _body.collisionDetectionMode = CollisionDetectionMode.Discrete;
 
             if (grip != null)
+            {
                 grip.movementType = XRBaseInteractable.MovementType.Instantaneous;
+                grip.trackPosition = false;
+                grip.trackRotation = false;
+                grip.trackScale = false;
+                grip.addDefaultGrabTransformers = false;
+            }
 
             _restLocalPosition = transform.localPosition;
+            _restLocalScale = transform.localScale;
             _restLocalRotation = transform.localRotation;
             _handleLocal = handle.localPosition;
             _pivotLocal = pivot.localPosition;
@@ -139,6 +147,8 @@ namespace ChasseGalerie
         void LateUpdate()
         {
             var deltaTime = Time.deltaTime;
+
+            transform.localScale = _restLocalScale;
 
             if (_hasTarget)
             {
