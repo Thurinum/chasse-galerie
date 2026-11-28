@@ -6,20 +6,25 @@ using Zenject;
 
 namespace ChasseGalerie
 {
+    [RequireComponent(typeof(Rigidbody))]
     public sealed class Oar : MonoBehaviour
     {
         [SerializeField] XRGrabInteractable grip;
+        [SerializeField] Transform handle;
+        [SerializeField] Transform pivot;
+        [SerializeField] Transform oarlock;
         [SerializeField] Transform bladeTip;
 
         [Header("Rotation Limits")]
         [SerializeField, Min(0f)] float maxSweepAngle = 55f;
         [SerializeField] float minPitchAngle = -25f;
         [SerializeField] float maxPitchAngle = 55f;
-        [SerializeField, Min(0f)] float followDegreesPerSecond = 900f;
-        [SerializeField, Min(0f)] float returnDegreesPerSecond = 120f;
 
-        [Header("Grip")]
-        [SerializeField, Min(0f)] float releaseDistance = 0.5f;
+        [Header("Hand Follow")]
+        [SerializeField, Min(0f)] float followSpring = 60f;
+        [SerializeField, Min(0f)] float followDamping = 20f;
+        [SerializeField, Min(0f)] float maxFollowTorque = 40f;
+        [SerializeField, Min(0f)] float releaseDistance = 0.75f;
 
         [Header("Blade")]
         [SerializeField, Min(0f)] float bladeDrag = 25f;
@@ -36,10 +41,13 @@ namespace ChasseGalerie
         ICanoePropulsion _propulsion;
         IPlayerCharacter _player;
 
+        Rigidbody _body;
+        ConfigurableJoint _joint;
+
         Quaternion _restLocalRotation;
-        Vector3 _previousBladePosition;
+        Vector3 _restHandleDirectionLocal;
+        Quaternion _targetRotation;
         Vector3 _smoothedBladeVelocity;
-        bool _hasBladeSample;
         bool _isGrabbed;
         IXRSelectInteractor _interactor;
         float _hapticTimer;
@@ -54,7 +62,50 @@ namespace ChasseGalerie
 
         void Awake()
         {
+            _body = GetComponent<Rigidbody>();
+            _body.useGravity = false;
+            _body.interpolation = RigidbodyInterpolation.Interpolate;
+            _body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
+            _body.maxAngularVelocity = 10f;
+
             _restLocalRotation = transform.localRotation;
+            _restHandleDirectionLocal = transform.parent.InverseTransformDirection(
+                (handle.position - pivot.position).normalized);
+
+            _body.centerOfMass = transform.InverseTransformPoint((handle.position + bladeTip.position) * 0.5f);
+
+            var length = Vector3.Distance(handle.position, bladeTip.position);
+            var inertia = _body.mass * length * length / 12f;
+            _body.inertiaTensor = new Vector3(inertia, inertia, 0.5f);
+            _body.inertiaTensorRotation = Quaternion.identity;
+
+            _targetRotation = transform.rotation;
+        }
+
+        void Start()
+        {
+            transform.SetParent(null, true);
+
+            _joint = gameObject.AddComponent<ConfigurableJoint>();
+            _joint.connectedBody = _canoe.Body;
+            _joint.autoConfigureConnectedAnchor = false;
+            _joint.anchor = transform.InverseTransformPoint(pivot.position);
+            _joint.connectedAnchor = _canoe.Body.transform.InverseTransformPoint(oarlock.position);
+
+            _joint.xMotion = ConfigurableJointMotion.Locked;
+            _joint.yMotion = ConfigurableJointMotion.Locked;
+            _joint.zMotion = ConfigurableJointMotion.Locked;
+            _joint.angularXMotion = ConfigurableJointMotion.Free;
+            _joint.angularYMotion = ConfigurableJointMotion.Free;
+            _joint.angularZMotion = ConfigurableJointMotion.Free;
+
+            _joint.projectionMode = JointProjectionMode.PositionAndRotation;
+            _joint.projectionDistance = 0.1f;
+            _joint.projectionAngle = 10f;
+            _joint.enableCollision = false;
+            _joint.enablePreprocessing = true;
+            _joint.breakForce = Mathf.Infinity;
+            _joint.breakTorque = Mathf.Infinity;
         }
 
         void OnEnable()
@@ -79,7 +130,7 @@ namespace ChasseGalerie
         {
             _isGrabbed = true;
             _interactor = args.interactorObject;
-            _hasBladeSample = false;
+            _smoothedBladeVelocity = Vector3.zero;
         }
 
         void OnSelectExited(SelectExitEventArgs args)
@@ -96,16 +147,14 @@ namespace ChasseGalerie
 
         void Update()
         {
-            if (grip == null || bladeTip == null)
+            if (grip == null || handle == null || pivot == null || oarlock == null || bladeTip == null)
                 return;
-
-            var deltaTime = Time.deltaTime;
 
             if (_isGrabbed && _interactor != null)
             {
                 var handPosition = _interactor.transform.position;
 
-                if ((handPosition - grip.transform.position).sqrMagnitude > releaseDistance * releaseDistance)
+                if ((handPosition - handle.position).sqrMagnitude > releaseDistance * releaseDistance)
                 {
                     var interactor = _interactor;
                     _isGrabbed = false;
@@ -113,50 +162,39 @@ namespace ChasseGalerie
 
                     if (grip.interactionManager != null)
                         grip.interactionManager.SelectExit(interactor, grip);
-
-                    ReturnToRest(deltaTime);
+                }
+                else
+                {
+                    UpdateTargetRotation(handPosition);
+                    ApplyHaptics(Time.deltaTime);
                     return;
                 }
-
-                RotateTowardsHand(handPosition, deltaTime);
-                SampleBladeVelocity(deltaTime);
-                ApplyHaptics(deltaTime);
-                return;
             }
 
-            ReturnToRest(deltaTime);
-            _hasBladeSample = false;
+            _targetRotation = _canoe.Body.transform.rotation * _restLocalRotation;
             _smoothedBladeVelocity = Vector3.zero;
         }
 
         void FixedUpdate()
         {
-            if (!_isGrabbed || _interactor == null || !_hasBladeSample)
+            if (_canoe == null || _body == null)
                 return;
 
-            var bladePosition = bladeTip.position;
-            var bladeNormal = transform.right;
-            var normalSpeed = Vector3.Dot(_smoothedBladeVelocity, bladeNormal);
-            var dragForce = -bladeNormal * (normalSpeed * Mathf.Abs(normalSpeed) * bladeDrag);
-            var force = Vector3.ClampMagnitude(dragForce, maxBladeForce);
-
-            if (force.sqrMagnitude > 0.0001f)
-            {
-                _canoe.ApplyForce(force, bladePosition);
-                _propulsion.Engage();
-            }
+            ApplyFollowTorque();
+            ApplyBladeForce();
         }
 
-        void RotateTowardsHand(Vector3 handPosition, float deltaTime)
+        void UpdateTargetRotation(Vector3 handPosition)
         {
-            var pivotLocal = transform.localPosition;
-            var handLocal = transform.parent.InverseTransformPoint(handPosition);
+            var canoeRotation = _canoe.Body.transform.rotation;
+            var handLocal = _canoe.Body.transform.InverseTransformPoint(handPosition);
+            var pivotLocal = _canoe.Body.transform.InverseTransformPoint(pivot.position);
             var toHand = handLocal - pivotLocal;
 
             if (toHand.sqrMagnitude < 0.0001f)
                 return;
 
-            var inboard = (_restLocalRotation * Vector3.forward).normalized;
+            var inboard = _restHandleDirectionLocal;
             var forward = Vector3.ProjectOnPlane(Vector3.forward, inboard);
 
             if (forward.sqrMagnitude < 0.0001f)
@@ -174,30 +212,53 @@ namespace ChasseGalerie
                             + forward * (Mathf.Cos(pitch) * Mathf.Sin(yaw))
                             + Vector3.up * Mathf.Sin(pitch);
 
-            var targetRotation = Quaternion.LookRotation(direction, Vector3.up);
-            transform.localRotation = Quaternion.RotateTowards(
-                transform.localRotation,
-                targetRotation,
-                followDegreesPerSecond * deltaTime);
+            var targetLocal = Quaternion.FromToRotation(_restHandleDirectionLocal, direction) * _restLocalRotation;
+            _targetRotation = canoeRotation * targetLocal;
         }
 
-        void SampleBladeVelocity(float deltaTime)
+        void ApplyFollowTorque()
         {
-            var bladePosition = bladeTip.position;
+            var delta = _targetRotation * Quaternion.Inverse(_body.rotation);
+            delta.ToAngleAxis(out var angle, out var axis);
 
-            if (!_hasBladeSample)
+            if (angle > 180f)
+                angle -= 360f;
+
+            var torque = axis * (angle * Mathf.Deg2Rad * followSpring) - _body.angularVelocity * followDamping;
+            torque = Vector3.ClampMagnitude(torque, maxFollowTorque);
+
+            if (torque.sqrMagnitude > 0.0001f)
+                _body.AddTorque(torque, ForceMode.Force);
+        }
+
+        void ApplyBladeForce()
+        {
+            if (!_isGrabbed || _interactor == null)
             {
-                _previousBladePosition = bladePosition;
-                _hasBladeSample = true;
+                _smoothedBladeVelocity = Vector3.zero;
                 return;
             }
 
-            var bladeVelocity = (bladePosition - _previousBladePosition) / deltaTime;
-            _previousBladePosition = bladePosition;
-
-            var relativeVelocity = bladeVelocity - _canoe.GetPointVelocity(bladePosition);
-            var blend = 1f - Mathf.Exp(-bladeVelocitySmoothing * deltaTime);
+            var bladePosition = bladeTip.position;
+            var relativeVelocity = _body.GetPointVelocity(bladePosition) - _canoe.GetPointVelocity(bladePosition);
+            var blend = 1f - Mathf.Exp(-bladeVelocitySmoothing * Time.fixedDeltaTime);
             _smoothedBladeVelocity = Vector3.Lerp(_smoothedBladeVelocity, relativeVelocity, blend);
+
+            var bladeNormal = Vector3.ProjectOnPlane(transform.right, Vector3.up);
+
+            if (bladeNormal.sqrMagnitude < 0.0001f)
+                bladeNormal = transform.right;
+
+            bladeNormal.Normalize();
+            var normalSpeed = Vector3.Dot(_smoothedBladeVelocity, bladeNormal);
+            var dragForce = -bladeNormal * (normalSpeed * Mathf.Abs(normalSpeed) * bladeDrag);
+            var force = Vector3.ClampMagnitude(dragForce, maxBladeForce);
+
+            if (force.sqrMagnitude > 0.0001f)
+            {
+                _canoe.ApplyForce(force, bladePosition);
+                _propulsion.Engage();
+            }
         }
 
         void ApplyHaptics(float deltaTime)
@@ -217,14 +278,6 @@ namespace ChasseGalerie
                 hapticAmplitude * Mathf.Clamp01(intensity / maxBladeForce),
                 hapticDuration);
             _hapticTimer = hapticInterval;
-        }
-
-        void ReturnToRest(float deltaTime)
-        {
-            transform.localRotation = Quaternion.RotateTowards(
-                transform.localRotation,
-                _restLocalRotation,
-                returnDegreesPerSecond * deltaTime);
         }
     }
 }

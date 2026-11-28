@@ -11,6 +11,7 @@ namespace ChasseGalerie
 
         public Rigidbody Body => _body;
 
+
         void Awake()
         {
             _body = GetComponent<Rigidbody>();
