@@ -16,7 +16,7 @@ namespace ChasseGalerie
         [SerializeField] Transform bladeTip;
 
         [Header("Rotation Limits")]
-        [SerializeField, Min(0f)] float maxSweepAngle = 55f;
+        [SerializeField, Min(0f)] float maxSweepAngle = 85f;
         [SerializeField] float minPitchAngle = -25f;
         [SerializeField] float maxPitchAngle = 55f;
 
@@ -24,7 +24,6 @@ namespace ChasseGalerie
         [SerializeField, Min(0f)] float followSpring = 60f;
         [SerializeField, Min(0f)] float followDamping = 20f;
         [SerializeField, Min(0f)] float maxFollowTorque = 40f;
-        [SerializeField, Min(0f)] float releaseDistance = 0.75f;
 
         [Header("Blade")]
         [SerializeField, Min(0f)] float bladeDrag = 25f;
@@ -152,23 +151,9 @@ namespace ChasseGalerie
 
             if (_isGrabbed && _interactor != null)
             {
-                var handPosition = _interactor.transform.position;
-
-                if ((handPosition - handle.position).sqrMagnitude > releaseDistance * releaseDistance)
-                {
-                    var interactor = _interactor;
-                    _isGrabbed = false;
-                    _interactor = null;
-
-                    if (grip.interactionManager != null)
-                        grip.interactionManager.SelectExit(interactor, grip);
-                }
-                else
-                {
-                    UpdateTargetRotation(handPosition);
-                    ApplyHaptics(Time.deltaTime);
-                    return;
-                }
+                UpdateTargetRotation(_interactor.transform.position);
+                ApplyHaptics(Time.deltaTime);
+                return;
             }
 
             _targetRotation = _canoe.Body.transform.rotation * _restLocalRotation;
@@ -212,7 +197,7 @@ namespace ChasseGalerie
                             + forward * (Mathf.Cos(pitch) * Mathf.Sin(yaw))
                             + Vector3.up * Mathf.Sin(pitch);
 
-            var targetLocal = Quaternion.FromToRotation(_restHandleDirectionLocal, direction) * _restLocalRotation;
+            var targetLocal = Quaternion.LookRotation(direction, Vector3.up);
             _targetRotation = canoeRotation * targetLocal;
         }
 
