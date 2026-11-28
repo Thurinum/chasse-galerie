@@ -9,22 +9,28 @@ namespace ChasseGalerie
         [Tooltip("Desk: short half-arm strokes. Realistic: full-body strokes with room to move.")]
         public PaddleMotionPreset Preset = PaddleMotionPreset.Desk;
 
-        [Tooltip("Desk preset: constant blade grip in newtons per meter per second.")]
+        [Tooltip("Scales hand speed into the effective stroke speed used for force.")]
+        [Min(0f)] public float StrokeGain = 4.8f;
+
+        [Tooltip("Moment arm in meters used to turn the canoe from the difference between the two oars.")]
+        [Min(0f)] public float SteerArm = 1f;
+
+        [Tooltip("Desk preset: constant stroke grip in newtons per meter per second.")]
         [Min(0f)] public float DeskBladeGrip = 1200f;
 
-        [Tooltip("Desk preset: quadratic blade drag.")]
+        [Tooltip("Desk preset: quadratic stroke drag.")]
         [Min(0f)] public float DeskBladeDrag = 120f;
 
-        [Tooltip("Desk preset: maximum blade force.")]
+        [Tooltip("Desk preset: maximum stroke force.")]
         [Min(0f)] public float DeskMaxBladeForce = 4000f;
 
-        [Tooltip("Realistic preset: constant blade grip in newtons per meter per second.")]
+        [Tooltip("Realistic preset: constant stroke grip in newtons per meter per second.")]
         [Min(0f)] public float RealisticBladeGrip = 300f;
 
-        [Tooltip("Realistic preset: quadratic blade drag.")]
+        [Tooltip("Realistic preset: quadratic stroke drag.")]
         [Min(0f)] public float RealisticBladeDrag = 60f;
 
-        [Tooltip("Realistic preset: maximum blade force.")]
+        [Tooltip("Realistic preset: maximum stroke force.")]
         [Min(0f)] public float RealisticMaxBladeForce = 2500f;
 
         public float BladeGrip => Preset == PaddleMotionPreset.Desk ? DeskBladeGrip : RealisticBladeGrip;

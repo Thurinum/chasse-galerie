@@ -29,11 +29,11 @@ namespace ChasseGalerie
         Vector3 _smoothedHandLocal;
         Vector3 _targetLocalPosition;
         Quaternion _targetLocalRotation;
-        Vector3 _previousBladePosition;
-        Vector3 _smoothedBladeVelocity;
+        Vector3 _previousHandLocal;
+        Vector3 _smoothedHandVelocity;
         bool _hasSmoothedHand;
         bool _hasTarget;
-        bool _hasBladeSample;
+        bool _hasHandSample;
         bool _isGrabbed;
         IXRSelectInteractor _interactor;
 
@@ -96,8 +96,8 @@ namespace ChasseGalerie
             _interactor = args.interactorObject;
             _smoothedHandLocal = _canoe.Body.transform.InverseTransformPoint(handle.position);
             _hasSmoothedHand = true;
-            _hasBladeSample = false;
-            _smoothedBladeVelocity = Vector3.zero;
+            _hasHandSample = false;
+            _smoothedHandVelocity = Vector3.zero;
         }
 
         void OnSelectExited(SelectExitEventArgs args)
@@ -112,6 +112,8 @@ namespace ChasseGalerie
             _interactor = null;
             _hasTarget = false;
             _hasSmoothedHand = false;
+            _hasHandSample = false;
+            _smoothedHandVelocity = Vector3.zero;
         }
 
         void Update()
@@ -173,51 +175,48 @@ namespace ChasseGalerie
         {
             if (!_isGrabbed || _interactor == null)
             {
-                _hasBladeSample = false;
-                _smoothedBladeVelocity = Vector3.zero;
+                _hasHandSample = false;
+                _smoothedHandVelocity = Vector3.zero;
                 return;
             }
 
-            var bladePosition = bladeTip.position;
+            var canoe = _canoe.Body.transform;
+            var handLocal = canoe.InverseTransformPoint(_interactor.transform.position);
 
-            if (!_hasBladeSample)
+            if (!IsFinite(handLocal))
+                return;
+
+            if (!_hasHandSample)
             {
-                _previousBladePosition = bladePosition;
-                _hasBladeSample = true;
+                _previousHandLocal = handLocal;
+                _hasHandSample = true;
                 return;
             }
 
             var deltaTime = Time.fixedDeltaTime;
-            var bladeVelocity = (bladePosition - _previousBladePosition) / deltaTime;
-            _previousBladePosition = bladePosition;
+            var handVelocity = (handLocal - _previousHandLocal) / deltaTime;
+            _previousHandLocal = handLocal;
 
-            var relativeVelocity = bladeVelocity - _canoe.GetPointVelocity(bladePosition);
             var blend = 1f - Mathf.Exp(-_config.BladeVelocitySmoothing * deltaTime);
-            _smoothedBladeVelocity = Vector3.Lerp(_smoothedBladeVelocity, relativeVelocity, blend);
+            _smoothedHandVelocity = Vector3.Lerp(_smoothedHandVelocity, handVelocity, blend);
 
-            if (Vector3.Dot(_smoothedBladeVelocity, _canoe.Body.transform.forward) >= 0f)
+            var forward = canoe.forward;
+            var strokeSpeed = Vector3.Dot(_smoothedHandVelocity, forward) * _motion.StrokeGain;
+
+            if (strokeSpeed <= 0f)
                 return;
 
-            var bladeNormal = Vector3.ProjectOnPlane(transform.right, Vector3.up);
+            var magnitude = _motion.BladeGrip * strokeSpeed
+                + _motion.BladeDrag * strokeSpeed * strokeSpeed;
+            var force = forward * Mathf.Min(magnitude, _motion.MaxBladeForce);
 
-            if (bladeNormal.sqrMagnitude < 0.0001f)
-                return;
+            var body = _canoe.Body;
+            var side = Mathf.Sign(canoe.InverseTransformPoint(transform.position).x);
+            var yawTorque = canoe.up * (-side * force.magnitude * _motion.SteerArm);
 
-            bladeNormal.Normalize();
-            var normalSpeed = Vector3.Dot(_smoothedBladeVelocity, bladeNormal);
-            var normalForce = _motion.BladeGrip * normalSpeed
-                + _motion.BladeDrag * normalSpeed * Mathf.Abs(normalSpeed);
-            var force = Vector3.ClampMagnitude(-bladeNormal * normalForce, _motion.MaxBladeForce);
-
-            if (force.sqrMagnitude > 0.0001f)
-            {
-                var body = _canoe.Body;
-                var yawTorque = Vector3.up * Vector3.Cross(bladePosition - body.worldCenterOfMass, force).y;
-
-                _canoe.ApplyForce(force, body.worldCenterOfMass);
-                _canoe.ApplyTorque(yawTorque);
-                _propulsion.Engage();
-            }
+            _canoe.ApplyForce(force, body.worldCenterOfMass);
+            _canoe.ApplyTorque(yawTorque);
+            _propulsion.Engage();
         }
 
         void UpdateTarget(Vector3 handLocal)
