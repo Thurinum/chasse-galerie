@@ -193,6 +193,9 @@ namespace ChasseGalerie
             var blend = 1f - Mathf.Exp(-_config.BladeVelocitySmoothing * deltaTime);
             _smoothedBladeVelocity = Vector3.Lerp(_smoothedBladeVelocity, relativeVelocity, blend);
 
+            if (Vector3.Dot(_smoothedBladeVelocity, _canoe.Body.transform.forward) >= 0f)
+                return;
+
             var bladeNormal = Vector3.ProjectOnPlane(transform.right, Vector3.up);
 
             if (bladeNormal.sqrMagnitude < 0.0001f)
@@ -205,7 +208,11 @@ namespace ChasseGalerie
 
             if (force.sqrMagnitude > 0.0001f)
             {
-                _canoe.ApplyForce(force, bladePosition);
+                var forward = _canoe.Body.transform.forward;
+                var thrust = Vector3.Project(force, forward);
+
+                _canoe.ApplyForce(thrust, _canoe.Body.worldCenterOfMass);
+                _canoe.ApplyForce(force - thrust, bladePosition);
                 _propulsion.Engage();
             }
         }

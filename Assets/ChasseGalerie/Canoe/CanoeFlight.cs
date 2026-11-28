@@ -46,7 +46,7 @@ namespace ChasseGalerie
                 -localVelocity.z * Mathf.Abs(localVelocity.z) * _config.ForwardDrag);
             _body.AddForce(transform.TransformDirection(drag), ForceMode.Acceleration);
 
-            if (_engaged)
+            if (_engaged && _config.AutomaticCruise)
             {
                 var forwardSpeed = Vector3.Dot(velocity, transform.forward);
                 var thrust = Mathf.Clamp(

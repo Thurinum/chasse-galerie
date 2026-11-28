@@ -34,7 +34,7 @@ Grabbing works near and at range. Put the controller at the oar handle before pr
 5. Swing the controller around the oarlock with `WASD` while the trigger is toggled on. The oar grip is locked to the controller; the shaft slides through the fixed oarlock.
 6. Press `Space` again to release the trigger. The oar stays grabbed until the trigger is released.
 
-The canoe stays still at start. The first paddle stroke engages the automatic forward flight. Pull the left oar back to turn left; pull the right oar back to turn right.
+The canoe stays still at start. Push both handles toward the bow together to go straight; pushing one handle turns the canoe (left handle forward turns left, right handle forward turns right). Pulling a handle back is the recovery stroke and produces no thrust. Thrust is applied at the hull and steering at the blade, so synchronized two-oar strokes track straight.
 
 If `Trigger` does not grab, cycle to `Grip` with `` ` `` and try again.
 

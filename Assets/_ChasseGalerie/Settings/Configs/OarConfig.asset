@@ -16,6 +16,6 @@ MonoBehaviour:
   ReturnPositionSpeed: 2
   ReturnRotationSpeed: 180
   MaxHandDistance: 3
-  BladeDrag: 25
-  MaxBladeForce: 350
+  BladeDrag: 60
+  MaxBladeForce: 2500
   BladeVelocitySmoothing: 14
