@@ -20,6 +20,9 @@ namespace ChasseGalerie
         [SerializeField, Min(0f)] float returnPositionSpeed = 2f;
         [SerializeField, Min(0f)] float returnRotationSpeed = 180f;
 
+        [Header("Safety")]
+        [SerializeField, Min(0.1f)] float maxHandDistance = 3f;
+
         [Header("Blade")]
         [SerializeField, Min(0f)] float bladeDrag = 25f;
         [SerializeField, Min(0f)] float maxBladeForce = 350f;
@@ -100,7 +103,7 @@ namespace ChasseGalerie
         {
             _isGrabbed = true;
             _interactor = args.interactorObject;
-            _smoothedHandLocal = _canoe.Body.transform.InverseTransformPoint(_interactor.transform.position);
+            _smoothedHandLocal = _canoe.Body.transform.InverseTransformPoint(handle.position);
             _hasSmoothedHand = true;
             _hasBladeSample = false;
             _smoothedBladeVelocity = Vector3.zero;
@@ -129,6 +132,12 @@ namespace ChasseGalerie
             {
                 var canoe = _canoe.Body.transform;
                 var handLocal = canoe.InverseTransformPoint(_interactor.transform.position);
+
+                if (!IsFinite(handLocal) || handLocal.sqrMagnitude > maxHandDistance * maxHandDistance)
+                {
+                    _hasTarget = false;
+                    return;
+                }
 
                 if (!_hasSmoothedHand)
                 {
@@ -235,13 +244,16 @@ namespace ChasseGalerie
             var targetLocalRotation = desiredFrame * Quaternion.Inverse(restFrame) * _restLocalRotation;
             var targetLocalPosition = handLocal - targetLocalRotation * _handleLocal;
 
-            if (!float.IsFinite(targetLocalPosition.x) ||
-                !float.IsFinite(targetLocalPosition.y) ||
-                !float.IsFinite(targetLocalPosition.z))
+            if (!IsFinite(targetLocalPosition))
                 return;
 
             _targetLocalRotation = targetLocalRotation;
             _targetLocalPosition = targetLocalPosition;
+        }
+
+        static bool IsFinite(Vector3 value)
+        {
+            return float.IsFinite(value.x) && float.IsFinite(value.y) && float.IsFinite(value.z);
         }
     }
 }
