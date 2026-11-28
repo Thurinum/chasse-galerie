@@ -3,7 +3,7 @@ using UnityEngine;
 namespace ChasseGalerie
 {
     [RequireComponent(typeof(Rigidbody))]
-    public sealed class CanoeFlight : MonoBehaviour
+    public sealed class CanoeFlight : MonoBehaviour, ICanoePropulsion
     {
         [Header("Forward Motion")]
         [SerializeField, Min(0f)] float cruiseSpeed = 9f;
@@ -35,6 +35,12 @@ namespace ChasseGalerie
         [SerializeField, Min(0f)] float maxAngularSpeed = 1.2f;
 
         Rigidbody _body;
+        bool _engaged;
+
+        public void Engage()
+        {
+            _engaged = true;
+        }
 
         void Awake()
         {
@@ -57,9 +63,12 @@ namespace ChasseGalerie
                 -localVelocity.z * Mathf.Abs(localVelocity.z) * forwardDrag);
             _body.AddForce(transform.TransformDirection(drag), ForceMode.Acceleration);
 
-            var forwardSpeed = Vector3.Dot(velocity, transform.forward);
-            var thrust = Mathf.Clamp((cruiseSpeed - forwardSpeed) * 0.9f, -forwardBrake, forwardThrust);
-            _body.AddForce(transform.forward * thrust, ForceMode.Acceleration);
+            if (_engaged)
+            {
+                var forwardSpeed = Vector3.Dot(velocity, transform.forward);
+                var thrust = Mathf.Clamp((cruiseSpeed - forwardSpeed) * 0.9f, -forwardBrake, forwardThrust);
+                _body.AddForce(transform.forward * thrust, ForceMode.Acceleration);
+            }
 
             var angularDrag = new Vector3(
                 -localAngularVelocity.x * pitchDrag,

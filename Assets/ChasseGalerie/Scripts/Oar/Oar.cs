@@ -33,6 +33,7 @@ namespace ChasseGalerie
         [SerializeField, Min(0f)] float hapticInterval = 0.08f;
 
         ICanoeMotion _canoe;
+        ICanoePropulsion _propulsion;
         IPlayerCharacter _player;
 
         Quaternion _restLocalRotation;
@@ -44,9 +45,10 @@ namespace ChasseGalerie
         float _hapticTimer;
 
         [Inject]
-        void Construct(ICanoeMotion canoe, IPlayerCharacter player)
+        void Construct(ICanoeMotion canoe, ICanoePropulsion propulsion, IPlayerCharacter player)
         {
             _canoe = canoe;
+            _propulsion = propulsion;
             _player = player;
         }
 
@@ -139,7 +141,10 @@ namespace ChasseGalerie
             var force = Vector3.ClampMagnitude(dragForce, maxBladeForce);
 
             if (force.sqrMagnitude > 0.0001f)
+            {
                 _canoe.ApplyForce(force, bladePosition);
+                _propulsion.Engage();
+            }
         }
 
         void RotateTowardsHand(Vector3 handPosition, float deltaTime)
