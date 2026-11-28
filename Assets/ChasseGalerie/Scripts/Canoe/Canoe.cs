@@ -1,21 +1,30 @@
 using UnityEngine;
+using Zenject;
 
 namespace ChasseGalerie
 {
     [RequireComponent(typeof(Rigidbody))]
     public sealed class Canoe : MonoBehaviour, ICanoeMotion
     {
-        [SerializeField] Vector3 inertiaTensor = new(280f, 200f, 30f);
-
+        CanoeConfig _config;
         Rigidbody _body;
 
         public Rigidbody Body => _body;
 
+        [Inject]
+        void Construct(CanoeConfig config)
+        {
+            _config = config;
+        }
 
         void Awake()
         {
             _body = GetComponent<Rigidbody>();
-            _body.inertiaTensor = inertiaTensor;
+        }
+
+        void Start()
+        {
+            _body.inertiaTensor = _config.InertiaTensor;
             _body.inertiaTensorRotation = Quaternion.identity;
         }
 

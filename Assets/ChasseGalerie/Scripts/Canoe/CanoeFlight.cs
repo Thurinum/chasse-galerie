@@ -1,39 +1,12 @@
 using UnityEngine;
+using Zenject;
 
 namespace ChasseGalerie
 {
     [RequireComponent(typeof(Rigidbody))]
     public sealed class CanoeFlight : MonoBehaviour, ICanoePropulsion
     {
-        [Header("Forward Motion")]
-        [SerializeField, Min(0f)] float cruiseSpeed = 9f;
-        [SerializeField, Min(0f)] float forwardThrust = 3.5f;
-        [SerializeField, Min(0f)] float forwardBrake = 4f;
-        [SerializeField, Min(0f)] float forwardDrag = 0.004f;
-
-        [Header("Air Resistance")]
-        [SerializeField, Min(0f)] float lateralDrag = 0.28f;
-        [SerializeField, Min(0f)] float verticalDrag = 0.18f;
-
-        [Header("Angular Resistance")]
-        [SerializeField, Min(0f)] float yawDrag = 1.8f;
-        [SerializeField, Min(0f)] float pitchDrag = 2.2f;
-        [SerializeField, Min(0f)] float rollDrag = 2.2f;
-
-        [Header("Banking")]
-        [SerializeField, Min(0f)] float bankPerYawRate = 0.65f;
-        [SerializeField, Min(0f)] float maxBank = 32f;
-        [SerializeField, Min(0f)] float bankSpring = 18f;
-        [SerializeField, Min(0f)] float bankDamping = 6f;
-
-        [Header("Climb Attitude")]
-        [SerializeField, Min(0f)] float pitchPerClimbSpeed = 1.2f;
-        [SerializeField, Min(0f)] float maxPitch = 8f;
-        [SerializeField, Min(0f)] float pitchSpring = 9f;
-        [SerializeField, Min(0f)] float pitchDamping = 4.5f;
-
-        [SerializeField, Min(0f)] float maxAngularSpeed = 1.2f;
-
+        CanoeFlightConfig _config;
         Rigidbody _body;
         bool _engaged;
 
@@ -42,13 +15,23 @@ namespace ChasseGalerie
             _engaged = true;
         }
 
+        [Inject]
+        void Construct(CanoeFlightConfig config)
+        {
+            _config = config;
+        }
+
         void Awake()
         {
             _body = GetComponent<Rigidbody>();
             _body.useGravity = false;
             _body.linearDamping = 0f;
             _body.angularDamping = 0f;
-            _body.maxAngularVelocity = maxAngularSpeed;
+        }
+
+        void Start()
+        {
+            _body.maxAngularVelocity = _config.MaxAngularSpeed;
         }
 
         void FixedUpdate()
@@ -58,38 +41,41 @@ namespace ChasseGalerie
             var localAngularVelocity = transform.InverseTransformDirection(_body.angularVelocity);
 
             var drag = new Vector3(
-                -localVelocity.x * Mathf.Abs(localVelocity.x) * lateralDrag,
-                -localVelocity.y * Mathf.Abs(localVelocity.y) * verticalDrag,
-                -localVelocity.z * Mathf.Abs(localVelocity.z) * forwardDrag);
+                -localVelocity.x * Mathf.Abs(localVelocity.x) * _config.LateralDrag,
+                -localVelocity.y * Mathf.Abs(localVelocity.y) * _config.VerticalDrag,
+                -localVelocity.z * Mathf.Abs(localVelocity.z) * _config.ForwardDrag);
             _body.AddForce(transform.TransformDirection(drag), ForceMode.Acceleration);
 
             if (_engaged)
             {
                 var forwardSpeed = Vector3.Dot(velocity, transform.forward);
-                var thrust = Mathf.Clamp((cruiseSpeed - forwardSpeed) * 0.9f, -forwardBrake, forwardThrust);
+                var thrust = Mathf.Clamp(
+                    (_config.CruiseSpeed - forwardSpeed) * 0.9f,
+                    -_config.ForwardBrake,
+                    _config.ForwardThrust);
                 _body.AddForce(transform.forward * thrust, ForceMode.Acceleration);
             }
 
             var angularDrag = new Vector3(
-                -localAngularVelocity.x * pitchDrag,
-                -localAngularVelocity.y * yawDrag,
-                -localAngularVelocity.z * rollDrag);
+                -localAngularVelocity.x * _config.PitchDrag,
+                -localAngularVelocity.y * _config.YawDrag,
+                -localAngularVelocity.z * _config.RollDrag);
             _body.AddTorque(transform.TransformDirection(angularDrag), ForceMode.Acceleration);
 
             var targetBank = Mathf.Clamp(
-                -localAngularVelocity.y * bankPerYawRate,
-                -maxBank * Mathf.Deg2Rad,
-                maxBank * Mathf.Deg2Rad);
+                -localAngularVelocity.y * _config.BankPerYawRate,
+                -_config.MaxBank * Mathf.Deg2Rad,
+                _config.MaxBank * Mathf.Deg2Rad);
             var targetPitch = Mathf.Clamp(
-                velocity.y * pitchPerClimbSpeed * Mathf.Deg2Rad,
-                -maxPitch * Mathf.Deg2Rad,
-                maxPitch * Mathf.Deg2Rad);
+                velocity.y * _config.PitchPerClimbSpeed * Mathf.Deg2Rad,
+                -_config.MaxPitch * Mathf.Deg2Rad,
+                _config.MaxPitch * Mathf.Deg2Rad);
 
             var roll = Mathf.DeltaAngle(0f, transform.eulerAngles.z) * Mathf.Deg2Rad;
             var pitch = Mathf.DeltaAngle(0f, transform.eulerAngles.x) * Mathf.Deg2Rad;
 
-            var rollAcceleration = (targetBank - roll) * bankSpring - localAngularVelocity.z * bankDamping;
-            var pitchAcceleration = (targetPitch - pitch) * pitchSpring - localAngularVelocity.x * pitchDamping;
+            var rollAcceleration = (targetBank - roll) * _config.BankSpring - localAngularVelocity.z * _config.BankDamping;
+            var pitchAcceleration = (targetPitch - pitch) * _config.PitchSpring - localAngularVelocity.x * _config.PitchDamping;
 
             var attitude = new Vector3(pitchAcceleration, 0f, rollAcceleration);
             _body.AddTorque(transform.TransformDirection(attitude), ForceMode.Acceleration);

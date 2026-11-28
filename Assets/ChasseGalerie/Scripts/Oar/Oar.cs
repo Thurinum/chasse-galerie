@@ -15,21 +15,9 @@ namespace ChasseGalerie
         [SerializeField] Transform oarlock;
         [SerializeField] Transform bladeTip;
 
-        [Header("Hand Follow")]
-        [SerializeField, Min(0.01f)] float handSmoothing = 15f;
-        [SerializeField, Min(0f)] float returnPositionSpeed = 2f;
-        [SerializeField, Min(0f)] float returnRotationSpeed = 180f;
-
-        [Header("Safety")]
-        [SerializeField, Min(0.1f)] float maxHandDistance = 3f;
-
-        [Header("Blade")]
-        [SerializeField, Min(0f)] float bladeDrag = 25f;
-        [SerializeField, Min(0f)] float maxBladeForce = 350f;
-        [SerializeField, Min(0.01f)] float bladeVelocitySmoothing = 14f;
-
         ICanoeMotion _canoe;
         ICanoePropulsion _propulsion;
+        OarConfig _config;
 
         Rigidbody _body;
         Vector3 _restLocalPosition;
@@ -49,10 +37,11 @@ namespace ChasseGalerie
         IXRSelectInteractor _interactor;
 
         [Inject]
-        void Construct(ICanoeMotion canoe, ICanoePropulsion propulsion)
+        void Construct(ICanoeMotion canoe, ICanoePropulsion propulsion, OarConfig config)
         {
             _canoe = canoe;
             _propulsion = propulsion;
+            _config = config;
         }
 
         void Awake()
@@ -133,7 +122,7 @@ namespace ChasseGalerie
                 var canoe = _canoe.Body.transform;
                 var handLocal = canoe.InverseTransformPoint(_interactor.transform.position);
 
-                if (!IsFinite(handLocal) || handLocal.sqrMagnitude > maxHandDistance * maxHandDistance)
+                if (!IsFinite(handLocal) || handLocal.sqrMagnitude > _config.MaxHandDistance * _config.MaxHandDistance)
                 {
                     _hasTarget = false;
                     return;
@@ -145,7 +134,7 @@ namespace ChasseGalerie
                     _hasSmoothedHand = true;
                 }
 
-                var blend = 1f - Mathf.Exp(-handSmoothing * Time.deltaTime);
+                var blend = 1f - Mathf.Exp(-_config.HandSmoothing * Time.deltaTime);
                 _smoothedHandLocal = Vector3.Lerp(_smoothedHandLocal, handLocal, blend);
                 _hasTarget = true;
                 UpdateTarget(_smoothedHandLocal);
@@ -171,11 +160,11 @@ namespace ChasseGalerie
             transform.localPosition = Vector3.MoveTowards(
                 transform.localPosition,
                 _restLocalPosition,
-                returnPositionSpeed * deltaTime);
+                _config.ReturnPositionSpeed * deltaTime);
             transform.localRotation = Quaternion.RotateTowards(
                 transform.localRotation,
                 _restLocalRotation,
-                returnRotationSpeed * deltaTime);
+                _config.ReturnRotationSpeed * deltaTime);
         }
 
         void FixedUpdate()
@@ -201,7 +190,7 @@ namespace ChasseGalerie
             _previousBladePosition = bladePosition;
 
             var relativeVelocity = bladeVelocity - _canoe.GetPointVelocity(bladePosition);
-            var blend = 1f - Mathf.Exp(-bladeVelocitySmoothing * deltaTime);
+            var blend = 1f - Mathf.Exp(-_config.BladeVelocitySmoothing * deltaTime);
             _smoothedBladeVelocity = Vector3.Lerp(_smoothedBladeVelocity, relativeVelocity, blend);
 
             var bladeNormal = Vector3.ProjectOnPlane(transform.right, Vector3.up);
@@ -211,8 +200,8 @@ namespace ChasseGalerie
 
             bladeNormal.Normalize();
             var normalSpeed = Vector3.Dot(_smoothedBladeVelocity, bladeNormal);
-            var dragForce = -bladeNormal * (normalSpeed * Mathf.Abs(normalSpeed) * bladeDrag);
-            var force = Vector3.ClampMagnitude(dragForce, maxBladeForce);
+            var dragForce = -bladeNormal * (normalSpeed * Mathf.Abs(normalSpeed) * _config.BladeDrag);
+            var force = Vector3.ClampMagnitude(dragForce, _config.MaxBladeForce);
 
             if (force.sqrMagnitude > 0.0001f)
             {

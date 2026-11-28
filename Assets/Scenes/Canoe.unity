@@ -308,6 +308,7 @@ GameObject:
   - component: {fileID: 296886626}
   - component: {fileID: 296886627}
   - component: {fileID: 296886628}
+  - component: {fileID: 296886629}
   m_Layer: 0
   m_Name: DI
   m_TagString: Untagged
@@ -345,6 +346,7 @@ MonoBehaviour:
   _scriptableObjectInstallers: []
   _monoInstallers:
   - {fileID: 296886624}
+  - {fileID: 296886629}
   _installerPrefabs: []
   _autoRun: 1
   OnPreInstall:
@@ -456,6 +458,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 15b6b967e82228a4da02cc11d4fa19a2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ChasseGalerie::ChasseGalerie.SeatedXrSimulator
+--- !u!114 &296886629
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 296886621}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 070effcabf86ade489825721e60aa79c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ChasseGalerie::ChasseGalerie.ConfigInstaller
+  configRegistry: {fileID: 11400000, guid: bc1a382e95c0ac646bf20178dfa1c59e, type: 2}
 --- !u!1001 &325423695
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -616,13 +631,6 @@ MonoBehaviour:
   pivot: {fileID: 1181851150}
   oarlock: {fileID: 1157958058}
   bladeTip: {fileID: 622882138}
-  handSmoothing: 15
-  returnPositionSpeed: 2
-  returnRotationSpeed: 180
-  maxHandDistance: 3
-  bladeDrag: 25
-  maxBladeForce: 350
-  bladeVelocitySmoothing: 14
 --- !u!114 &460557971
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1079,13 +1087,6 @@ MonoBehaviour:
   pivot: {fileID: 55717267}
   oarlock: {fileID: 707574318}
   bladeTip: {fileID: 335499237}
-  handSmoothing: 15
-  returnPositionSpeed: 2
-  returnRotationSpeed: 180
-  maxHandDistance: 3
-  bladeDrag: 25
-  maxBladeForce: 350
-  bladeVelocitySmoothing: 14
 --- !u!114 &648882718
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1509,11 +1510,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2243020122175513880, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 0
+      value: 80
       objectReference: {fileID: 0}
     - target: {fileID: 2243020122175513880, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 0
+      value: 46
       objectReference: {fileID: 0}
     - target: {fileID: 2243020122246761220, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_AnchorMax.y
@@ -1557,11 +1558,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2243020122829345126, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 0
+      value: 80
       objectReference: {fileID: 0}
     - target: {fileID: 2243020122829345126, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 0
+      value: 46
       objectReference: {fileID: 0}
     - target: {fileID: 2243020122894124685, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_AnchorMax.y
@@ -1585,11 +1586,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2243020123108092049, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 0
+      value: 89.4
       objectReference: {fileID: 0}
     - target: {fileID: 2243020123108092049, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 0
+      value: 46
       objectReference: {fileID: 0}
     - target: {fileID: 2556648708419447538, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_TeleportInteractor
@@ -1633,19 +1634,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4750419573999888530, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 0
+      value: 80
       objectReference: {fileID: 0}
     - target: {fileID: 4750419573999888530, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 0
+      value: 46
       objectReference: {fileID: 0}
     - target: {fileID: 4750419574750989019, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 0
+      value: 80
       objectReference: {fileID: 0}
     - target: {fileID: 4750419574750989019, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 0
+      value: 46
       objectReference: {fileID: 0}
     - target: {fileID: 4750419574852684551, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_AnchorMax.y
@@ -1669,11 +1670,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4750419575037781530, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 0
+      value: 80
       objectReference: {fileID: 0}
     - target: {fileID: 4750419575037781530, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 0
+      value: 46
       objectReference: {fileID: 0}
     - target: {fileID: 4750419575382347206, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_AnchorMax.y
@@ -1697,11 +1698,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4750419575634488915, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 0
+      value: 89.4
       objectReference: {fileID: 0}
     - target: {fileID: 4750419575634488915, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 0
+      value: 46
       objectReference: {fileID: 0}
     - target: {fileID: 4750419575962273167, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_AnchorMax.y
@@ -2003,7 +2004,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 95ec99705ab9848429da2ae61bb67d6a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ChasseGalerie::ChasseGalerie.Canoe
-  inertiaTensor: {x: 280, y: 200, z: 30}
 --- !u!114 &1569096450
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2016,24 +2016,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ccb147407679f0a4288d4770b7af6458, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ChasseGalerie::ChasseGalerie.CanoeFlight
-  cruiseSpeed: 9
-  forwardThrust: 3.5
-  forwardBrake: 4
-  forwardDrag: 0.004
-  lateralDrag: 0.28
-  verticalDrag: 0.18
-  yawDrag: 1.8
-  pitchDrag: 2.2
-  rollDrag: 2.2
-  bankPerYawRate: 0.65
-  maxBank: 32
-  bankSpring: 18
-  bankDamping: 6
-  pitchPerClimbSpeed: 1.2
-  maxPitch: 8
-  pitchSpring: 9
-  pitchDamping: 4.5
-  maxAngularSpeed: 1.2
 --- !u!1 &1592700541
 GameObject:
   m_ObjectHideFlags: 0
@@ -2565,10 +2547,6 @@ MonoBehaviour:
   grip: {fileID: 633094572}
   topAnchor: {fileID: 1686250932}
   line: {fileID: 2077154944}
-  pullRange: 0.35
-  liftForce: 300
-  inputSmoothing: 12
-  returnSpeed: 2.5
 --- !u!120 &2077154944
 LineRenderer:
   serializedVersion: 3
@@ -2792,10 +2770,6 @@ MonoBehaviour:
   grip: {fileID: 1592700545}
   topAnchor: {fileID: 1041528634}
   line: {fileID: 2143518116}
-  pullRange: 0.35
-  liftForce: 300
-  inputSmoothing: 12
-  returnSpeed: 2.5
 --- !u!120 &2143518116
 LineRenderer:
   serializedVersion: 3

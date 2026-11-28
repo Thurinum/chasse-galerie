@@ -25,7 +25,7 @@ The simulator starts with the controllers targeted, so `WASD` moves the controll
 
 ## Grabbing and paddling
 
-Grabbing is near-only; far casting is disabled for the seated controls. Put the controller at the oar handle before pressing the trigger.
+Grabbing works near and at range. Put the controller at the oar handle before pressing the trigger; a far grab pulls the handle to the controller.
 
 1. Press `Tab` until the left or right controller is selected.
 2. Move it to an oar `Grip` with `WASD` and `Q/E`.
@@ -47,3 +47,7 @@ Move the selected controller to a string `Grip` at the side of the canoe, press 
 Each oar has an oar-side `Pivot` child on the shaft and a boat-side `Oarlock_L` / `Oarlock_R` point under the canoe. The oar grip locks to the hand, and the shaft line passes through the fixed oarlock, sliding along the oar as the hand moves.
 
 The oar is a kinematic hand-driven lever, not a dynamic body. Its blade applies air drag to the canoe; there is no water resistance on the oar. The hull has no physics collider, and the oar grab colliders are kinematic, so they do not cause collision-driven spins.
+
+## Tuning
+
+Every tuning value (oar, canoe inertia, flight, strings) is in `Assets/ChasseGalerie/Settings/GameConfig.asset`. See `Docs/Config.md`.

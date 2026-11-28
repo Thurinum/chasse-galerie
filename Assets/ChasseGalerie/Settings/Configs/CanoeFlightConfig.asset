@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c699823f054e4af4f91c0bb66a59d6e6, type: 3}
+  m_Name: CanoeFlightConfig
+  m_EditorClassIdentifier: ChasseGalerie::ChasseGalerie.CanoeFlightConfig
+  CruiseSpeed: 9
+  ForwardThrust: 3.5
+  ForwardBrake: 4
+  ForwardDrag: 0.004
+  LateralDrag: 0.28
+  VerticalDrag: 0.18
+  YawDrag: 1.8
+  PitchDrag: 2.2
+  RollDrag: 2.2
+  BankPerYawRate: 0.65
+  MaxBank: 32
+  BankSpring: 18
+  BankDamping: 6
+  PitchPerClimbSpeed: 1.2
+  MaxPitch: 8
+  PitchSpring: 9
+  PitchDamping: 4.5
+  MaxAngularSpeed: 1.2

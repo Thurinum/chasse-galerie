@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd5d2c59cce6472a8a5fdcb0184d8682, type: 3}
+  m_Name: GameConfig
+  m_EditorClassIdentifier: ConfigRegistry::SolarHarmony.Config.ConfigRegistry
+  Configs:
+  - {fileID: 11400000, guid: a9b67fe7acaa9214f9ffb55e8ee46f84, type: 2}
+  - {fileID: 11400000, guid: 4a6a19c4069b16245931c211c15c2abe, type: 2}
+  - {fileID: 11400000, guid: 4a77d67dbb653ac429de8144ed274905, type: 2}
+  - {fileID: 11400000, guid: d20e32a13cc84b640a4b9df469e5fce2, type: 2}
+  _configsFolder: Assets/ChasseGalerie/Settings/Configs

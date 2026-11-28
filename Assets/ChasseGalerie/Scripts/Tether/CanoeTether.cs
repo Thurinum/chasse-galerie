@@ -12,13 +12,8 @@ namespace ChasseGalerie
         [SerializeField] Transform topAnchor;
         [SerializeField] LineRenderer line;
 
-        [Header("Lift")]
-        [SerializeField, Min(0.01f)] float pullRange = 0.35f;
-        [SerializeField, Min(0f)] float liftForce = 300f;
-        [SerializeField, Min(0.01f)] float inputSmoothing = 12f;
-        [SerializeField, Min(0f)] float returnSpeed = 2.5f;
-
         ICanoeMotion _canoe;
+        CanoeTetherConfig _config;
 
         Vector3 _restGripLocalPosition;
         Quaternion _restGripLocalRotation;
@@ -29,9 +24,10 @@ namespace ChasseGalerie
         float _pull;
 
         [Inject]
-        void Construct(ICanoeMotion canoe)
+        void Construct(ICanoeMotion canoe, CanoeTetherConfig config)
         {
             _canoe = canoe;
+            _config = config;
         }
 
         void Awake()
@@ -94,12 +90,12 @@ namespace ChasseGalerie
             if (_isGrabbed && _interactor != null)
             {
                 var offset = _grabStartLocalY - grip.transform.localPosition.y;
-                var targetPull = Mathf.Clamp(offset / pullRange, -1f, 1f);
-                var blend = 1f - Mathf.Exp(-inputSmoothing * deltaTime);
+                var targetPull = Mathf.Clamp(offset / _config.PullRange, -1f, 1f);
+                var blend = 1f - Mathf.Exp(-_config.InputSmoothing * deltaTime);
                 _pull = Mathf.Lerp(_pull, targetPull, blend);
 
                 if (Mathf.Abs(_pull) > 0.001f)
-                    _canoe.ApplyForce(Vector3.up * (_pull * liftForce), transform.position);
+                    _canoe.ApplyForce(Vector3.up * (_pull * _config.LiftForce), transform.position);
 
                 return;
             }
@@ -108,11 +104,11 @@ namespace ChasseGalerie
             grip.transform.localPosition = Vector3.MoveTowards(
                 grip.transform.localPosition,
                 _restGripLocalPosition,
-                returnSpeed * deltaTime);
+                _config.ReturnSpeed * deltaTime);
             grip.transform.localRotation = Quaternion.RotateTowards(
                 grip.transform.localRotation,
                 _restGripLocalRotation,
-                returnSpeed * Mathf.Rad2Deg * deltaTime);
+                _config.ReturnSpeed * Mathf.Rad2Deg * deltaTime);
         }
 
         void LateUpdate()
