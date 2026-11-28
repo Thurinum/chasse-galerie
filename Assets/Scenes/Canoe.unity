@@ -1852,7 +1852,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 142e4f735a308ef47aac530cbbd2859b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ChasseGalerie::ChasseGalerie.FixedHeadPosition
-  localPosition: {x: -0.17, y: 0.82, z: 0.13}
+  localPosition: {x: -0.17, y: 1.2, z: 0.13}
 --- !u!1 &1157958057
 GameObject:
   m_ObjectHideFlags: 0
