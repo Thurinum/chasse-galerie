@@ -67,6 +67,8 @@ namespace ChasseGalerie
                 grip.trackRotation = false;
                 grip.trackScale = false;
                 grip.addDefaultGrabTransformers = false;
+                grip.unparentTransformOnGrab = false;
+                grip.retainTransformParent = true;
             }
 
             _restLocalPosition = transform.localPosition;
@@ -231,9 +233,15 @@ namespace ChasseGalerie
             var restFrame = Quaternion.LookRotation(restShaftInCanoe, Vector3.up);
             var desiredFrame = Quaternion.LookRotation(desiredDirection, Vector3.up);
             var targetLocalRotation = desiredFrame * Quaternion.Inverse(restFrame) * _restLocalRotation;
+            var targetLocalPosition = handLocal - targetLocalRotation * _handleLocal;
+
+            if (!float.IsFinite(targetLocalPosition.x) ||
+                !float.IsFinite(targetLocalPosition.y) ||
+                !float.IsFinite(targetLocalPosition.z))
+                return;
 
             _targetLocalRotation = targetLocalRotation;
-            _targetLocalPosition = handLocal - targetLocalRotation * _handleLocal;
+            _targetLocalPosition = targetLocalPosition;
         }
     }
 }

@@ -17,6 +17,7 @@ namespace ChasseGalerie
         static readonly FieldInfo k_Grabbed = typeof(Oar).GetField("_isGrabbed", k_Fields);
         static readonly FieldInfo k_Interactor = typeof(Oar).GetField("_interactor", k_Fields);
         static readonly FieldInfo k_TargetRotation = typeof(Oar).GetField("_targetLocalRotation", k_Fields);
+        static readonly FieldInfo k_TargetPosition = typeof(Oar).GetField("_targetLocalPosition", k_Fields);
         static readonly FieldInfo k_Grip = typeof(Oar).GetField("grip", k_Fields);
         static readonly FieldInfo k_Handle = typeof(Oar).GetField("handle", k_Fields);
         static readonly FieldInfo k_Pivot = typeof(Oar).GetField("pivot", k_Fields);
@@ -43,7 +44,7 @@ namespace ChasseGalerie
             _writer = new StreamWriter(Path.Combine(directory, k_File), false);
             _writer.AutoFlush = true;
             _writer.WriteLine(
-                "phase,time,fixedTime,frame,oar,selected,grabbed,interactor,handWorld,handCanoe,attachWorld,handleWorld,handleCanoe,oarWorld,oarCanoe,oarEulerLocal,targetEulerLocal,bodyAngular,bodyLinear,handHandleDistance,attachHandleDistance,pivotWorld,oarlockWorld,jointAnchorWorld,jointConnectedAnchorWorld,isKinematic");
+                "phase,time,fixedTime,frame,oar,parent,oarLocalPosition,oarLocalScale,lossyScale,selected,grabbed,interactor,handWorld,handCanoe,attachWorld,handleWorld,handleCanoe,oarWorld,oarCanoe,oarEulerLocal,targetEulerLocal,targetLocalPosition,bodyAngular,bodyLinear,handHandleDistance,attachHandleDistance,pivotWorld,oarlockWorld,jointAnchorWorld,jointConnectedAnchorWorld,isKinematic");
         }
 
         void OnDestroy()
@@ -78,6 +79,7 @@ namespace ChasseGalerie
                 var pivot = (Transform)k_Pivot.GetValue(oar);
                 var oarlock = (Transform)k_Oarlock.GetValue(oar);
                 var target = (Quaternion)k_TargetRotation.GetValue(oar);
+                var targetPosition = (Vector3)k_TargetPosition.GetValue(oar);
                 var body = oar.GetComponent<Rigidbody>();
                 var joint = oar.GetComponent<ConfigurableJoint>();
 
@@ -109,6 +111,10 @@ namespace ChasseGalerie
                 Append(Time.fixedTime);
                 Append(Time.frameCount);
                 Append(oar.name);
+                Append(oar.transform.parent != null ? oar.transform.parent.name : "scene");
+                Append(oar.transform.localPosition);
+                Append(oar.transform.localScale);
+                Append(oar.transform.lossyScale);
                 Append(grip != null && grip.isSelected);
                 Append((bool)k_Grabbed.GetValue(oar));
                 Append(interactor != null ? interactor.transform.name : "none");
@@ -121,6 +127,7 @@ namespace ChasseGalerie
                 Append(oarCanoe);
                 Append(oarLocal.eulerAngles);
                 Append(targetLocal.eulerAngles);
+                Append(targetPosition);
                 Append(body != null ? body.angularVelocity : Vector3.zero);
                 Append(body != null ? body.linearVelocity : Vector3.zero);
                 Append(interactor != null ? Vector3.Distance(handWorld, handleWorld) : -1f);
