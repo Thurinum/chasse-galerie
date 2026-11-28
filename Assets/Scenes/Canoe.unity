@@ -731,10 +731,9 @@ MonoBehaviour:
   maxSweepAngle: 85
   minPitchAngle: -25
   maxPitchAngle: 55
-  followSpring: 60
-  followDamping: 20
-  maxFollowTorque: 40
-  releaseDistance: 0.75
+  followSpring: 120
+  followDamping: 12
+  maxFollowTorque: 100
   bladeDrag: 25
   maxBladeForce: 350
   bladeVelocitySmoothing: 14
@@ -892,7 +891,7 @@ Rigidbody:
     m_Bits: 0
   m_ExcludeLayers:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 4294967295
   m_ImplicitCom: 1
   m_ImplicitTensor: 1
   m_UseGravity: 0
@@ -1201,10 +1200,9 @@ MonoBehaviour:
   maxSweepAngle: 85
   minPitchAngle: -25
   maxPitchAngle: 55
-  followSpring: 60
-  followDamping: 20
-  maxFollowTorque: 40
-  releaseDistance: 0.75
+  followSpring: 120
+  followDamping: 12
+  maxFollowTorque: 100
   bladeDrag: 25
   maxBladeForce: 350
   bladeVelocitySmoothing: 14
@@ -1362,7 +1360,7 @@ Rigidbody:
     m_Bits: 0
   m_ExcludeLayers:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 4294967295
   m_ImplicitCom: 1
   m_ImplicitTensor: 1
   m_UseGravity: 0
@@ -2747,7 +2745,7 @@ Transform:
   m_GameObject: {fileID: 1788841360}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -0.25}
+  m_LocalPosition: {x: 0, y: 0.181, z: -0.039}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:

@@ -18,14 +18,7 @@ namespace ChasseGalerie
         [SerializeField, Min(0.01f)] float inputSmoothing = 12f;
         [SerializeField, Min(0f)] float returnSpeed = 2.5f;
 
-        [Header("Haptics")]
-        [SerializeField, Range(0f, 0.25f)] float pullDeadZone = 0.15f;
-        [SerializeField, Range(0f, 1f)] float hapticAmplitude = 0.06f;
-        [SerializeField, Min(0f)] float hapticDuration = 0.05f;
-        [SerializeField, Min(0f)] float hapticInterval = 0.1f;
-
         ICanoeMotion _canoe;
-        IPlayerCharacter _player;
 
         Vector3 _restGripLocalPosition;
         Quaternion _restGripLocalRotation;
@@ -34,13 +27,11 @@ namespace ChasseGalerie
         IXRInteractor _interactor;
         bool _isGrabbed;
         float _pull;
-        float _hapticTimer;
 
         [Inject]
-        void Construct(ICanoeMotion canoe, IPlayerCharacter player)
+        void Construct(ICanoeMotion canoe)
         {
             _canoe = canoe;
-            _player = player;
         }
 
         void Awake()
@@ -110,7 +101,6 @@ namespace ChasseGalerie
                 if (Mathf.Abs(_pull) > 0.001f)
                     _canoe.ApplyForce(Vector3.up * (_pull * liftForce), transform.position);
 
-                ApplyHaptics(deltaTime);
                 return;
             }
 
@@ -141,18 +131,5 @@ namespace ChasseGalerie
             line.SetPosition(2, transform.position);
         }
 
-        void ApplyHaptics(float deltaTime)
-        {
-            _hapticTimer -= deltaTime;
-
-            if (_hapticTimer > 0f || Mathf.Abs(_pull) < pullDeadZone)
-                return;
-
-            _player.SendHaptic(
-                _interactor,
-                hapticAmplitude * Mathf.Clamp01(Mathf.Abs(_pull)),
-                hapticDuration);
-            _hapticTimer = hapticInterval;
-        }
     }
 }

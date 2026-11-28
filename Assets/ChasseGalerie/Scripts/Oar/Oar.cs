@@ -21,24 +21,17 @@ namespace ChasseGalerie
         [SerializeField] float maxPitchAngle = 55f;
 
         [Header("Hand Follow")]
-        [SerializeField, Min(0f)] float followSpring = 60f;
-        [SerializeField, Min(0f)] float followDamping = 20f;
-        [SerializeField, Min(0f)] float maxFollowTorque = 40f;
+        [SerializeField, Min(0f)] float followSpring = 120f;
+        [SerializeField, Min(0f)] float followDamping = 12f;
+        [SerializeField, Min(0f)] float maxFollowTorque = 100f;
 
         [Header("Blade")]
         [SerializeField, Min(0f)] float bladeDrag = 25f;
         [SerializeField, Min(0f)] float maxBladeForce = 350f;
         [SerializeField, Min(0.01f)] float bladeVelocitySmoothing = 14f;
 
-        [Header("Haptics")]
-        [SerializeField, Min(0f)] float hapticForceThreshold = 25f;
-        [SerializeField, Range(0f, 1f)] float hapticAmplitude = 0.15f;
-        [SerializeField, Min(0f)] float hapticDuration = 0.05f;
-        [SerializeField, Min(0f)] float hapticInterval = 0.08f;
-
         ICanoeMotion _canoe;
         ICanoePropulsion _propulsion;
-        IPlayerCharacter _player;
 
         Rigidbody _body;
         ConfigurableJoint _joint;
@@ -49,14 +42,12 @@ namespace ChasseGalerie
         Vector3 _smoothedBladeVelocity;
         bool _isGrabbed;
         IXRSelectInteractor _interactor;
-        float _hapticTimer;
 
         [Inject]
-        void Construct(ICanoeMotion canoe, ICanoePropulsion propulsion, IPlayerCharacter player)
+        void Construct(ICanoeMotion canoe, ICanoePropulsion propulsion)
         {
             _canoe = canoe;
             _propulsion = propulsion;
-            _player = player;
         }
 
         void Awake()
@@ -79,6 +70,29 @@ namespace ChasseGalerie
             _body.inertiaTensorRotation = Quaternion.identity;
 
             _targetRotation = transform.rotation;
+
+            var gripCollider = handle.GetComponent<Collider>();
+
+            if (gripCollider != null && transform.parent != null)
+            {
+                IgnoreCollisionsWith(gripCollider, "Oar_L/Grip");
+                IgnoreCollisionsWith(gripCollider, "Oar_R/Grip");
+                IgnoreCollisionsWith(gripCollider, "String_L/Grip");
+                IgnoreCollisionsWith(gripCollider, "String_R/Grip");
+            }
+        }
+
+        void IgnoreCollisionsWith(Collider collider, string path)
+        {
+            var other = transform.parent.Find(path);
+
+            if (other == null)
+                return;
+
+            var otherCollider = other.GetComponent<Collider>();
+
+            if (otherCollider != null && otherCollider != collider)
+                Physics.IgnoreCollision(collider, otherCollider);
         }
 
         void Start()
@@ -94,9 +108,13 @@ namespace ChasseGalerie
             _joint.xMotion = ConfigurableJointMotion.Locked;
             _joint.yMotion = ConfigurableJointMotion.Locked;
             _joint.zMotion = ConfigurableJointMotion.Locked;
-            _joint.angularXMotion = ConfigurableJointMotion.Free;
-            _joint.angularYMotion = ConfigurableJointMotion.Free;
-            _joint.angularZMotion = ConfigurableJointMotion.Free;
+            _joint.angularXMotion = ConfigurableJointMotion.Limited;
+            _joint.angularYMotion = ConfigurableJointMotion.Limited;
+            _joint.angularZMotion = ConfigurableJointMotion.Limited;
+            _joint.lowAngularXLimit = new SoftJointLimit { limit = -110f };
+            _joint.highAngularXLimit = new SoftJointLimit { limit = 110f };
+            _joint.angularYLimit = new SoftJointLimit { limit = 110f };
+            _joint.angularZLimit = new SoftJointLimit { limit = 110f };
 
             _joint.projectionMode = JointProjectionMode.PositionAndRotation;
             _joint.projectionDistance = 0.1f;
@@ -152,7 +170,6 @@ namespace ChasseGalerie
             if (_isGrabbed && _interactor != null)
             {
                 UpdateTargetRotation(_interactor.transform.position);
-                ApplyHaptics(Time.deltaTime);
                 return;
             }
 
@@ -246,23 +263,5 @@ namespace ChasseGalerie
             }
         }
 
-        void ApplyHaptics(float deltaTime)
-        {
-            _hapticTimer -= deltaTime;
-
-            if (_hapticTimer > 0f)
-                return;
-
-            var intensity = _smoothedBladeVelocity.magnitude * bladeDrag;
-
-            if (intensity < hapticForceThreshold)
-                return;
-
-            _player.SendHaptic(
-                _interactor,
-                hapticAmplitude * Mathf.Clamp01(intensity / maxBladeForce),
-                hapticDuration);
-            _hapticTimer = hapticInterval;
-        }
     }
 }
