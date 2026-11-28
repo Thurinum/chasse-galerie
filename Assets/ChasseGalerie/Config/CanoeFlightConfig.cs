@@ -6,11 +6,11 @@ namespace ChasseGalerie
     [RegisterConfig("Canoe")]
     public sealed class CanoeFlightConfig : ScriptableObject
     {
-        [Tooltip("Speed the forward thrust drives the canoe toward once paddling has engaged.")]
-        [Min(0f)] public float CruiseSpeed = 9f;
+        [Tooltip("Top speed the automatic cruise thrust drives the canoe toward once paddling engages. This is the real speed limit.")]
+        [Min(0f)] public float CruiseSpeed = 18f;
 
-        [Tooltip("Maximum forward acceleration applied by the cruise thrust.")]
-        [Min(0f)] public float ForwardThrust = 3.5f;
+        [Tooltip("Maximum acceleration used to reach CruiseSpeed. Raising it only shortens the ramp-up; it cannot push the canoe past CruiseSpeed.")]
+        [Min(0f)] public float ForwardThrust = 8f;
 
         [Tooltip("Maximum braking acceleration when above cruise speed.")]
         [Min(0f)] public float ForwardBrake = 4f;

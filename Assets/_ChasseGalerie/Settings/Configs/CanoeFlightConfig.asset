@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c699823f054e4af4f91c0bb66a59d6e6, type: 3}
   m_Name: CanoeFlightConfig
   m_EditorClassIdentifier: ChasseGalerie::ChasseGalerie.CanoeFlightConfig
-  CruiseSpeed: 9
-  ForwardThrust: 3.5
+  CruiseSpeed: 18
+  ForwardThrust: 8
   ForwardBrake: 4
   ForwardDrag: 0.004
   LateralDrag: 0.28
