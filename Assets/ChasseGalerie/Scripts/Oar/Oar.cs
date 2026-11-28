@@ -22,8 +22,9 @@ namespace ChasseGalerie
 
         [Header("Hand Follow")]
         [SerializeField, Min(0f)] float followSpring = 120f;
-        [SerializeField, Min(0f)] float followDamping = 12f;
+        [SerializeField, Min(0f)] float followDamping = 22f;
         [SerializeField, Min(0f)] float maxFollowTorque = 100f;
+        [SerializeField, Min(0.01f)] float handSmoothing = 25f;
 
         [Header("Blade")]
         [SerializeField, Min(0f)] float bladeDrag = 25f;
@@ -42,6 +43,8 @@ namespace ChasseGalerie
         Vector3 _smoothedBladeVelocity;
         bool _isGrabbed;
         IXRSelectInteractor _interactor;
+        Vector3 _smoothedHandPosition;
+        bool _hasSmoothedHand;
 
         [Inject]
         void Construct(ICanoeMotion canoe, ICanoePropulsion propulsion)
@@ -147,6 +150,8 @@ namespace ChasseGalerie
         {
             _isGrabbed = true;
             _interactor = args.interactorObject;
+            _smoothedHandPosition = _interactor.transform.position;
+            _hasSmoothedHand = true;
             _smoothedBladeVelocity = Vector3.zero;
         }
 
@@ -160,6 +165,7 @@ namespace ChasseGalerie
 
             _isGrabbed = false;
             _interactor = null;
+            _hasSmoothedHand = false;
         }
 
         void Update()
@@ -169,7 +175,17 @@ namespace ChasseGalerie
 
             if (_isGrabbed && _interactor != null)
             {
-                UpdateTargetRotation(_interactor.transform.position);
+                var handPosition = _interactor.transform.position;
+
+                if (!_hasSmoothedHand)
+                {
+                    _smoothedHandPosition = handPosition;
+                    _hasSmoothedHand = true;
+                }
+
+                var blend = 1f - Mathf.Exp(-handSmoothing * Time.deltaTime);
+                _smoothedHandPosition = Vector3.Lerp(_smoothedHandPosition, handPosition, blend);
+                UpdateTargetRotation(_smoothedHandPosition);
                 return;
             }
 
