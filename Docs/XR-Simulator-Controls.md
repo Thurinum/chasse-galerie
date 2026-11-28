@@ -31,7 +31,7 @@ Grabbing is near-only; far casting is disabled for the seated controls. Put the 
 2. Move it to an oar `Grip` with `WASD` and `Q/E`.
 3. Make sure the quick action is `Trigger` (cycle with `` ` ``).
 4. Press `Space` once to toggle the trigger on and grab the oar.
-5. Swing the controller around the oarlock with `WASD` while the trigger is toggled on. The oar is a jointed Rigidbody anchored at the oarlock; pushing straight out from the pivot does little, while moving in an arc swings the oar.
+5. Swing the controller around the oarlock with `WASD` while the trigger is toggled on. The oar grip is locked to the controller; the shaft slides through the fixed oarlock.
 6. Press `Space` again to release the trigger. The oar stays grabbed until the trigger is released.
 
 The canoe stays still at start. The first paddle stroke engages the automatic forward flight. Pull the left oar back to turn left; pull the right oar back to turn right.
@@ -44,8 +44,6 @@ Move the selected controller to a string `Grip` at the side of the canoe, press 
 
 ## Oar pivot
 
-Each oar has an oar-side `Pivot` child on the shaft and a boat-side `Oarlock_L` / `Oarlock_R` point under the canoe. Move `Pivot` along the oar shaft to control where the oar attaches. The joint pulls the oar so its `Pivot` meets the fixed oarlock in Play mode.
+Each oar has an oar-side `Pivot` child on the shaft and a boat-side `Oarlock_L` / `Oarlock_R` point under the canoe. The oar grip locks to the hand, and the shaft line passes through the fixed oarlock, sliding along the oar as the hand moves.
 
-The oars are detached from the hull transform at runtime so PhysX does not double-transform them; the ConfigurableJoint keeps them anchored to the canoe.
-
-The oar is a physical lever with only light angular damping, not water resistance. Its blade applies air drag to the canoe; the oar itself is not dragged through water. The hull has no physics collider, and the oar grab colliders explicitly ignore the other oar and the string grips so grab volumes cannot cause collision-driven spins.
+The oar is a kinematic hand-driven lever, not a dynamic body. Its blade applies air drag to the canoe; there is no water resistance on the oar. The hull has no physics collider, and the oar grab colliders are kinematic, so they do not cause collision-driven spins.
