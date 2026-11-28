@@ -14,7 +14,7 @@ Open `Assets/Scenes/Canoe.unity` and press Play. The project's XR Interaction Si
 | Arrow keys | Rotate the selected device |
 | Right mouse + mouse | Toggle mouse rotation and rotate |
 | `Backquote` (`` ` ``) | Cycle the controller quick action |
-| `Space` | Hold the current quick action |
+| `Space` | Toggle the current quick action on / off |
 | `R` | Reset the selected device |
 | `Y` | Open the input selection menu |
 | `X` | Open the action menu |
@@ -26,9 +26,9 @@ The current device, quick action, and bindings are shown in the simulator overla
 1. Press `Tab` until the left or right controller is selected.
 2. Move it to an oar `Grip` with `WASD` and `Q/E`.
 3. Make sure the quick action is `Trigger` (cycle with `` ` ``).
-4. Hold `Space` to grab the oar.
-5. Keep `Space` held and move the controller fore/aft with `WASD`. The oar is a jointed Rigidbody anchored at the oarlock.
-6. Release `Space` to let go.
+4. Press `Space` once to toggle the trigger on and grab the oar.
+5. Move the controller fore/aft with `WASD` while the trigger is toggled on. The oar is a jointed Rigidbody anchored at the oarlock.
+6. Press `Space` again to release the trigger.
 
 The canoe stays still at start. The first paddle stroke engages the automatic forward flight. Pull the left oar back to turn left; pull the right oar back to turn right.
 
@@ -36,7 +36,7 @@ If `Trigger` does not grab, cycle to `Grip` with `` ` `` and try again.
 
 ## Strings
 
-Move the selected controller to a string `Grip` at the side of the canoe, hold `Space`, then move the controller down to climb or up to descend. Release `Space` to let go.
+Move the selected controller to a string `Grip` at the side of the canoe, press `Space` to toggle the trigger on, then move the controller down to climb or up to descend. Press `Space` again to release.
 
 ## Oar pivot
 
