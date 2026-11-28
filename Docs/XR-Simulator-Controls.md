@@ -25,12 +25,14 @@ The simulator starts with the controllers targeted, so `WASD` moves the controll
 
 ## Grabbing and paddling
 
+Grabbing is near-only; far casting is disabled for the seated controls. Put the controller at the oar handle before pressing the trigger.
+
 1. Press `Tab` until the left or right controller is selected.
 2. Move it to an oar `Grip` with `WASD` and `Q/E`.
 3. Make sure the quick action is `Trigger` (cycle with `` ` ``).
 4. Press `Space` once to toggle the trigger on and grab the oar.
-5. Move the controller fore/aft with `WASD` while the trigger is toggled on. The oar is a jointed Rigidbody anchored at the oarlock.
-6. Press `Space` again to release the trigger.
+5. Swing the controller around the oarlock with `WASD` while the trigger is toggled on. The oar is a jointed Rigidbody anchored at the oarlock; pushing straight out from the pivot does little, while moving in an arc swings the oar.
+6. Press `Space` again to release the trigger. The oar stays grabbed until the trigger is released.
 
 The canoe stays still at start. The first paddle stroke engages the automatic forward flight. Pull the left oar back to turn left; pull the right oar back to turn right.
 
