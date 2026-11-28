@@ -21,6 +21,8 @@ Open `Assets/Scenes/Canoe.unity` and press Play. The project's XR Interaction Si
 
 The current device, quick action, and bindings are shown in the simulator overlay.
 
+The simulator starts with the controllers targeted, so `WASD` moves the controllers, not the seated player. If you press `H` to reposition the simulated headset, use the arrow keys to look around; `WASD` will translate the headset in that mode.
+
 ## Grabbing and paddling
 
 1. Press `Tab` until the left or right controller is selected.
