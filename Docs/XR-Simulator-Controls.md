@@ -1,6 +1,6 @@
 # XR Simulator Testing
 
-Open `Assets/Scenes/Canoe.unity` and press Play. The project's XR Interaction Simulator starts automatically when no headset is connected.
+The XR Interaction Simulator is disabled by default so Play mode can use a connected headset. To test without a headset, select `Assets/XRI/Settings/Resources/XRDeviceSimulatorSettings.asset` and enable **Automatically Instantiate Simulator Prefab**, then open `Assets/Scenes/Canoe.unity` and press Play.
 
 ## Simulator controls
 
