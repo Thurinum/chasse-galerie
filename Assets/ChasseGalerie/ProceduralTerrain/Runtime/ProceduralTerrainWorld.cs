@@ -52,6 +52,17 @@ namespace ChasseGalerie.ProceduralTerrain
         [Tooltip("Tiles farther than this stop casting shadows. Defaults to the mid LOD edge.")]
         public float shadowDistance = 150f;
 
+        [Header("Horizon")]
+        public bool drawHorizon = true;
+        [Tooltip("The distant ring stops here; keep it past the point where fog is fully opaque.")]
+        [Min(0f)] public float horizonOuterRadius = 1600f;
+        [Range(32, 512)] public int horizonAngularSegments = 192;
+        [Range(4, 128)] public int horizonRadialSegments = 28;
+        [Tooltip("Lowers the ring so it tucks under the streamed tiles at the seam.")]
+        [Min(0f)] public float horizonDrop = 3f;
+        [Tooltip("Per-frame budget while the ring is being rebuilt.")]
+        [Min(0.1f)] public float horizonBuildBudgetMs = 1f;
+
         [Header("Points")]
         [Range(0, 200)] public int pointsPerTile = 52;
         public bool clearTreesAroundBuildings = true;
@@ -85,6 +96,7 @@ namespace ChasseGalerie.ProceduralTerrain
         TerrainPointRenderer _pointRenderer;
         TerrainOcclusionCuller _occlusionCuller;
         TerrainPointGenerator _pointGenerator;
+        TerrainHorizon _horizon;
         TerrainTile[] _slots;
         int _diameter;
         int _centerX;
@@ -175,6 +187,9 @@ namespace ChasseGalerie.ProceduralTerrain
                 Bias = occlusionBias
             };
 
+            if (drawHorizon)
+                _horizon = new TerrainHorizon(transform, terrainMaterial, gameObject.layer);
+
             ResolveCamera();
             _pointCellSize = Mathf.Max(8f, tileSize * 0.25f);
             _initialized = true;
@@ -200,6 +215,9 @@ namespace ChasseGalerie.ProceduralTerrain
 
             _pointRenderer?.Dispose();
             _pointRenderer = null;
+
+            _horizon?.Dispose();
+            _horizon = null;
 
             _occlusionCuller = null;
             _pointGenerator = null;
@@ -241,7 +259,19 @@ namespace ChasseGalerie.ProceduralTerrain
                 _centerZ = centerZ;
                 _hasCenter = true;
                 RebuildRing();
+                _horizon?.RequestRebuild(
+                    _heightField,
+                    _centerX,
+                    _centerZ,
+                    tileSize,
+                    ringRadius,
+                    horizonOuterRadius,
+                    horizonAngularSegments,
+                    horizonRadialSegments,
+                    horizonDrop);
             }
+
+            _horizon?.Step(horizonBuildBudgetMs);
 
             ProcessPendingTiles(cameraTransform.position);
             UpdateHeightMapUpgrades(cameraTransform.position);
