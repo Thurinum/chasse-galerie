@@ -4,7 +4,7 @@ using Zenject;
 
 namespace ChasseGalerie
 {
-    [DefaultExecutionOrder(250)]
+    [DefaultExecutionOrder(-100)]
     public sealed class StationaryControls : MonoBehaviour
     {
         [SerializeField] Transform player;
@@ -48,12 +48,12 @@ namespace ChasseGalerie
                 _recenterRequested = false;
                 Recenter();
             }
-
-            ApplyControllerOffset();
         }
 
         void Update()
         {
+            ApplyControllerPositions();
+
             var right = InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
 
             if (!right.isValid
@@ -110,16 +110,30 @@ namespace ChasseGalerie
             player.rotation = Quaternion.Euler(0f, delta, 0f) * player.rotation;
         }
 
-        void ApplyControllerOffset()
+        void ApplyControllerPositions()
         {
             if (leftController == null || rightController == null || head == null)
                 return;
 
-            var device = InputDevices.GetDeviceAtXRNode(XRNode.Head);
+            var headDevice = InputDevices.GetDeviceAtXRNode(XRNode.Head);
+            var leftDevice = InputDevices.GetDeviceAtXRNode(XRNode.LeftHand);
+            var rightDevice = InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
 
-            if (!device.isValid
-                || !device.TryGetFeatureValue(CommonUsages.centerEyePosition, out var headPosition)
+            if (!headDevice.isValid
+                || !leftDevice.isValid
+                || !rightDevice.isValid)
+            {
+                return;
+            }
+
+            if (!headDevice.TryGetFeatureValue(CommonUsages.centerEyePosition, out var headPosition)
                 || headPosition.sqrMagnitude < 0.001f)
+            {
+                return;
+            }
+
+            if (!leftDevice.TryGetFeatureValue(CommonUsages.devicePosition, out var leftPosition)
+                || !rightDevice.TryGetFeatureValue(CommonUsages.devicePosition, out var rightPosition))
             {
                 return;
             }
@@ -131,12 +145,15 @@ namespace ChasseGalerie
             if (cameraOffset == null || origin == null || controllerParent == null)
                 return;
 
-            var world = origin.TransformPoint(headPosition);
-            var headLocal = controllerParent.InverseTransformPoint(world);
+            var headWorld = origin.TransformPoint(headPosition);
+            var headLocal = controllerParent.InverseTransformPoint(headWorld);
             var offset = new Vector3(headLocal.x, headLocal.y - head.LocalPosition.y, headLocal.z);
 
-            leftController.localPosition -= offset;
-            rightController.localPosition -= offset;
+            var leftWorld = origin.TransformPoint(leftPosition);
+            var rightWorld = origin.TransformPoint(rightPosition);
+
+            leftController.localPosition = controllerParent.InverseTransformPoint(leftWorld) - offset;
+            rightController.localPosition = controllerParent.InverseTransformPoint(rightWorld) - offset;
         }
     }
 }
