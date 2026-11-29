@@ -45,7 +45,7 @@ Grabbing works near and at range. Put the controller at the oar handle before pr
 
 The canoe keeps its momentum. Forward drag is low, so speed stacks across strokes and carries you a long way; a couple of gentle paddles do not bleed off. The backstroke brake is the reliable way to slow down, so plan ahead before obstacles.
 
-The player rig stays at the seat position and rotation configured in the scene, then moves with the canoe. Room movement is compensated afterward, so leaning or walking in the room does not shift the seat. `PlayerConfig.AlignSpawnHeading` is off by default; enabling it rotates the rig once to the headset's first gaze.
+The player rig stays at the seat position and rotation configured in the scene, then moves with the canoe. Room movement is compensated afterward, so leaning or walking in the room does not shift the seat. **Press B on the right controller to recenter**: the direction you are currently facing becomes the canoe's forward, so you can start with the headset put on after Play mode begins and align to whatever world rotation you want. `PlayerConfig.AlignSpawnHeading` is off by default; enabling it performs one automatic recenter when tracking starts.
 
 If `Trigger` does not grab, cycle to `Grip` with `` ` `` and try again.
 

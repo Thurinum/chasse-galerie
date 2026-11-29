@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.XR;
 using Zenject;
 
 namespace ChasseGalerie
@@ -12,6 +13,8 @@ namespace ChasseGalerie
         PlayerConfig _config;
         Vector3 _basePlayerPosition;
         bool _headingAligned;
+        bool _recenterHeld;
+        bool _recenterRequested;
 
         [Inject]
         void Construct(PlayerConfig config)
@@ -28,7 +31,10 @@ namespace ChasseGalerie
         void LateUpdate()
         {
             if (player == null || head == null || !head.HasTrackedStart)
+            {
+                _recenterRequested = false;
                 return;
+            }
 
             if (!_headingAligned)
             {
@@ -40,16 +46,52 @@ namespace ChasseGalerie
             var headParent = head.transform.parent;
 
             if (parent == null || headParent == null)
+            {
+                _recenterRequested = false;
                 return;
+            }
 
             var drift = headParent.rotation * head.BodyOffset;
 
             player.localPosition = _basePlayerPosition - parent.InverseTransformVector(drift);
+
+            if (_recenterRequested)
+            {
+                _recenterRequested = false;
+                Recenter();
+            }
+        }
+
+        void Update()
+        {
+            var right = InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
+
+            if (!right.isValid
+                || !right.TryGetFeatureValue(CommonUsages.secondaryButton, out var pressed)
+                || !pressed)
+            {
+                _recenterHeld = false;
+                return;
+            }
+
+            if (_recenterHeld)
+                return;
+
+            _recenterHeld = true;
+            _recenterRequested = true;
         }
 
         void AlignSpawnHeading()
         {
             if (_config == null || !_config.AlignSpawnHeading)
+                return;
+
+            Recenter();
+        }
+
+        public void Recenter()
+        {
+            if (player == null || head == null || !head.HasTrackedStart)
                 return;
 
             var forward = head.transform.forward;
