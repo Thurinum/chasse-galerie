@@ -35,6 +35,8 @@ namespace ChasseGalerie
         bool _hasTarget;
         bool _hasHandSample;
         bool _isGrabbed;
+
+        public float StrokeForce { get; private set; }
         IXRSelectInteractor _interactor;
 
         [Inject]
@@ -173,6 +175,8 @@ namespace ChasseGalerie
 
         void FixedUpdate()
         {
+            StrokeForce = 0f;
+
             if (!_isGrabbed || _interactor == null)
             {
                 _hasHandSample = false;
@@ -210,12 +214,9 @@ namespace ChasseGalerie
                 + _motion.BladeDrag * strokeSpeed * strokeSpeed;
             var force = forward * Mathf.Min(magnitude, _motion.MaxBladeForce);
 
-            var body = _canoe.Body;
-            var side = Mathf.Sign(canoe.InverseTransformPoint(transform.position).x);
-            var yawTorque = canoe.up * (-side * force.magnitude * _motion.SteerArm);
+            StrokeForce = force.magnitude;
 
-            _canoe.ApplyForce(force, body.worldCenterOfMass);
-            _canoe.ApplyTorque(yawTorque);
+            _canoe.ApplyForce(force, _canoe.Body.worldCenterOfMass);
             _propulsion.Engage();
         }
 

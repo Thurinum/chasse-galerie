@@ -13,16 +13,19 @@ namespace ChasseGalerie
         [Min(0f)] public float StrokeGain = 4.8f;
 
         [Tooltip("Moment arm in meters used to turn the canoe from the difference between the two oars.")]
-        [Min(0f)] public float SteerArm = 1f;
+        [Min(0f)] public float SteerArm = 0.35f;
+
+        [Tooltip("If the weaker oar is at least this fraction of the stronger one, both oars are considered working and steering is ignored.")]
+        [Range(0f, 1f)] public float TurnTolerance = 0.25f;
 
         [Tooltip("Desk preset: constant stroke grip in newtons per meter per second.")]
-        [Min(0f)] public float DeskBladeGrip = 1200f;
+        [Min(0f)] public float DeskBladeGrip = 12000f;
 
         [Tooltip("Desk preset: quadratic stroke drag.")]
         [Min(0f)] public float DeskBladeDrag = 120f;
 
         [Tooltip("Desk preset: maximum stroke force.")]
-        [Min(0f)] public float DeskMaxBladeForce = 4000f;
+        [Min(0f)] public float DeskMaxBladeForce = 40000f;
 
         [Tooltip("Realistic preset: constant stroke grip in newtons per meter per second.")]
         [Min(0f)] public float RealisticBladeGrip = 300f;

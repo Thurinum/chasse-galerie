@@ -2050,6 +2050,7 @@ GameObject:
   - component: {fileID: 1569096448}
   - component: {fileID: 1569096449}
   - component: {fileID: 1569096450}
+  - component: {fileID: 1569096451}
   m_Layer: 0
   m_Name: Canoe
   m_TagString: Untagged
@@ -2132,6 +2133,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ccb147407679f0a4288d4770b7af6458, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ChasseGalerie::ChasseGalerie.CanoeFlight
+--- !u!114 &1569096451
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1569096446}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38ff12ddb9a64c947978a0638ae2036d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ChasseGalerie::ChasseGalerie.PaddleSteering
+  leftOar: {fileID: 648882717}
+  rightOar: {fileID: 460557970}
 --- !u!1 &1592700541
 GameObject:
   m_ObjectHideFlags: 0

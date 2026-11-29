@@ -15,9 +15,10 @@ MonoBehaviour:
   Preset: 0
   StrokeGain: 4.8
   SteerArm: 0.35
-  DeskBladeGrip: 1200
+  TurnTolerance: 0.25
+  DeskBladeGrip: 12000
   DeskBladeDrag: 120
-  DeskMaxBladeForce: 4000
+  DeskMaxBladeForce: 40000
   RealisticBladeGrip: 300
   RealisticBladeDrag: 60
   RealisticMaxBladeForce: 2500
