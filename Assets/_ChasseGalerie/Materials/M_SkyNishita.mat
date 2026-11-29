@@ -38,9 +38,9 @@ Material:
     - _GroundColor: {r: 0.0246, g: 0.0351, b: 0.064899996, a: 1}
     - _HorizonColor: {r: 0.03, g: 0.045, b: 0.085, a: 1}
     - _MoonColor: {r: 0.55, g: 0.65, b: 0.95, a: 1}
-    - _MoonDirection: {r: -0.42727894, g: 0.85318327, b: 0.2991839, a: 0}
+    - _MoonDirection: {r: -0.4634068, g: 0.8246007, b: 0.32448092, a: 0}
     - _SunColor: {r: 1, g: 0.52, b: 0.22, a: 1}
-    - _SunDirection: {r: 0.42727894, g: -0.85318327, b: -0.2991839, a: 0}
+    - _SunDirection: {r: 0.4634068, g: -0.8246007, b: -0.32448092, a: 0}
     - _ZenithColor: {r: 0.008, g: 0.012, b: 0.035, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

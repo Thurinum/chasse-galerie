@@ -556,6 +556,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: ChasseGalerie::ChasseGalerie.StationaryControls
   player: {fileID: 1788841361}
   head: {fileID: 1072467613}
+  leftController: {fileID: 0}
+  rightController: {fileID: 0}
 --- !u!1 &296886621
 GameObject:
   m_ObjectHideFlags: 0
