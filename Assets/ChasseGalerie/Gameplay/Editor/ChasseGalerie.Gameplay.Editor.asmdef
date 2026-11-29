@@ -1,0 +1,18 @@
+{
+    "name": "ChasseGalerie.Gameplay.Editor",
+    "rootNamespace": "ChasseGalerie.Gameplay",
+    "references": [
+        "ChasseGalerie.Gameplay"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
