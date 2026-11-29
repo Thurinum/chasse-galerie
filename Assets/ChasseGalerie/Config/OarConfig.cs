@@ -18,7 +18,10 @@ namespace ChasseGalerie
         [Tooltip("Hand poses farther than this from the canoe are ignored instead of dragging the oar.")]
         [Min(0.1f)] public float MaxHandDistance = 3f;
 
-        [Tooltip("How quickly the blade force responds to a stroke.")]
+        [Tooltip("Seconds after grabbing an oar before stroke force is allowed.")]
+        [Min(0f)] public float GrabSettleTime = 0.3f;
+
+        [Tooltip("How quickly the hand velocity is smoothed.")]
         [Min(0.01f)] public float BladeVelocitySmoothing = 14f;
     }
 }

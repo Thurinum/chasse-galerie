@@ -34,12 +34,14 @@ namespace ChasseGalerie
         bool _hasHandSample;
         bool _isGrabbed;
         IXRSelectInteractor _interactor;
+        float _selectedAt;
 
         public float ForwardSpeed { get; private set; }
         public float LateralSpeed { get; private set; }
         public Vector3 HandLocal { get; private set; }
         public Vector3 HandVelocity { get; private set; }
         public bool IsSelected => grip != null && grip.isSelected;
+        public bool StrokeReady => Time.time - _selectedAt >= _config.GrabSettleTime;
 
         [Inject]
         void Construct(ICanoeMotion canoe, OarConfig config)
@@ -95,6 +97,7 @@ namespace ChasseGalerie
         void OnSelectEntered(SelectEnterEventArgs args)
         {
             _isGrabbed = true;
+            _selectedAt = Time.time;
             _interactor = args.interactorObject;
             _smoothedHandLocal = _canoe.Body.transform.InverseTransformPoint(handle.position);
             _hasSmoothedHand = true;

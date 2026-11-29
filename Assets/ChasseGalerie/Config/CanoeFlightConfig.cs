@@ -19,7 +19,10 @@ namespace ChasseGalerie
         [Min(0f)] public float ForwardBrake = 4f;
 
         [Tooltip("Quadratic drag along the forward axis.")]
-        [Min(0f)] public float ForwardDrag = 0.0015f;
+        [Min(0f)] public float ForwardDrag = 0.0025f;
+
+        [Tooltip("Linear drag along the forward axis, for a definite eventual stop.")]
+        [Min(0f)] public float ForwardLinearDrag = 0.04f;
 
         [Tooltip("Quadratic drag along the lateral axis.")]
         [Min(0f)] public float LateralDrag = 0.2f;

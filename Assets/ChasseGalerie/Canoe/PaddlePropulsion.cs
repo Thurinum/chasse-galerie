@@ -12,13 +12,13 @@ namespace ChasseGalerie
         ICanoeMotion _canoe;
         ICanoePropulsion _propulsion;
         PaddleMotionConfig _motion;
-        CanoeAttitude _attitude;
         float _leftActivity;
         float _rightActivity;
 
         public float LastThrust { get; private set; }
         public float LastSteerTorque { get; private set; }
-        public float LastRollTorque { get; private set; }
+        public float LastBrake { get; private set; }
+        public float LastRollTorque => 0f;
         public float LeftActivity => _leftActivity;
         public float RightActivity => _rightActivity;
 
@@ -32,8 +32,6 @@ namespace ChasseGalerie
 
         void Awake()
         {
-            _attitude = GetComponent<CanoeAttitude>();
-
             if (leftOar == null)
                 leftOar = GameObject.Find("Canoe/Oar_L").GetComponent<Oar>();
             if (rightOar == null)
@@ -47,19 +45,13 @@ namespace ChasseGalerie
 
             LastThrust = 0f;
             LastSteerTorque = 0f;
-            LastRollTorque = 0f;
+            LastBrake = 0f;
 
-            var leftForward = Mathf.Max(0f, leftOar.ForwardSpeed);
-            var rightForward = Mathf.Max(0f, rightOar.ForwardSpeed);
             var body = _canoe.Body;
-            var forward = Vector3.ProjectOnPlane(body.transform.forward, Vector3.up);
-
-            if (forward.sqrMagnitude < 0.0001f)
-                forward = body.transform.forward;
-
-            forward.Normalize();
-
-            var sum = leftForward + rightForward;
+            var forward = body.transform.forward;
+            var left = ActiveForward(leftOar);
+            var right = ActiveForward(rightOar);
+            var sum = left + right;
             var forwardSpeed = Vector3.Dot(body.linearVelocity, forward);
 
             if (sum > 0f && forwardSpeed < _motion.MaxForwardSpeed)
@@ -74,10 +66,23 @@ namespace ChasseGalerie
                 _propulsion.Engage();
             }
 
+            var back = ActiveBackward(leftOar) + ActiveBackward(rightOar);
+
+            if (back < 0f)
+            {
+                var brakeSpeed = -back * _motion.StrokeGain;
+                var brake = Mathf.Min(
+                    _motion.BrakeGrip * brakeSpeed + _motion.BladeDrag * brakeSpeed * brakeSpeed,
+                    _motion.MaxBrakeForce);
+
+                LastBrake = brake;
+                _canoe.ApplyForce(-forward * brake, body.worldCenterOfMass);
+            }
+
             var deltaTime = Time.fixedDeltaTime;
             var blend = 1f - Mathf.Exp(-deltaTime / Mathf.Max(0.01f, _motion.ActivitySmoothing));
-            _leftActivity = Mathf.Lerp(_leftActivity, leftForward, blend);
-            _rightActivity = Mathf.Lerp(_rightActivity, rightForward, blend);
+            _leftActivity = Mathf.Lerp(_leftActivity, left, blend);
+            _rightActivity = Mathf.Lerp(_rightActivity, right, blend);
 
             var bothWorking = _leftActivity > 0.01f && _rightActivity > 0.01f
                 && Mathf.Min(_leftActivity, _rightActivity)
@@ -85,7 +90,7 @@ namespace ChasseGalerie
 
             if (!bothWorking)
             {
-                var net = Force(leftForward) - Force(rightForward);
+                var net = Force(left) - Force(right);
 
                 if (Mathf.Abs(net) > 0.01f)
                 {
@@ -93,17 +98,26 @@ namespace ChasseGalerie
                     _canoe.ApplyTorque(Vector3.up * LastSteerTorque);
                 }
             }
+        }
 
-            var lateral = leftOar.LateralSpeed + rightOar.LateralSpeed;
+        float ActiveForward(Oar oar)
+        {
+            if (oar == null || !oar.StrokeReady)
+                return 0f;
 
-            if (Mathf.Abs(lateral) > _motion.RollDeadzone)
-            {
-                LastRollTorque = Mathf.Clamp(-lateral * _motion.RollGain, -_motion.MaxRollTorque, _motion.MaxRollTorque);
-                _canoe.ApplyTorque(body.transform.forward * LastRollTorque);
+            var value = oar.ForwardSpeed;
 
-                if (_attitude != null)
-                    _attitude.NotifyRollInput();
-            }
+            return value >= _motion.MinStrokeSpeed ? value : 0f;
+        }
+
+        float ActiveBackward(Oar oar)
+        {
+            if (oar == null || !oar.StrokeReady)
+                return 0f;
+
+            var value = oar.ForwardSpeed;
+
+            return value <= -_motion.MinStrokeSpeed ? value : 0f;
         }
 
         float Force(float handSpeed)

@@ -37,7 +37,7 @@ namespace ChasseGalerie
             var drag = new Vector3(
                 -localVelocity.x * Mathf.Abs(localVelocity.x) * _config.LateralDrag,
                 -localVelocity.y * Mathf.Abs(localVelocity.y) * _config.VerticalDrag,
-                -localVelocity.z * Mathf.Abs(localVelocity.z) * _config.ForwardDrag);
+                -localVelocity.z * (Mathf.Abs(localVelocity.z) * _config.ForwardDrag + _config.ForwardLinearDrag));
 
             _body.AddForce(transform.TransformDirection(drag), ForceMode.Acceleration);
 

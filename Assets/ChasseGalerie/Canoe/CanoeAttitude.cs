@@ -6,32 +6,31 @@ namespace ChasseGalerie
     public sealed class CanoeAttitude : MonoBehaviour
     {
         CanoeAttitudeConfig _config;
-        ICanoeMotion _canoe;
+        CanoeLiftConfig _control;
+        CanoeLift _input;
         Rigidbody _body;
         float _lastRollInput = float.NegativeInfinity;
 
         public float LastLevelTorque { get; private set; }
+        public float PitchAngle { get; private set; }
+        public float TargetPitch { get; private set; }
 
         [Inject]
-        void Construct(ICanoeMotion canoe, CanoeAttitudeConfig config)
+        void Construct(CanoeAttitudeConfig config, CanoeLiftConfig control)
         {
-            _canoe = canoe;
             _config = config;
+            _control = control;
         }
 
         void Awake()
         {
             _body = GetComponent<Rigidbody>();
+            _input = GetComponent<CanoeLift>();
         }
 
         void Start()
         {
             _body.maxAngularVelocity = _config.MaxAngularSpeed;
-        }
-
-        public void NotifyRollInput()
-        {
-            _lastRollInput = Time.time;
         }
 
         void FixedUpdate()
@@ -46,6 +45,28 @@ namespace ChasseGalerie
                 -localAngular.z * _config.RollDrag);
 
             _body.AddTorque(transform.TransformDirection(angularDrag), ForceMode.Acceleration);
+
+            var pitchInput = _input != null ? _input.PitchInput : 0f;
+            var rollInput = _input != null ? _input.RollInput : 0f;
+
+            PitchAngle = Mathf.Asin(Mathf.Clamp(transform.forward.y, -1f, 1f));
+            TargetPitch = pitchInput * _control.MaxPitch * Mathf.Deg2Rad;
+
+            var pitchTorque = (TargetPitch - PitchAngle) * _control.PitchSpring
+                - localAngular.x * _control.PitchDamping;
+
+            _body.AddTorque(transform.right * pitchTorque, ForceMode.Acceleration);
+
+            if (Mathf.Abs(rollInput) > _control.RollDeadzone)
+            {
+                _lastRollInput = Time.time;
+
+                var targetRollRate = rollInput * _control.MaxRollRate * Mathf.Deg2Rad;
+                var rollTorque = (targetRollRate - localAngular.z) * _control.RollResponse;
+
+                _body.AddTorque(transform.forward * rollTorque, ForceMode.Acceleration);
+                return;
+            }
 
             if (Time.time - _lastRollInput < _config.RestabilizeDelay)
                 return;
