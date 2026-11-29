@@ -5,58 +5,58 @@ namespace ChasseGalerie.Gameplay
 {
     public sealed class TimeOfDayController : MonoBehaviour
     {
-        [SerializeField] Material skyMaterial;
-        [SerializeField] Light sunLight;
-        [SerializeField] Light moonLight;
+        [SerializeField] private Material skyMaterial;
+        [SerializeField] private Light sunLight;
+        [SerializeField] private Light moonLight;
 
         [Header("Orbit")]
-        [SerializeField] float sunAzimuth = 35f;
+        [SerializeField] private float sunAzimuth = 35f;
 
         [Header("Night")]
-        [SerializeField] Color nightZenith = new(0.008f, 0.012f, 0.035f);
-        [SerializeField] Color nightHorizon = new(0.03f, 0.045f, 0.085f);
-        [SerializeField] Color nightGround = new(0.012f, 0.012f, 0.018f);
+        [SerializeField] private Color nightZenith = new(0.008f, 0.012f, 0.035f);
+        [SerializeField] private Color nightHorizon = new(0.03f, 0.045f, 0.085f);
+        [SerializeField] private Color nightGround = new(0.012f, 0.012f, 0.018f);
 
         [Header("Day")]
-        [SerializeField] Color dayZenith = new(0.1f, 0.24f, 0.55f);
-        [SerializeField] Color dayHorizon = new(0.62f, 0.74f, 0.88f);
-        [SerializeField] Color dayGround = new(0.16f, 0.15f, 0.12f);
+        [SerializeField] private Color dayZenith = new(0.1f, 0.24f, 0.55f);
+        [SerializeField] private Color dayHorizon = new(0.62f, 0.74f, 0.88f);
+        [SerializeField] private Color dayGround = new(0.16f, 0.15f, 0.12f);
 
         [Header("Sunset")]
-        [SerializeField] Color sunsetZenith = new(0.18f, 0.12f, 0.26f);
-        [SerializeField] Color sunsetHorizon = new(0.98f, 0.42f, 0.16f);
-        [SerializeField] Color sunsetSun = new(1f, 0.52f, 0.22f);
-        [SerializeField] Color daySun = new(1f, 0.96f, 0.88f);
-        [SerializeField] Color moonTint = new(0.55f, 0.65f, 0.95f);
+        [SerializeField] private Color sunsetZenith = new(0.18f, 0.12f, 0.26f);
+        [SerializeField] private Color sunsetHorizon = new(0.98f, 0.42f, 0.16f);
+        [SerializeField] private Color sunsetSun = new(1f, 0.52f, 0.22f);
+        [SerializeField] private Color daySun = new(1f, 0.96f, 0.88f);
+        [SerializeField] private Color moonTint = new(0.55f, 0.65f, 0.95f);
 
         [Header("Lighting")]
-        [SerializeField] float maxSunIntensity = 1.35f;
-        [SerializeField] float maxMoonIntensity = 0.12f;
-        [SerializeField] float sunDiscIntensity = 1.3f;
-        [SerializeField] float moonDiscIntensity = 0.9f;
-        [SerializeField] float maxStarIntensity = 1f;
+        [SerializeField] private float maxSunIntensity = 1.35f;
+        [SerializeField] private float maxMoonIntensity = 0.12f;
+        [SerializeField] private float sunDiscIntensity = 1.3f;
+        [SerializeField] private float moonDiscIntensity = 0.9f;
+        [SerializeField] private float maxStarIntensity = 1f;
 
         [Header("Fog")]
-        [SerializeField] bool driveFog = true;
-        [SerializeField] float fogDensity = 0.0022f;
+        [SerializeField] private bool driveFog = true;
+        [SerializeField] private float fogDensity = 0.0022f;
 
-        [SerializeField] float timeOfDay;
+        [SerializeField] private float timeOfDay;
 
-        static readonly int SunDirectionId = Shader.PropertyToID("_SunDirection");
-        static readonly int MoonDirectionId = Shader.PropertyToID("_MoonDirection");
-        static readonly int ZenithId = Shader.PropertyToID("_ZenithColor");
-        static readonly int HorizonId = Shader.PropertyToID("_HorizonColor");
-        static readonly int GroundId = Shader.PropertyToID("_GroundColor");
-        static readonly int SunColorId = Shader.PropertyToID("_SunColor");
-        static readonly int MoonColorId = Shader.PropertyToID("_MoonColor");
-        static readonly int StarIntensityId = Shader.PropertyToID("_StarIntensity");
-        static readonly int SunDiscId = Shader.PropertyToID("_SunDiscIntensity");
-        static readonly int MoonDiscId = Shader.PropertyToID("_MoonDiscIntensity");
+        private static readonly int SunDirectionId = Shader.PropertyToID("_SunDirection");
+        private static readonly int MoonDirectionId = Shader.PropertyToID("_MoonDirection");
+        private static readonly int ZenithId = Shader.PropertyToID("_ZenithColor");
+        private static readonly int HorizonId = Shader.PropertyToID("_HorizonColor");
+        private static readonly int GroundId = Shader.PropertyToID("_GroundColor");
+        private static readonly int SunColorId = Shader.PropertyToID("_SunColor");
+        private static readonly int MoonColorId = Shader.PropertyToID("_MoonColor");
+        private static readonly int StarIntensityId = Shader.PropertyToID("_StarIntensity");
+        private static readonly int SunDiscId = Shader.PropertyToID("_SunDiscIntensity");
+        private static readonly int MoonDiscId = Shader.PropertyToID("_MoonDiscIntensity");
 
         public float TimeOfDay => timeOfDay;
         public Vector3 SunDirection { get; private set; } = Vector3.down;
 
-        void Awake()
+        private void Awake()
         {
             Apply(timeOfDay);
         }
@@ -67,7 +67,7 @@ namespace ChasseGalerie.Gameplay
             Apply(timeOfDay);
         }
 
-        void Apply(float hours)
+        private void Apply(float hours)
         {
             var angle = hours / 24f * 360f - 90f;
             var elevation = angle * Mathf.Deg2Rad;
@@ -129,13 +129,13 @@ namespace ChasseGalerie.Gameplay
             RenderSettings.ambientGroundColor = ground;
             RenderSettings.reflectionIntensity = 0f;
 
-            if (driveFog)
-            {
-                RenderSettings.fog = true;
-                RenderSettings.fogMode = FogMode.ExponentialSquared;
-                RenderSettings.fogColor = horizon;
-                RenderSettings.fogDensity = fogDensity;
-            }
+            if (!driveFog)
+                return;
+
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogColor = horizon;
+            RenderSettings.fogDensity = fogDensity;
         }
     }
 }

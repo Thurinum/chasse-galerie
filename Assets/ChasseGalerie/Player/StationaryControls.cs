@@ -7,23 +7,23 @@ namespace ChasseGalerie
     [DefaultExecutionOrder(-100)]
     public sealed class StationaryControls : MonoBehaviour
     {
-        [SerializeField] Transform player;
-        [SerializeField] FixedHeadPosition head;
-        [SerializeField] Transform leftController;
-        [SerializeField] Transform rightController;
+        [SerializeField] private Transform player;
+        [SerializeField] private FixedHeadPosition head;
+        [SerializeField] private Transform leftController;
+        [SerializeField] private Transform rightController;
 
-        PlayerConfig _config;
-        bool _headingAligned;
-        bool _recenterHeld;
-        bool _recenterRequested;
+        private PlayerConfig _config;
+        private bool _headingAligned;
+        private bool _recenterHeld;
+        private bool _recenterRequested;
 
         [Inject]
-        void Construct(PlayerConfig config)
+        private void Construct(PlayerConfig config)
         {
             _config = config;
         }
 
-        void Awake()
+        private void Awake()
         {
             if (leftController == null)
                 leftController = GameObject.Find("Canoe/Player/XR Origin/Camera Offset/Left Controller")?.transform;
@@ -32,7 +32,7 @@ namespace ChasseGalerie
                 rightController = GameObject.Find("Canoe/Player/XR Origin/Camera Offset/Right Controller")?.transform;
         }
 
-        void LateUpdate()
+        private void LateUpdate()
         {
             if (player == null || head == null)
                 return;
@@ -43,14 +43,14 @@ namespace ChasseGalerie
                 _headingAligned = true;
             }
 
-            if (_recenterRequested)
-            {
-                _recenterRequested = false;
-                Recenter();
-            }
+            if (!_recenterRequested)
+                return;
+
+            _recenterRequested = false;
+            Recenter();
         }
 
-        void Update()
+        private void Update()
         {
             ApplyControllerPositions();
 
@@ -71,7 +71,7 @@ namespace ChasseGalerie
             _recenterRequested = true;
         }
 
-        void AlignSpawnHeading()
+        private void AlignSpawnHeading()
         {
             if (_config == null || !_config.AlignSpawnHeading)
                 return;
@@ -110,7 +110,7 @@ namespace ChasseGalerie
             player.rotation = Quaternion.Euler(0f, delta, 0f) * player.rotation;
         }
 
-        void ApplyControllerPositions()
+        private void ApplyControllerPositions()
         {
             if (leftController == null || rightController == null || head == null)
                 return;

@@ -5,11 +5,11 @@ namespace ChasseGalerie
 {
     public sealed class PlayerCharacter : MonoBehaviour, IPlayerCharacter
     {
-        Camera _headCamera;
+        private Camera _headCamera;
 
         public Transform Head => _headCamera != null ? _headCamera.transform : transform;
 
-        void Awake()
+        private void Awake()
         {
             _headCamera = GetComponentInChildren<Camera>();
         }

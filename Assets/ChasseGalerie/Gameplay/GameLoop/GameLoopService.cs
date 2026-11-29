@@ -14,36 +14,35 @@ namespace ChasseGalerie.Gameplay
 
     public sealed class GameLoopService : MonoBehaviour
     {
-        [SerializeField] GoalVolume goalVolume;
-        [SerializeField] TimeOfDayController timeOfDay;
-        [SerializeField] CanoeCrashSequence crashSequence;
+        [SerializeField] private GoalVolume goalVolume;
+        [SerializeField] private TimeOfDayController timeOfDay;
+        [SerializeField] private CanoeCrashSequence crashSequence;
 
-        GameLoopConfig _config;
-        GameLoopState _state = GameLoopState.Idle;
-        float _elapsed;
-        float _progress;
+        private GameLoopConfig _config;
+        private float _elapsed;
 
-        public GameLoopState State => _state;
-        public float Progress => _progress;
+        public GameLoopState State { get; private set; } = GameLoopState.Idle;
+        public float Progress { get; private set; }
+
         public event Action<float> ClockUpdated;
         public event Action<GameLoopState> StateChanged;
 
         [Inject]
-        void Construct(GameLoopConfig config)
+        private void Construct(GameLoopConfig config)
         {
             _config = config;
         }
 
-        void Awake()
+        private void Awake()
         {
-            if (_config == null)
-            {
-                Debug.LogWarning("[GameLoopService] No GameLoopConfig bound, using defaults.");
-                _config = ScriptableObject.CreateInstance<GameLoopConfig>();
-            }
+            if (_config != null)
+                return;
+
+            Debug.LogWarning("[GameLoopService] No GameLoopConfig bound, using defaults.");
+            _config = ScriptableObject.CreateInstance<GameLoopConfig>();
         }
 
-        void Start()
+        private void Start()
         {
             Begin();
         }
@@ -51,7 +50,7 @@ namespace ChasseGalerie.Gameplay
         public void Begin()
         {
             _elapsed = 0f;
-            _progress = 0f;
+            Progress = 0f;
 
             if (timeOfDay != null)
                 timeOfDay.SetTimeOfDay(_config.StartHour);
@@ -60,32 +59,32 @@ namespace ChasseGalerie.Gameplay
             ClockUpdated?.Invoke(0f);
         }
 
-        void Update()
+        private void Update()
         {
-            if (_state != GameLoopState.Running)
+            if (State != GameLoopState.Running)
                 return;
 
             _elapsed += Time.deltaTime;
-            _progress = Mathf.Clamp01(_elapsed / Mathf.Max(0.1f, _config.ClockDurationSeconds));
+            Progress = Mathf.Clamp01(_elapsed / Mathf.Max(0.1f, _config.ClockDurationSeconds));
 
-            var hour = Mathf.Lerp(_config.StartHour, _config.DeadlineHour, _progress);
+            var hour = Mathf.Lerp(_config.StartHour, _config.DeadlineHour, Progress);
 
             if (timeOfDay != null)
                 timeOfDay.SetTimeOfDay(hour);
 
-            ClockUpdated?.Invoke(_progress);
+            ClockUpdated?.Invoke(Progress);
 
-            if (_progress >= 1f)
+            if (Progress >= 1f)
                 ResolveDeadline();
         }
 
         public void NotifyGoalReached()
         {
-            if (_state == GameLoopState.Running)
+            if (State == GameLoopState.Running)
                 SetState(GameLoopState.Completed);
         }
 
-        void ResolveDeadline()
+        private void ResolveDeadline()
         {
             if (goalVolume != null && goalVolume.Reached)
             {
@@ -99,12 +98,12 @@ namespace ChasseGalerie.Gameplay
                 crashSequence.Begin();
         }
 
-        void SetState(GameLoopState state)
+        private void SetState(GameLoopState state)
         {
-            if (_state == state)
+            if (State == state)
                 return;
 
-            _state = state;
+            State = state;
             StateChanged?.Invoke(state);
         }
     }

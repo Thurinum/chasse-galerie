@@ -5,20 +5,20 @@ namespace ChasseGalerie.Gameplay
 {
     public sealed class CanoeObstacleCollision : MonoBehaviour, ITerrainPointHitHandler
     {
-        [SerializeField] TerrainPointHitDetector detector;
-        [SerializeField] GameObject impactVfx;
-        [SerializeField] float armDelay = 1f;
-        [SerializeField] float minImpactSpeed = 2f;
-        [SerializeField] float vfxLifetime = 2f;
+        [SerializeField] private TerrainPointHitDetector detector;
+        [SerializeField] private GameObject impactVfx;
+        [SerializeField] private float armDelay = 1f;
+        [SerializeField] private float minImpactSpeed = 2f;
+        [SerializeField] private float vfxLifetime = 2f;
 
-        CanoeCrashSequence _crashSequence;
-        Rigidbody _body;
-        float _armedAt;
-        bool _triggered;
+        private CanoeCrashSequence _crashSequence;
+        private Rigidbody _body;
+        private float _armedAt;
+        private bool _triggered;
 
-        static Material _impactMaterial;
+        private static Material _impactMaterial;
 
-        void Awake()
+        private void Awake()
         {
             _body = GetComponent<Rigidbody>();
             _crashSequence = GetComponent<CanoeCrashSequence>();
@@ -46,22 +46,22 @@ namespace ChasseGalerie.Gameplay
         {
         }
 
-        void SpawnVfx(TerrainPointHit hit)
+        private void SpawnVfx(TerrainPointHit hit)
         {
             var position = hit.WorldBounds.ClosestPoint(transform.position);
 
             if (impactVfx != null)
             {
                 var instance = Instantiate(impactVfx, position, Quaternion.identity);
+
                 foreach (var system in instance.GetComponentsInChildren<ParticleSystem>())
                     system.Play();
+
                 Destroy(instance, vfxLifetime);
                 return;
             }
 
-            var burst = new GameObject("Obstacle Impact");
-            burst.transform.position = position;
-
+            var burst = new GameObject("Obstacle Impact") { transform = { position = position } };
             var particles = burst.AddComponent<ParticleSystem>();
             particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
@@ -88,14 +88,14 @@ namespace ChasseGalerie.Gameplay
             shape.shapeType = ParticleSystemShapeType.Sphere;
             shape.radius = 0.35f;
 
-            var renderer = burst.GetComponent<ParticleSystemRenderer>();
-            renderer.sharedMaterial = ImpactMaterial();
+            var particleRenderer = burst.GetComponent<ParticleSystemRenderer>();
+            particleRenderer.sharedMaterial = ImpactMaterial();
 
             particles.Play();
             Destroy(burst, vfxLifetime);
         }
 
-        static Material ImpactMaterial()
+        private static Material ImpactMaterial()
         {
             if (_impactMaterial != null)
                 return _impactMaterial;

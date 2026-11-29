@@ -22,7 +22,6 @@ namespace SolarHarmony.Config
         private static readonly Color ChipActive = new(0.36f, 0.56f, 0.86f, 1f);
 
         private VisualElement _contentContainer;
-        private VisualElement _root;
         private VisualElement _categoryBar;
         private readonly List<ConfigUIElement> _configElements = new();
         private ArtificeDrawer _drawer;
@@ -33,7 +32,6 @@ namespace SolarHarmony.Config
         private class ConfigUIElement
         {
             public ScriptableObject Config;
-            public SerializedObject SerializedObject;
             public GroupBox Box;
             public string Category;
             public readonly List<PropertyUIElement> Properties = new();
@@ -51,7 +49,6 @@ namespace SolarHarmony.Config
             _drawer = new ArtificeDrawer();
 
             var root = new VisualElement();
-            _root = root;
 
             var header = new VisualElement
             {
@@ -69,8 +66,7 @@ namespace SolarHarmony.Config
                 }
             };
 
-            var searchField = new ToolbarSearchField();
-            searchField.style.flexGrow = 1;
+            var searchField = new ToolbarSearchField { style = { flexGrow = 1 } };
             searchField.RegisterValueChangedCallback(evt =>
             {
                 _searchQuery = evt.newValue;
@@ -83,8 +79,8 @@ namespace SolarHarmony.Config
                 style =
                 {
                     flexDirection = FlexDirection.Row,
-                    flexWrap = UnityEngine.UIElements.Wrap.Wrap,
-                    marginTop = 6,
+                    flexWrap = Wrap.Wrap,
+                    marginTop = 6
                 }
             };
             header.Add(_categoryBar);
@@ -112,11 +108,11 @@ namespace SolarHarmony.Config
             root.schedule.Execute(() =>
             {
                 string signature = ConfigSignature();
-                if (signature != _lastSignature)
-                {
-                    _lastSignature = signature;
-                    BuildConfigs();
-                }
+                if (signature == _lastSignature)
+                    return;
+
+                _lastSignature = signature;
+                BuildConfigs();
             }).Every(500);
 
             return root;
@@ -127,12 +123,9 @@ namespace SolarHarmony.Config
             var configs = (target as ConfigRegistry)?.Configs;
             if (configs == null)
                 return "";
-            return string.Join(",", configs.Select(c =>
-            {
-                if (c == null)
-                    return "null";
-                return AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(c));
-            }));
+            return string.Join(",", configs.Select(c => c == null
+                ? "null"
+                : AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(c))));
         }
 
         private void BuildConfigs()
@@ -212,7 +205,6 @@ namespace SolarHarmony.Config
             element.Box = box;
 
             var configSo = new SerializedObject(config);
-            element.SerializedObject = configSo;
             var it = configSo.GetIterator();
 
             // Advance past m_Script (depth 1) to reach the serialized fields.
@@ -231,7 +223,7 @@ namespace SolarHarmony.Config
                 element.Properties.Add(new PropertyUIElement
                 {
                     Container = propContainer,
-                    Name = it.displayName.ToLower(),
+                    Name = it.displayName.ToLowerInvariant()
                 });
             }
         }
@@ -292,12 +284,12 @@ namespace SolarHarmony.Config
 
         private void ApplyFilters()
         {
-            string query = _searchQuery?.ToLower() ?? "";
+            string query = _searchQuery?.ToLowerInvariant() ?? "";
 
             foreach (var config in _configElements)
             {
                 bool categoryMatch = string.IsNullOrEmpty(_activeCategory) || config.Category == _activeCategory;
-                bool titleMatch = config.Box.text.ToLower().Contains(query);
+                bool titleMatch = config.Box.text.ToLowerInvariant().Contains(query);
                 bool anyPropVisible = false;
 
                 foreach (var prop in config.Properties)

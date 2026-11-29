@@ -6,13 +6,11 @@ namespace ChasseGalerie
 {
     public sealed class CanoeLift : MonoBehaviour
     {
-        CanoeLiftConfig _config;
-        float _pitch;
-        float _roll;
+        private CanoeLiftConfig _config;
 
-        public float PitchInput => _pitch;
-        public float RollInput => _roll;
-        public float Input => _pitch;
+        public float PitchInput { get; private set; }
+        public float RollInput { get; private set; }
+        public float Input => PitchInput;
         public float LastForce => 0f;
         public float RawLeft { get; private set; }
         public float RawRight { get; private set; }
@@ -22,12 +20,12 @@ namespace ChasseGalerie
         public float? ReplayRoll;
 
         [Inject]
-        void Construct(CanoeLiftConfig config)
+        private void Construct(CanoeLiftConfig config)
         {
             _config = config;
         }
 
-        void FixedUpdate()
+        private void FixedUpdate()
         {
             var left = InputDevices.GetDeviceAtXRNode(XRNode.LeftHand);
             var right = InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
@@ -35,18 +33,17 @@ namespace ChasseGalerie
             RawRight = 0f;
             RawLeftX = 0f;
             RawRightX = 0f;
-            Vector2 axis;
 
-            if (left.isValid && left.TryGetFeatureValue(CommonUsages.primary2DAxis, out axis))
+            if (left.isValid && left.TryGetFeatureValue(CommonUsages.primary2DAxis, out var leftAxis))
             {
-                RawLeft = axis.y;
-                RawLeftX = axis.x;
+                RawLeft = leftAxis.y;
+                RawLeftX = leftAxis.x;
             }
 
-            if (right.isValid && right.TryGetFeatureValue(CommonUsages.primary2DAxis, out axis))
+            if (right.isValid && right.TryGetFeatureValue(CommonUsages.primary2DAxis, out var rightAxis))
             {
-                RawRight = axis.y;
-                RawRightX = axis.x;
+                RawRight = rightAxis.y;
+                RawRightX = rightAxis.x;
             }
 
             var pitch = Mathf.Abs(RawLeft) >= Mathf.Abs(RawRight) ? RawLeft : RawRight;
@@ -60,8 +57,8 @@ namespace ChasseGalerie
                 roll = ReplayRoll.Value;
 
             var blend = 1f - Mathf.Exp(-_config.InputSmoothing * Time.fixedDeltaTime);
-            _pitch = Mathf.Lerp(_pitch, pitch, blend);
-            _roll = Mathf.Lerp(_roll, roll, blend);
+            PitchInput = Mathf.Lerp(PitchInput, pitch, blend);
+            RollInput = Mathf.Lerp(RollInput, roll, blend);
         }
     }
 }

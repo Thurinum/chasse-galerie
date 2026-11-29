@@ -8,33 +8,31 @@ namespace ChasseGalerie
 {
     public sealed class CanoeTether : MonoBehaviour
     {
-        [SerializeField] XRGrabInteractable grip;
-        [SerializeField] Transform topAnchor;
-        [SerializeField] LineRenderer line;
+        [SerializeField] private XRGrabInteractable grip;
+        [SerializeField] private Transform topAnchor;
+        [SerializeField] private LineRenderer line;
 
-        ICanoeMotion _canoe;
-        CanoeTetherConfig _config;
+        private ICanoeMotion _canoe;
+        private CanoeTetherConfig _config;
 
-        Vector3 _restGripLocalPosition;
-        Quaternion _restGripLocalRotation;
-        Vector3 _grabWorldOffset;
-        float _grabStartLocalY;
-        IXRInteractor _interactor;
-        bool _isGrabbed;
-        float _pull;
+        private Vector3 _restGripLocalPosition;
+        private Quaternion _restGripLocalRotation;
+        private Vector3 _grabWorldOffset;
+        private float _grabStartLocalY;
+        private IXRInteractor _interactor;
 
-        public bool IsGrabbed => _isGrabbed;
-        public float Pull => _pull;
+        public bool IsGrabbed { get; private set; }
+        public float Pull { get; private set; }
         public float LastLiftForce { get; private set; }
 
         [Inject]
-        void Construct(ICanoeMotion canoe, CanoeTetherConfig config)
+        private void Construct(ICanoeMotion canoe, CanoeTetherConfig config)
         {
             _canoe = canoe;
             _config = config;
         }
 
-        void Awake()
+        private void Awake()
         {
             if (grip == null)
                 return;
@@ -46,7 +44,7 @@ namespace ChasseGalerie
                 line.positionCount = 3;
         }
 
-        void OnEnable()
+        private void OnEnable()
         {
             if (grip == null)
                 return;
@@ -55,7 +53,7 @@ namespace ChasseGalerie
             grip.selectExited.AddListener(OnSelectExited);
         }
 
-        void OnDisable()
+        private void OnDisable()
         {
             if (grip == null)
                 return;
@@ -64,15 +62,15 @@ namespace ChasseGalerie
             grip.selectExited.RemoveListener(OnSelectExited);
         }
 
-        void OnSelectEntered(SelectEnterEventArgs args)
+        private void OnSelectEntered(SelectEnterEventArgs args)
         {
-            _isGrabbed = true;
+            IsGrabbed = true;
             _interactor = args.interactorObject;
             _grabWorldOffset = grip.transform.position - _interactor.transform.position;
             _grabStartLocalY = grip.transform.localPosition.y;
         }
 
-        void OnSelectExited(SelectExitEventArgs args)
+        private void OnSelectExited(SelectExitEventArgs args)
         {
             if (grip != null && grip.isSelected && grip.interactorsSelecting.Count > 0)
             {
@@ -80,11 +78,11 @@ namespace ChasseGalerie
                 return;
             }
 
-            _isGrabbed = false;
+            IsGrabbed = false;
             _interactor = null;
         }
 
-        void FixedUpdate()
+        private void FixedUpdate()
         {
             if (grip == null)
                 return;
@@ -92,23 +90,22 @@ namespace ChasseGalerie
             var deltaTime = Time.fixedDeltaTime;
             LastLiftForce = 0f;
 
-            if (_isGrabbed && _interactor != null)
+            if (IsGrabbed && _interactor != null)
             {
                 var offset = _grabStartLocalY - grip.transform.localPosition.y;
                 var targetPull = Mathf.Clamp(offset / _config.PullRange, -1f, 1f);
                 var blend = 1f - Mathf.Exp(-_config.InputSmoothing * deltaTime);
-                _pull = Mathf.Lerp(_pull, targetPull, blend);
+                Pull = Mathf.Lerp(Pull, targetPull, blend);
 
-                if (Mathf.Abs(_pull) > 0.001f)
-                {
-                    LastLiftForce = _pull * _config.LiftForce;
-                    _canoe.ApplyForce(Vector3.up * LastLiftForce, transform.position);
-                }
+                if (Mathf.Abs(Pull) <= 0.001f)
+                    return;
 
+                LastLiftForce = Pull * _config.LiftForce;
+                _canoe.ApplyForce(Vector3.up * LastLiftForce, transform.position);
                 return;
             }
 
-            _pull = 0f;
+            Pull = 0f;
             grip.transform.localPosition = Vector3.MoveTowards(
                 grip.transform.localPosition,
                 _restGripLocalPosition,
@@ -119,12 +116,12 @@ namespace ChasseGalerie
                 _config.ReturnSpeed * Mathf.Rad2Deg * deltaTime);
         }
 
-        void LateUpdate()
+        private void LateUpdate()
         {
             if (grip == null)
                 return;
 
-            if (_isGrabbed && _interactor != null)
+            if (IsGrabbed && _interactor != null)
                 grip.transform.position = _interactor.transform.position + _grabWorldOffset;
 
             if (line == null || topAnchor == null)
@@ -134,6 +131,5 @@ namespace ChasseGalerie
             line.SetPosition(1, grip.transform.position);
             line.SetPosition(2, transform.position);
         }
-
     }
 }

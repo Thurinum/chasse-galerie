@@ -8,7 +8,7 @@ namespace ChasseGalerie.Gameplay
     {
         [Header("Clock")]
         [Tooltip("Hour the loop starts at. Midnight is 0.")]
-        public float StartHour = 0f;
+        public float StartHour;
 
         [Tooltip("Hour the deadline is reached at.")]
         public float DeadlineHour = 6f;

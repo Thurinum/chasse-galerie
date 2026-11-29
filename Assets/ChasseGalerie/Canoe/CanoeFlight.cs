@@ -6,9 +6,9 @@ namespace ChasseGalerie
     [RequireComponent(typeof(Rigidbody))]
     public sealed class CanoeFlight : MonoBehaviour, ICanoePropulsion
     {
-        CanoeFlightConfig _config;
-        Rigidbody _body;
-        bool _engaged;
+        private CanoeFlightConfig _config;
+        private Rigidbody _body;
+        private bool _engaged;
 
         public void Engage()
         {
@@ -16,12 +16,12 @@ namespace ChasseGalerie
         }
 
         [Inject]
-        void Construct(CanoeFlightConfig config)
+        private void Construct(CanoeFlightConfig config)
         {
             _config = config;
         }
 
-        void Awake()
+        private void Awake()
         {
             _body = GetComponent<Rigidbody>();
             _body.useGravity = false;
@@ -29,7 +29,7 @@ namespace ChasseGalerie
             _body.angularDamping = 0f;
         }
 
-        void FixedUpdate()
+        private void FixedUpdate()
         {
             var velocity = _body.linearVelocity;
             var localVelocity = transform.InverseTransformDirection(velocity);

@@ -9,32 +9,32 @@ namespace ChasseGalerie
     [RequireComponent(typeof(Rigidbody))]
     public sealed class Oar : MonoBehaviour
     {
-        [SerializeField] XRGrabInteractable grip;
-        [SerializeField] Transform handle;
-        [SerializeField] Transform pivot;
-        [SerializeField] Transform oarlock;
-        [SerializeField] Transform bladeTip;
+        [SerializeField] private XRGrabInteractable grip;
+        [SerializeField] private Transform handle;
+        [SerializeField] private Transform pivot;
+        [SerializeField] private Transform oarlock;
+        [SerializeField] private Transform bladeTip;
 
-        ICanoeMotion _canoe;
-        OarConfig _config;
+        private ICanoeMotion _canoe;
+        private OarConfig _config;
 
-        Rigidbody _body;
-        Vector3 _restLocalPosition;
-        Vector3 _restLocalScale;
-        Quaternion _restLocalRotation;
-        Vector3 _handleLocal;
-        Vector3 _pivotLocal;
-        Vector3 _smoothedHandLocal;
-        Vector3 _targetLocalPosition;
-        Quaternion _targetLocalRotation;
-        Vector3 _previousHandLocal;
-        Vector3 _smoothedHandVelocity;
-        bool _hasSmoothedHand;
-        bool _hasTarget;
-        bool _hasHandSample;
-        bool _isGrabbed;
-        IXRSelectInteractor _interactor;
-        float _selectedAt;
+        private Rigidbody _body;
+        private Vector3 _restLocalPosition;
+        private Vector3 _restLocalScale;
+        private Quaternion _restLocalRotation;
+        private Vector3 _handleLocal;
+        private Vector3 _pivotLocal;
+        private Vector3 _smoothedHandLocal;
+        private Vector3 _targetLocalPosition;
+        private Quaternion _targetLocalRotation;
+        private Vector3 _previousHandLocal;
+        private Vector3 _smoothedHandVelocity;
+        private bool _hasSmoothedHand;
+        private bool _hasTarget;
+        private bool _hasHandSample;
+        private bool _isGrabbed;
+        private IXRSelectInteractor _interactor;
+        private float _selectedAt;
 
         public float ForwardSpeed { get; private set; }
         public float LateralSpeed { get; private set; }
@@ -44,13 +44,13 @@ namespace ChasseGalerie
         public bool StrokeReady => Time.time - _selectedAt >= _config.GrabSettleTime;
 
         [Inject]
-        void Construct(ICanoeMotion canoe, OarConfig config)
+        private void Construct(ICanoeMotion canoe, OarConfig config)
         {
             _canoe = canoe;
             _config = config;
         }
 
-        void Awake()
+        private void Awake()
         {
             _body = GetComponent<Rigidbody>();
             _body.useGravity = false;
@@ -76,7 +76,7 @@ namespace ChasseGalerie
             _pivotLocal = pivot.localPosition;
         }
 
-        void OnEnable()
+        private void OnEnable()
         {
             if (grip == null)
                 return;
@@ -85,7 +85,7 @@ namespace ChasseGalerie
             grip.selectExited.AddListener(OnSelectExited);
         }
 
-        void OnDisable()
+        private void OnDisable()
         {
             if (grip == null)
                 return;
@@ -94,7 +94,7 @@ namespace ChasseGalerie
             grip.selectExited.RemoveListener(OnSelectExited);
         }
 
-        void OnSelectEntered(SelectEnterEventArgs args)
+        private void OnSelectEntered(SelectEnterEventArgs args)
         {
             _isGrabbed = true;
             _selectedAt = Time.time;
@@ -105,7 +105,7 @@ namespace ChasseGalerie
             _smoothedHandVelocity = Vector3.zero;
         }
 
-        void OnSelectExited(SelectExitEventArgs args)
+        private void OnSelectExited(SelectExitEventArgs args)
         {
             if (grip != null && grip.isSelected && grip.interactorsSelecting.Count > 0)
             {
@@ -123,7 +123,7 @@ namespace ChasseGalerie
             LateralSpeed = 0f;
         }
 
-        void Update()
+        private void Update()
         {
             if (grip == null || handle == null || pivot == null || oarlock == null || bladeTip == null)
                 return;
@@ -155,7 +155,7 @@ namespace ChasseGalerie
             _hasTarget = false;
         }
 
-        void LateUpdate()
+        private void LateUpdate()
         {
             var deltaTime = Time.deltaTime;
 
@@ -178,7 +178,7 @@ namespace ChasseGalerie
                 _config.ReturnRotationSpeed * deltaTime);
         }
 
-        void FixedUpdate()
+        private void FixedUpdate()
         {
             ForwardSpeed = 0f;
             LateralSpeed = 0f;
@@ -217,7 +217,7 @@ namespace ChasseGalerie
             LateralSpeed = Vector3.Dot(_smoothedHandVelocity, canoe.right);
         }
 
-        void UpdateTarget(Vector3 handLocal)
+        private void UpdateTarget(Vector3 handLocal)
         {
             var oarlockLocal = _canoe.Body.transform.InverseTransformPoint(oarlock.position);
             var desiredDirection = handLocal - oarlockLocal;
@@ -247,7 +247,7 @@ namespace ChasseGalerie
             _targetLocalPosition = targetLocalPosition;
         }
 
-        static bool IsFinite(Vector3 value)
+        private static bool IsFinite(Vector3 value)
         {
             return float.IsFinite(value.x) && float.IsFinite(value.y) && float.IsFinite(value.z);
         }

@@ -7,20 +7,21 @@ namespace ChasseGalerie.Gameplay
 {
     public sealed class ScreenFader : MonoBehaviour
     {
-        [SerializeField] Camera targetCamera;
-        [SerializeField] Material fadeMaterial;
-        [SerializeField] float distance = 0.35f;
-        [SerializeField] float overscan = 2f;
+        [SerializeField] private Camera targetCamera;
+        [SerializeField] private Material fadeMaterial;
+        [SerializeField] private float distance = 0.35f;
+        [SerializeField] private float overscan = 2f;
 
-        GameObject _quad;
-        MeshRenderer _quadRenderer;
-        Material _material;
-        int _generation;
-        float _alpha;
+        private static readonly int ColorId = Shader.PropertyToID("_Color");
 
-        public float Alpha => _alpha;
+        private GameObject _quad;
+        private MeshRenderer _quadRenderer;
+        private Material _material;
+        private int _generation;
 
-        void Awake()
+        public float Alpha { get; private set; }
+
+        private void Awake()
         {
             if (targetCamera == null)
                 targetCamera = GetComponent<Camera>();
@@ -50,9 +51,9 @@ namespace ChasseGalerie.Gameplay
             Apply(0f);
         }
 
-        void LateUpdate()
+        private void LateUpdate()
         {
-            if (_alpha > 0.001f)
+            if (Alpha > 0.001f)
                 UpdateQuadSize();
         }
 
@@ -63,7 +64,7 @@ namespace ChasseGalerie.Gameplay
 
             _generation++;
             var generation = _generation;
-            var start = _alpha;
+            var start = Alpha;
 
             if (duration <= 0f)
             {
@@ -86,7 +87,7 @@ namespace ChasseGalerie.Gameplay
             Apply(targetAlpha);
         }
 
-        void UpdateQuadSize()
+        private void UpdateQuadSize()
         {
             if (_quad == null)
                 return;
@@ -98,21 +99,21 @@ namespace ChasseGalerie.Gameplay
             _quad.transform.localScale = new Vector3(height * aspect * overscan, height, 1f);
         }
 
-        void Apply(float alpha)
+        private void Apply(float alpha)
         {
-            _alpha = Mathf.Clamp01(alpha);
+            Alpha = Mathf.Clamp01(alpha);
 
             if (_quadRenderer == null)
                 return;
 
-            var visible = _alpha > 0.001f;
+            var visible = Alpha > 0.001f;
             if (_quadRenderer.enabled != visible)
                 _quadRenderer.enabled = visible;
 
-            _material.SetColor("_Color", new Color(0f, 0f, 0f, _alpha));
+            _material.SetColor(ColorId, new Color(0f, 0f, 0f, Alpha));
         }
 
-        static Mesh BuildQuad()
+        private static Mesh BuildQuad()
         {
             var mesh = new Mesh { name = "Screen Fade Quad" };
             mesh.SetVertices(new List<Vector3>

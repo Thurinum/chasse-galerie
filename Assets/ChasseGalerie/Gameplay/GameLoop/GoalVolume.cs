@@ -6,34 +6,35 @@ namespace ChasseGalerie.Gameplay
     [RequireComponent(typeof(Collider))]
     public sealed class GoalVolume : MonoBehaviour
     {
-        [SerializeField] bool requiresHeadInside = true;
+        [SerializeField] private bool requiresHeadInside = true;
 
-        [Inject] IPlayerCharacter _player;
-        [Inject] GameLoopService _loop;
+        [Inject] private IPlayerCharacter _player;
+        [Inject] private GameLoopService _loop;
 
-        Collider _volume;
+        private Collider _volume;
 
         public bool Reached { get; private set; }
 
-        void Awake()
+        private void Awake()
         {
             _volume = GetComponent<Collider>();
+
             if (_volume != null)
                 _volume.isTrigger = true;
         }
 
-        void Update()
+        private void Update()
         {
             if (Reached || _volume == null || _loop == null)
                 return;
 
             var point = requiresHeadInside && _player != null ? _player.Head.position : transform.position;
 
-            if (_volume.bounds.Contains(point))
-            {
-                Reached = true;
-                _loop.NotifyGoalReached();
-            }
+            if (!_volume.bounds.Contains(point))
+                return;
+
+            Reached = true;
+            _loop.NotifyGoalReached();
         }
     }
 }

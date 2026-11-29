@@ -6,41 +6,40 @@ namespace ChasseGalerie
     [RequireComponent(typeof(Rigidbody))]
     public sealed class Canoe : MonoBehaviour, ICanoeMotion
     {
-        CanoeConfig _config;
-        Rigidbody _body;
+        private CanoeConfig _config;
 
-        public Rigidbody Body => _body;
+        public Rigidbody Body { get; private set; }
 
         [Inject]
-        void Construct(CanoeConfig config)
+        private void Construct(CanoeConfig config)
         {
             _config = config;
         }
 
-        void Awake()
+        private void Awake()
         {
-            _body = GetComponent<Rigidbody>();
+            Body = GetComponent<Rigidbody>();
         }
 
-        void Start()
+        private void Start()
         {
-            _body.inertiaTensor = _config.InertiaTensor;
-            _body.inertiaTensorRotation = Quaternion.identity;
+            Body.inertiaTensor = _config.InertiaTensor;
+            Body.inertiaTensorRotation = Quaternion.identity;
         }
 
         public Vector3 GetPointVelocity(Vector3 worldPoint)
         {
-            return _body.GetPointVelocity(worldPoint);
+            return Body.GetPointVelocity(worldPoint);
         }
 
         public void ApplyForce(Vector3 force, Vector3 worldPoint)
         {
-            _body.AddForceAtPosition(force, worldPoint, ForceMode.Force);
+            Body.AddForceAtPosition(force, worldPoint, ForceMode.Force);
         }
 
         public void ApplyTorque(Vector3 torque)
         {
-            _body.AddTorque(torque, ForceMode.Force);
+            Body.AddTorque(torque, ForceMode.Force);
         }
     }
 }

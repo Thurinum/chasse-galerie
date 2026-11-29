@@ -5,35 +5,35 @@ namespace ChasseGalerie
 {
     public sealed class CanoeAttitude : MonoBehaviour
     {
-        CanoeAttitudeConfig _config;
-        CanoeLiftConfig _control;
-        CanoeLift _input;
-        Rigidbody _body;
-        float _lastRollInput = float.NegativeInfinity;
+        private CanoeAttitudeConfig _config;
+        private CanoeLiftConfig _control;
+        private CanoeLift _input;
+        private Rigidbody _body;
+        private float _lastRollInput = float.NegativeInfinity;
 
         public float LastLevelTorque { get; private set; }
         public float PitchAngle { get; private set; }
         public float TargetPitch { get; private set; }
 
         [Inject]
-        void Construct(CanoeAttitudeConfig config, CanoeLiftConfig control)
+        private void Construct(CanoeAttitudeConfig config, CanoeLiftConfig control)
         {
             _config = config;
             _control = control;
         }
 
-        void Awake()
+        private void Awake()
         {
             _body = GetComponent<Rigidbody>();
             _input = GetComponent<CanoeLift>();
         }
 
-        void Start()
+        private void Start()
         {
             _body.maxAngularVelocity = _config.MaxAngularSpeed;
         }
 
-        void FixedUpdate()
+        private void FixedUpdate()
         {
             LastLevelTorque = 0f;
 

@@ -6,7 +6,7 @@ namespace ChasseGalerie.Gameplay.EditorTools
     [CustomEditor(typeof(TimeOfDayController))]
     public sealed class TimeOfDayControllerEditor : Editor
     {
-        static readonly (string Label, float Hour)[] Presets =
+        private static readonly (string Label, float Hour)[] Presets =
         {
             ("00:00", 0f),
             ("04:30", 4.5f),
@@ -52,7 +52,7 @@ namespace ChasseGalerie.Gameplay.EditorTools
             serializedObject.ApplyModifiedProperties();
         }
 
-        void Apply(float hour)
+        private void Apply(float hour)
         {
             var controller = (TimeOfDayController)target;
 
@@ -63,7 +63,7 @@ namespace ChasseGalerie.Gameplay.EditorTools
             serializedObject.Update();
         }
 
-        static string Format(float hour)
+        private static string Format(float hour)
         {
             var totalMinutes = Mathf.RoundToInt(Mathf.Repeat(hour, 24f) * 60f) % (24 * 60);
             return $"{totalMinutes / 60:00}:{totalMinutes % 60:00}";

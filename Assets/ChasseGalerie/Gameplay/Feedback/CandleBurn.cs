@@ -5,24 +5,24 @@ namespace ChasseGalerie.Gameplay
 {
     public sealed class CandleBurn : MonoBehaviour
     {
-        [SerializeField] Light candleLight;
+        [SerializeField] private Light candleLight;
 
-        GameLoopService _loop;
-        GameLoopConfig _config;
-        Renderer[] _renderers;
-        Vector3 _initialScale;
-        Vector3 _bottomLocal;
-        Vector3 _bottomParent;
-        float _initialLight;
+        private GameLoopService _loop;
+        private GameLoopConfig _config;
+        private Renderer[] _renderers;
+        private Vector3 _initialScale;
+        private Vector3 _bottomLocal;
+        private Vector3 _bottomParent;
+        private float _initialLight;
 
         [Inject]
-        void Construct(GameLoopService loop, GameLoopConfig config)
+        private void Construct(GameLoopService loop, GameLoopConfig config)
         {
             _loop = loop;
             _config = config;
         }
 
-        void Awake()
+        private void Awake()
         {
             _renderers = GetComponentsInChildren<Renderer>(true);
             _initialScale = transform.localScale;
@@ -36,7 +36,7 @@ namespace ChasseGalerie.Gameplay
                 _initialLight = candleLight.intensity;
         }
 
-        void Start()
+        private void Start()
         {
             if (_loop == null)
                 return;
@@ -45,37 +45,37 @@ namespace ChasseGalerie.Gameplay
             Apply(_loop.Progress);
         }
 
-        void OnDestroy()
+        private void OnDestroy()
         {
             if (_loop != null)
                 _loop.ClockUpdated -= Apply;
         }
 
-        Vector3 ComputeBottomWorld()
+        private Vector3 ComputeBottomWorld()
         {
             var hasBounds = false;
             var bounds = new Bounds(transform.position, Vector3.zero);
 
-            foreach (var renderer in _renderers)
+            foreach (var source in _renderers)
             {
-                if (renderer == null)
+                if (source == null)
                     continue;
 
                 if (!hasBounds)
                 {
-                    bounds = renderer.bounds;
+                    bounds = source.bounds;
                     hasBounds = true;
                 }
                 else
                 {
-                    bounds.Encapsulate(renderer.bounds);
+                    bounds.Encapsulate(source.bounds);
                 }
             }
 
             return new Vector3(transform.position.x, bounds.min.y, transform.position.z);
         }
 
-        void Apply(float progress)
+        private void Apply(float progress)
         {
             var t = Mathf.Clamp01(progress);
             var minScale = _config != null ? _config.CandleMinScale : 0.2f;

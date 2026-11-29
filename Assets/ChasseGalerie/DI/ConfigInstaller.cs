@@ -8,7 +8,7 @@ namespace ChasseGalerie
 {
     public sealed class ConfigInstaller : MonoInstaller
     {
-        [SerializeField] ConfigRegistry configRegistry;
+        [SerializeField] private ConfigRegistry configRegistry;
 
         public override void InstallBindings()
         {

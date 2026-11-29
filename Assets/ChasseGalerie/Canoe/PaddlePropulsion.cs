@@ -6,36 +6,35 @@ namespace ChasseGalerie
     [DefaultExecutionOrder(100)]
     public sealed class PaddlePropulsion : MonoBehaviour
     {
-        [SerializeField] Oar leftOar;
-        [SerializeField] Oar rightOar;
+        [SerializeField] private Oar leftOar;
 
-        ICanoeMotion _canoe;
-        ICanoePropulsion _propulsion;
-        PaddleMotionConfig _motion;
-        float _leftActivity;
-        float _rightActivity;
-        float _leftNeutralZ;
-        float _rightNeutralZ;
-        bool _leftNeutralReady;
-        bool _rightNeutralReady;
-        float _steer;
+        [SerializeField] private Oar rightOar;
+
+        private ICanoeMotion _canoe;
+        private ICanoePropulsion _propulsion;
+        private PaddleMotionConfig _motion;
+        private float _leftNeutralZ;
+        private float _rightNeutralZ;
+        private bool _leftNeutralReady;
+        private bool _rightNeutralReady;
+        private float _steer;
 
         public float LastThrust { get; private set; }
         public float LastSteerTorque { get; private set; }
         public float LastBrake { get; private set; }
         public float LastRollTorque => 0f;
-        public float LeftActivity => _leftActivity;
-        public float RightActivity => _rightActivity;
+        public float LeftActivity { get; private set; }
+        public float RightActivity { get; private set; }
 
         [Inject]
-        void Construct(ICanoeMotion canoe, ICanoePropulsion propulsion, PaddleMotionConfig motion)
+        private void Construct(ICanoeMotion canoe, ICanoePropulsion propulsion, PaddleMotionConfig motion)
         {
             _canoe = canoe;
             _propulsion = propulsion;
             _motion = motion;
         }
 
-        void Awake()
+        private void Awake()
         {
             if (leftOar == null)
                 leftOar = GameObject.Find("Canoe/Oar_L").GetComponent<Oar>();
@@ -43,7 +42,7 @@ namespace ChasseGalerie
                 rightOar = GameObject.Find("Canoe/Oar_R").GetComponent<Oar>();
         }
 
-        void FixedUpdate()
+        private void FixedUpdate()
         {
             if (leftOar == null || rightOar == null)
                 return;
@@ -84,8 +83,8 @@ namespace ChasseGalerie
 
             var deltaTime = Time.fixedDeltaTime;
             var blend = 1f - Mathf.Exp(-deltaTime / Mathf.Max(0.01f, _motion.ActivitySmoothing));
-            _leftActivity = Mathf.Lerp(_leftActivity, left, blend);
-            _rightActivity = Mathf.Lerp(_rightActivity, right, blend);
+            LeftActivity = Mathf.Lerp(LeftActivity, left, blend);
+            RightActivity = Mathf.Lerp(RightActivity, right, blend);
 
             var leftSteer = SteerEffort(leftOar);
             var rightSteer = SteerEffort(rightOar);
@@ -106,14 +105,14 @@ namespace ChasseGalerie
             var steerBlend = 1f - Mathf.Exp(-deltaTime / Mathf.Max(0.01f, _motion.SteerSmoothing));
             _steer = Mathf.Lerp(_steer, targetSteer, steerBlend);
 
-            if (Mathf.Abs(_steer) > 0.01f)
-            {
-                LastSteerTorque = _steer;
-                _canoe.ApplyTorque(Vector3.up * _steer);
-            }
+            if (Mathf.Abs(_steer) <= 0.01f)
+                return;
+
+            LastSteerTorque = _steer;
+            _canoe.ApplyTorque(Vector3.up * _steer);
         }
 
-        float ActiveForward(Oar oar)
+        private float ActiveForward(Oar oar)
         {
             if (oar == null || !oar.StrokeReady)
                 return 0f;
@@ -123,7 +122,7 @@ namespace ChasseGalerie
             return value >= _motion.MinStrokeSpeed ? value : 0f;
         }
 
-        float SteerEffort(Oar oar)
+        private float SteerEffort(Oar oar)
         {
             if (oar == null || !oar.StrokeReady)
                 return 0f;
@@ -135,7 +134,7 @@ namespace ChasseGalerie
             return speed >= _motion.MinStrokeSpeed ? speed : 0f;
         }
 
-        float BackstrokeSpeed(Oar oar, float neutralZ)
+        private float BackstrokeSpeed(Oar oar, float neutralZ)
         {
             if (oar == null || !oar.StrokeReady)
                 return 0f;
@@ -150,7 +149,7 @@ namespace ChasseGalerie
             return depth >= _motion.BackstrokeMargin ? -value : 0f;
         }
 
-        void UpdateNeutral(Oar oar, ref float neutralZ, ref bool ready)
+        private void UpdateNeutral(Oar oar, ref float neutralZ, ref bool ready)
         {
             if (oar == null || !oar.IsSelected)
             {
@@ -172,7 +171,7 @@ namespace ChasseGalerie
                 neutralZ = oar.HandLocal.z;
         }
 
-        float StrokeForce(float handSpeed)
+        private float StrokeForce(float handSpeed)
         {
             var speed = handSpeed * _motion.StrokeGain;
 
@@ -181,7 +180,7 @@ namespace ChasseGalerie
                 _motion.MaxBladeForce);
         }
 
-        float BrakeForce(float handSpeed)
+        private float BrakeForce(float handSpeed)
         {
             var speed = handSpeed * _motion.StrokeGain;
 
@@ -190,7 +189,7 @@ namespace ChasseGalerie
                 _motion.MaxBrakeForce);
         }
 
-        float Force(float handSpeed)
+        private float Force(float handSpeed)
         {
             return StrokeForce(handSpeed);
         }

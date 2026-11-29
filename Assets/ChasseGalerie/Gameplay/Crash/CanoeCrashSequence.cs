@@ -7,31 +7,30 @@ namespace ChasseGalerie.Gameplay
 {
     public sealed class CanoeCrashSequence : MonoBehaviour
     {
-        [SerializeField] Rigidbody body;
-        [SerializeField] Transform hell;
-        [SerializeField] ProceduralTerrainWorld terrain;
+        [SerializeField] private Rigidbody body;
+        [SerializeField] private Transform hell;
+        [SerializeField] private ProceduralTerrainWorld terrain;
 
-        GameLoopConfig _config;
-        ScreenFader _fader;
-        PaddlePropulsion _paddle;
-        CanoeAttitude _attitude;
-        CanoeLift _lift;
-        CanoeFlight _flight;
+        private GameLoopConfig _config;
+        private ScreenFader _fader;
+        private PaddlePropulsion _paddle;
+        private CanoeAttitude _attitude;
+        private CanoeLift _lift;
+        private CanoeFlight _flight;
 
-        bool _diving;
-        bool _finished;
-        float _startTime;
+        private bool _diving;
+        private float _startTime;
 
-        public bool Finished => _finished;
+        public bool Finished { get; private set; }
 
         [Inject]
-        void Construct(GameLoopConfig config, ScreenFader fader)
+        private void Construct(GameLoopConfig config, ScreenFader fader)
         {
             _config = config;
             _fader = fader;
         }
 
-        void Awake()
+        private void Awake()
         {
             if (body == null)
                 body = GetComponent<Rigidbody>();
@@ -47,7 +46,7 @@ namespace ChasseGalerie.Gameplay
 
         public void Begin()
         {
-            if (_diving || _finished)
+            if (_diving || Finished)
                 return;
 
             _diving = true;
@@ -66,7 +65,7 @@ namespace ChasseGalerie.Gameplay
                 _flight.enabled = false;
         }
 
-        void FixedUpdate()
+        private void FixedUpdate()
         {
             if (!_diving || body == null)
                 return;
@@ -97,7 +96,7 @@ namespace ChasseGalerie.Gameplay
                 StartCoroutine(CrashRoutine());
         }
 
-        IEnumerator CrashRoutine()
+        private IEnumerator CrashRoutine()
         {
             _diving = false;
 
@@ -112,10 +111,10 @@ namespace ChasseGalerie.Gameplay
             if (_fader != null)
                 yield return _fader.FadeTo(0f, _config.FadeInSeconds);
 
-            _finished = true;
+            Finished = true;
         }
 
-        void Teleport()
+        private void Teleport()
         {
             if (body == null)
                 return;
@@ -131,7 +130,7 @@ namespace ChasseGalerie.Gameplay
             transform.SetPositionAndRotation(destination + _config.TeleportOffset, rotation);
         }
 
-        float SampleGround(Vector3 position)
+        private float SampleGround(Vector3 position)
         {
             if (terrain == null)
                 return position.y - 1000f;

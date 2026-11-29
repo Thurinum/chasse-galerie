@@ -93,28 +93,30 @@ namespace SolarHarmony.Config
                 foreach (var type in configTypes)
                 {
                     var asset = FindOrCreateAsset(registry, type, createMissingAssets);
-                    if (asset != null && !registry.Configs.Contains(asset))
-                    {
-                        registry.Configs.Add(asset);
-                        changed = true;
-                    }
+
+                    if (asset == null || registry.Configs.Contains(asset))
+                        continue;
+
+                    registry.Configs.Add(asset);
+                    changed = true;
                 }
 
                 for (int i = registry.Configs.Count - 1; i >= 0; i--)
                 {
                     var config = registry.Configs[i];
-                    if (config == null || !Attribute.IsDefined(config.GetType(), typeof(RegisterConfig)))
-                    {
-                        registry.Configs.RemoveAt(i);
-                        changed = true;
-                    }
+
+                    if (config != null && Attribute.IsDefined(config.GetType(), typeof(RegisterConfig)))
+                        continue;
+
+                    registry.Configs.RemoveAt(i);
+                    changed = true;
                 }
 
-                if (changed)
-                {
-                    registry.ResetCache();
-                    EditorUtility.SetDirty(registry);
-                }
+                if (!changed)
+                    return;
+
+                registry.ResetCache();
+                EditorUtility.SetDirty(registry);
             }
             catch (Exception e)
             {
@@ -199,8 +201,8 @@ namespace SolarHarmony.Config
                 return;
 
             int lastSlash = folderPath.LastIndexOf('/');
-            string parent = folderPath.Substring(0, lastSlash);
-            string leaf = folderPath.Substring(lastSlash + 1);
+            string parent = folderPath[..lastSlash];
+            string leaf = folderPath[(lastSlash + 1)..];
             EnsureFolder(parent);
             AssetDatabase.CreateFolder(parent, leaf);
         }

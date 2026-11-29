@@ -32,7 +32,7 @@ namespace SolarHarmony.Config.Editor
                 .Select(r => r.ConfigsFolder)
                 .Distinct()
                 .SelectMany(folder => AssetDatabase.FindAssets("t:ScriptableObject", new[] { folder }))
-                .Select(guid => AssetDatabase.GUIDToAssetPath(guid))
+                .Select(AssetDatabase.GUIDToAssetPath)
                 .Where(path => path.EndsWith(".asset"))
                 .Where(path =>
                 {

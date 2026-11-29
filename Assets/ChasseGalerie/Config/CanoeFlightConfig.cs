@@ -7,7 +7,7 @@ namespace ChasseGalerie
     public sealed class CanoeFlightConfig : ScriptableObject
     {
         [Tooltip("When on, the canoe also gets an automatic cruise thrust after the first stroke.")]
-        public bool AutomaticCruise = false;
+        public bool AutomaticCruise;
 
         [Tooltip("Top speed the automatic cruise thrust drives the canoe toward.")]
         [Min(0f)] public float CruiseSpeed = 18f;

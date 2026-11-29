@@ -4,7 +4,7 @@ namespace ChasseGalerie
 {
     public sealed class FixedHeadPosition : MonoBehaviour
     {
-        [SerializeField] Vector3 localPosition = new(0f, 1.2f, 0f);
+        [SerializeField] private Vector3 localPosition = new(0f, 1.2f, 0f);
 
         public Vector3 LocalPosition
         {
@@ -16,7 +16,7 @@ namespace ChasseGalerie
         public Vector3 BodyOffset => Vector3.zero;
         public bool HasTrackedStart => true;
 
-        void LateUpdate()
+        private void LateUpdate()
         {
             transform.localPosition = localPosition;
         }

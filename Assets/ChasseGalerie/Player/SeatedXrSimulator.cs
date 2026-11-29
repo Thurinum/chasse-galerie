@@ -8,9 +8,9 @@ namespace ChasseGalerie
     public sealed class SeatedXrSimulator : MonoBehaviour
     {
 #if UNITY_EDITOR
-        bool _configured;
+        private bool _configured;
 
-        void Update()
+        private void Update()
         {
             if (_configured)
                 return;
