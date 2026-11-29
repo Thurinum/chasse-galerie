@@ -34,6 +34,7 @@ namespace ChasseGalerie.ProceduralTerrain
         public bool FrustumVisible;
         public bool Occluded;
         public bool IsVisible;
+        public bool CastsShadows = true;
         public int Version;
 
         public bool HasMesh => Mesh != null;
@@ -103,9 +104,24 @@ namespace ChasseGalerie.ProceduralTerrain
 
         public void SetVisible(bool visible)
         {
+            if (IsVisible == visible)
+                return;
+
             IsVisible = visible;
             if (MeshRenderer != null)
                 MeshRenderer.enabled = visible && Mesh != null;
+        }
+
+        public void SetShadowCasting(bool castsShadows)
+        {
+            if (CastsShadows == castsShadows)
+                return;
+
+            CastsShadows = castsShadows;
+            if (MeshRenderer != null)
+                MeshRenderer.shadowCastingMode = castsShadows
+                    ? ShadowCastingMode.On
+                    : ShadowCastingMode.Off;
         }
 
         public void Dispose()

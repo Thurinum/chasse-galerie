@@ -37,7 +37,8 @@ namespace ChasseGalerie.ProceduralTerrain
 
         [Header("Height Maps")]
         [Range(32, 128)] public int heightMapSegments = 64;
-        [Min(8)] public int farHeightMapSegments = 24;
+        [Min(8), Tooltip("Clamped to farMeshResolution so a far height map is never finer than its mesh.")]
+        public int farHeightMapSegments = 16;
         [Min(1)] public int maxHeightMapUpgradesPerFrame = 2;
 
         [Header("Mesh LOD")]
@@ -48,6 +49,8 @@ namespace ChasseGalerie.ProceduralTerrain
         public float lodNearDistance = 92f;
         public float lodMidDistance = 150f;
         public float lodFarDistance = 224f;
+        [Tooltip("Tiles farther than this stop casting shadows. Defaults to the mid LOD edge.")]
+        public float shadowDistance = 150f;
 
         [Header("Points")]
         [Range(0, 200)] public int pointsPerTile = 52;
@@ -132,6 +135,9 @@ namespace ChasseGalerie.ProceduralTerrain
             _pointCellSize = Mathf.Max(8f, tileSize * 0.25f);
             _hasCenter = false;
             farHeightMapSegments = Mathf.Clamp(farHeightMapSegments, 8, heightMapSegments);
+            var farHeightMapLimit = Mathf.Clamp(farMeshResolution, 8, heightMapSegments);
+            farHeightMapSegments = Mathf.Clamp(farHeightMapSegments, 8, farHeightMapLimit);
+            shadowDistance = Mathf.Max(0f, shadowDistance);
             BuildRingOffsets();
 
             _heightField = new TerrainHeightField(
@@ -503,7 +509,10 @@ namespace ChasseGalerie.ProceduralTerrain
                 if (tile == null || tile.IsDisposed)
                     continue;
 
-                var resolution = GetResolutionForDistance(HorizontalDistanceToTile(cameraPosition, tile));
+                var distance = HorizontalDistanceToTile(cameraPosition, tile);
+                tile.SetShadowCasting(distance <= shadowDistance);
+
+                var resolution = GetResolutionForDistance(distance);
                 if (tile.DesiredMeshResolution == resolution)
                     continue;
 
@@ -539,9 +548,9 @@ namespace ChasseGalerie.ProceduralTerrain
 
                 tile.FrustumVisible = GeometryUtility.TestPlanesAABB(_frustumPlanes, tile.WorldBounds);
                 var occluded = occlusionCulling && tile.Occluded;
-                tile.IsVisible = tile.FrustumVisible && !occluded;
+                var visible = tile.FrustumVisible && !occluded;
 
-                if (tile.IsVisible)
+                if (visible)
                     VisibleTileCount++;
                 if (occluded)
                     OccludedTileCount++;
@@ -553,7 +562,7 @@ namespace ChasseGalerie.ProceduralTerrain
                         cells[c].Occluded = false;
                 }
 
-                tile.SetVisible(tile.IsVisible && tile.HasMesh);
+                tile.SetVisible(visible);
             }
         }
 
