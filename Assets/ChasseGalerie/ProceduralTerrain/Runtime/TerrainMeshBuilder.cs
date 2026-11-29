@@ -72,6 +72,44 @@ namespace ChasseGalerie.ProceduralTerrain
             _queue.Enqueue(tile);
         }
 
+        public Mesh BuildSynchronous(TerrainTile tile, int resolution)
+        {
+            if (_shader == null || tile == null || tile.HeightMap == null)
+                return null;
+
+            resolution = Mathf.Clamp(resolution, 4, tile.HeightMap.Segments);
+            var side = resolution + 1;
+            var vertexCount = side * side + 4 * side;
+            var indexCount = resolution * resolution * 6 + 4 * resolution * 12;
+            var job = new BuildJob
+            {
+                Tile = tile,
+                Resolution = resolution,
+                Version = tile.Version,
+                VertexCount = vertexCount,
+                IndexCount = indexCount,
+                VertexBuffer = new ComputeBuffer(vertexCount, VertexStride, ComputeBufferType.Structured),
+                IndexBuffer = new ComputeBuffer(indexCount, 4, ComputeBufferType.Structured),
+                Vertices = new TerrainTessellationVertex[vertexCount],
+                Indices = new uint[indexCount]
+            };
+
+            try
+            {
+                Bind(job);
+                _shader.Dispatch(_vertexKernel, (vertexCount + 63) / 64, 1, 1);
+                _shader.Dispatch(_indexKernel, (indexCount + 63) / 64, 1, 1);
+                job.VertexBuffer.GetData(job.Vertices);
+                job.IndexBuffer.GetData(job.Indices);
+                return BuildMesh(job);
+            }
+            finally
+            {
+                job.VertexBuffer.Dispose();
+                job.IndexBuffer.Dispose();
+            }
+        }
+
         public void Update()
         {
             if (_disposed || _shader == null)

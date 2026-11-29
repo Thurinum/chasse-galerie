@@ -56,6 +56,11 @@ namespace ChasseGalerie.ProceduralTerrain
         public float occlusionNearDistance = 96f;
         public float occlusionBias = 1.4f;
 
+        [Header("Editor Preview")]
+        [Range(1, 6)] public int editorPreviewRadius = 2;
+        [Range(8, 64)] public int editorPreviewResolution = 32;
+        public bool editorPreviewPoints = true;
+
         [Header("Runtime Fallback")]
         public bool createDemoPaletteWhenMissing = true;
 

@@ -86,7 +86,7 @@ namespace ChasseGalerie.ProceduralTerrain
             if (IsDisposed)
             {
                 if (mesh != null)
-                    Object.Destroy(mesh);
+                    DestroyObject(mesh);
                 return;
             }
 
@@ -97,7 +97,7 @@ namespace ChasseGalerie.ProceduralTerrain
             MeshRenderer.enabled = IsVisible;
 
             if (previous != null)
-                Object.Destroy(previous);
+                DestroyObject(previous);
         }
 
         public void SetVisible(bool visible)
@@ -119,13 +119,13 @@ namespace ChasseGalerie.ProceduralTerrain
 
             if (Mesh != null)
             {
-                Object.Destroy(Mesh);
+                DestroyObject(Mesh);
                 Mesh = null;
             }
 
             if (GameObject != null)
             {
-                Object.Destroy(GameObject);
+                DestroyObject(GameObject);
                 GameObject = null;
             }
 
@@ -137,6 +137,17 @@ namespace ChasseGalerie.ProceduralTerrain
 
             MeshFilter = null;
             MeshRenderer = null;
+        }
+
+        static void DestroyObject(Object obj)
+        {
+            if (obj == null)
+                return;
+
+            if (Application.isPlaying)
+                Object.Destroy(obj);
+            else
+                Object.DestroyImmediate(obj);
         }
     }
 }

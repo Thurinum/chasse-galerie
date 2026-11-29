@@ -16,6 +16,8 @@
 .utmp/
 /[Ll]ibrary/
 /[Tt]emp/
+/[Aa]ssets/[Tt]emp/
+/[Aa]ssets/[Tt]emp.meta
 /[Oo]bj/
 /[Bb]uild/
 /[Bb]uilds/
@@ -44,6 +46,9 @@
 
 # Visual Studio cache directory
 .vs/
+
+# JetBrains Rider project files
+.idea/
 
 # Gradle cache directory
 .gradle/
