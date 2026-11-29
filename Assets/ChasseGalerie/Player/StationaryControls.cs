@@ -9,6 +9,8 @@ namespace ChasseGalerie
     {
         [SerializeField] Transform player;
         [SerializeField] FixedHeadPosition head;
+        [SerializeField] Transform leftController;
+        [SerializeField] Transform rightController;
 
         PlayerConfig _config;
         bool _headingAligned;
@@ -19,6 +21,15 @@ namespace ChasseGalerie
         void Construct(PlayerConfig config)
         {
             _config = config;
+        }
+
+        void Awake()
+        {
+            if (leftController == null)
+                leftController = GameObject.Find("Canoe/Player/XR Origin/Camera Offset/Left Controller")?.transform;
+
+            if (rightController == null)
+                rightController = GameObject.Find("Canoe/Player/XR Origin/Camera Offset/Right Controller")?.transform;
         }
 
         void LateUpdate()
@@ -37,6 +48,8 @@ namespace ChasseGalerie
                 _recenterRequested = false;
                 Recenter();
             }
+
+            ApplyControllerOffset();
         }
 
         void Update()
@@ -95,6 +108,35 @@ namespace ChasseGalerie
             var delta = Mathf.DeltaAngle(headYaw, boatYaw);
 
             player.rotation = Quaternion.Euler(0f, delta, 0f) * player.rotation;
+        }
+
+        void ApplyControllerOffset()
+        {
+            if (leftController == null || rightController == null || head == null)
+                return;
+
+            var device = InputDevices.GetDeviceAtXRNode(XRNode.Head);
+
+            if (!device.isValid
+                || !device.TryGetFeatureValue(CommonUsages.centerEyePosition, out var headPosition)
+                || headPosition.sqrMagnitude < 0.001f)
+            {
+                return;
+            }
+
+            var cameraOffset = head.transform.parent;
+            var origin = cameraOffset != null ? cameraOffset.parent : null;
+            var controllerParent = leftController.parent;
+
+            if (cameraOffset == null || origin == null || controllerParent == null)
+                return;
+
+            var world = origin.TransformPoint(headPosition);
+            var headLocal = controllerParent.InverseTransformPoint(world);
+            var offset = new Vector3(headLocal.x, 0f, headLocal.z);
+
+            leftController.localPosition -= offset;
+            rightController.localPosition -= offset;
         }
     }
 }

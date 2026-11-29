@@ -44,6 +44,6 @@ Delete the `Flight Data Recorder` GameObject and the `Assets/ChasseGalerie/Fligh
 
 ## Stationary controls
 
-`FixedHeadPosition` sets the camera's local position every frame, and the camera's `TrackedPoseDriver` is set to rotation-only, so the headset's room position never moves the eye. The Player rig stays at its scene-authored position and rotation; `StationaryControls` only handles the B-button yaw recenter. Hand controllers still track normally. `XROrigin.CameraYOffset` is zero so the fixed head alone owns the eye height.
+`FixedHeadPosition` sets the camera's local position every frame, and the camera's `TrackedPoseDriver` is set to rotation-only, so the headset's room position never moves the eye. The Player rig stays at its scene-authored position and rotation; `StationaryControls` only handles the B-button yaw recenter. The hand controllers are offset by the headset's physical X/Z position, so they stay relative to the head and the seat instead of drifting with the room. `XROrigin.CameraYOffset` is zero so the fixed head alone owns the eye height.
 
 Adjust eye height on the Main Camera's `FixedHeadPosition.Local Position`, not on the Camera Offset.
