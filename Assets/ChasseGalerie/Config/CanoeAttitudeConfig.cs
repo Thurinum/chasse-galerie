@@ -7,7 +7,7 @@ namespace ChasseGalerie
     public sealed class CanoeAttitudeConfig : ScriptableObject
     {
         [Tooltip("Angular resistance around the yaw axis.")]
-        [Min(0f)] public float YawDrag = 5f;
+        [Min(0f)] public float YawDrag = 3f;
 
         [Tooltip("Angular resistance around the pitch axis.")]
         [Min(0f)] public float PitchDrag = 3.5f;

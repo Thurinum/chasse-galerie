@@ -18,11 +18,11 @@ MonoBehaviour:
   SteerArm: 0.5
   TurnTolerance: 0.4
   MinSteerForce: 80
-  SteerSmoothing: 0.2
+  SteerSmoothing: 0.1
   ActivitySmoothing: 0.5
   MaxBladeForce: 3500
   MaxForwardSpeed: 80
-  MaxSteerTorque: 250
+  MaxSteerTorque: 900
   BackstrokeMargin: 0.15
   BrakeGrip: 1100
   MaxBrakeForce: 2800

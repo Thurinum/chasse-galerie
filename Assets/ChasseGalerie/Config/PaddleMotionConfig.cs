@@ -25,7 +25,7 @@ namespace ChasseGalerie
         [Min(0f)] public float MinSteerForce = 80f;
 
         [Tooltip("Time constant in seconds for steering torque changes.")]
-        [Min(0.01f)] public float SteerSmoothing = 0.2f;
+        [Min(0.01f)] public float SteerSmoothing = 0.1f;
 
         [Tooltip("Time constant in seconds for the left and right activity envelopes.")]
         [Min(0.01f)] public float ActivitySmoothing = 0.5f;
@@ -37,7 +37,7 @@ namespace ChasseGalerie
         [Min(0f)] public float MaxForwardSpeed = 80f;
 
         [Tooltip("Hard cap on the steering torque.")]
-        [Min(0f)] public float MaxSteerTorque = 250f;
+        [Min(0f)] public float MaxSteerTorque = 900f;
 
         [Tooltip("How far the hand must pull behind its grab point before a backstroke counts. Filters the stroke recovery.")]
         [Min(0f)] public float BackstrokeMargin = 0.15f;
