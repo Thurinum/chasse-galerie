@@ -12,35 +12,13 @@ namespace ChasseGalerie
             set => localPosition = value;
         }
 
-        public Vector3 TrackedLocalPosition { get; private set; }
-        public Vector3 BodyOffset { get; private set; }
-        public bool HasTrackedStart { get; private set; }
-
-        Vector3 _trackedStart;
-
-        public void RecenterTracking()
-        {
-            if (!HasTrackedStart)
-                return;
-
-            _trackedStart = TrackedLocalPosition;
-            BodyOffset = Vector3.zero;
-            transform.localPosition = localPosition;
-        }
+        public Vector3 TrackedLocalPosition => transform.localPosition;
+        public Vector3 BodyOffset => Vector3.zero;
+        public bool HasTrackedStart => true;
 
         void LateUpdate()
         {
-            TrackedLocalPosition = transform.localPosition;
-
-            if (!HasTrackedStart && TrackedLocalPosition.sqrMagnitude > 0.01f)
-            {
-                _trackedStart = TrackedLocalPosition;
-                HasTrackedStart = true;
-            }
-
-            BodyOffset = HasTrackedStart ? TrackedLocalPosition - _trackedStart : Vector3.zero;
-
-            transform.localPosition = localPosition + BodyOffset;
+            transform.localPosition = localPosition;
         }
     }
 }

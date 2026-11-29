@@ -11,8 +11,6 @@ namespace ChasseGalerie
         [SerializeField] FixedHeadPosition head;
 
         PlayerConfig _config;
-        Vector3 _scenePlayerPosition;
-        Vector3 _seatOffset;
         bool _headingAligned;
         bool _recenterHeld;
         bool _recenterRequested;
@@ -23,38 +21,16 @@ namespace ChasseGalerie
             _config = config;
         }
 
-        void Start()
-        {
-            if (player != null)
-                _scenePlayerPosition = player.localPosition;
-        }
-
         void LateUpdate()
         {
-            if (player == null || head == null || !head.HasTrackedStart)
-            {
-                _recenterRequested = false;
+            if (player == null || head == null)
                 return;
-            }
 
             if (!_headingAligned)
             {
                 AlignSpawnHeading();
                 _headingAligned = true;
             }
-
-            var parent = player.parent;
-            var headParent = head.transform.parent;
-
-            if (parent == null || headParent == null)
-            {
-                _recenterRequested = false;
-                return;
-            }
-
-            var drift = headParent.rotation * head.BodyOffset;
-
-            player.localPosition = _scenePlayerPosition + _seatOffset - parent.InverseTransformVector(drift);
 
             if (_recenterRequested)
             {
@@ -92,7 +68,7 @@ namespace ChasseGalerie
 
         public void Recenter()
         {
-            if (player == null || head == null || !head.HasTrackedStart)
+            if (player == null || head == null)
                 return;
 
             var forward = head.transform.forward;
@@ -118,10 +94,7 @@ namespace ChasseGalerie
             var boatYaw = Mathf.Atan2(flatBoat.x, flatBoat.z) * Mathf.Rad2Deg;
             var delta = Mathf.DeltaAngle(headYaw, boatYaw);
 
-            _seatOffset = _config != null ? _config.RecenterOffset : Vector3.zero;
-            player.localPosition = _scenePlayerPosition + _seatOffset;
             player.rotation = Quaternion.Euler(0f, delta, 0f) * player.rotation;
-            head.RecenterTracking();
         }
     }
 }
