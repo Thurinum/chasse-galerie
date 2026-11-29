@@ -19,7 +19,7 @@ MonoBehaviour:
   ForwardDrag: 0.004
   LateralDrag: 0.28
   VerticalDrag: 0.18
-  YawDrag: 2
+  YawDrag: 5
   PitchDrag: 3.5
   RollDrag: 3.5
   BankPerYawRate: 0.35
