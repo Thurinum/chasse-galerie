@@ -46,6 +46,12 @@ namespace ChasseGalerie.Gameplay
             if (_state != GameLoopState.Running)
                 return;
 
+            if (crashSequence != null && crashSequence.IsActive)
+            {
+                _state = GameLoopState.Lost;
+                return;
+            }
+
             _elapsed += Time.deltaTime;
             Progress = Mathf.Clamp01(_elapsed / Mathf.Max(0.1f, _config.ClockDurationSeconds));
 
