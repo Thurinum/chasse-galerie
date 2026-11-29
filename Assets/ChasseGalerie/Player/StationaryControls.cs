@@ -133,7 +133,7 @@ namespace ChasseGalerie
 
             var world = origin.TransformPoint(headPosition);
             var headLocal = controllerParent.InverseTransformPoint(world);
-            var offset = new Vector3(headLocal.x, 0f, headLocal.z);
+            var offset = new Vector3(headLocal.x, headLocal.y - head.LocalPosition.y, headLocal.z);
 
             leftController.localPosition -= offset;
             rightController.localPosition -= offset;
