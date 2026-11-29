@@ -43,7 +43,7 @@ Grabbing works near and at range. Put the controller at the oar handle before pr
 - **Roll:** either thumbstick's X axis sets a roll rate. Hold it long enough and the canoe rolls upside down. After 1 s without roll input the canoe rights itself to Y up. Yaw is not auto-corrected, so your heading is kept.
 - **Lift:** the string tethers still work as a direct lift.
 
-The canoe keeps its momentum, then linear and quadratic forward drag bring it to a stop after about 10 s.
+The canoe keeps its momentum, but forward drag bleeds a burst of speed off in a few seconds. Force grows faster than hand speed, so sustained hard paddling builds and holds a high speed while a couple of gentle strokes only nudge you.
 
 At spawn the player rig rotates once so the headset's initial gaze matches the canoe's forward. Set `PlayerConfig.AlignSpawnHeading` to turn this off.
 

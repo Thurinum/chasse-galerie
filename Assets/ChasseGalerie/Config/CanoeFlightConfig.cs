@@ -18,11 +18,11 @@ namespace ChasseGalerie
         [Tooltip("Maximum braking acceleration when above cruise speed.")]
         [Min(0f)] public float ForwardBrake = 4f;
 
-        [Tooltip("Quadratic drag along the forward axis.")]
-        [Min(0f)] public float ForwardDrag = 0.0025f;
+        [Tooltip("Quadratic drag along the forward axis, dominant at high speed.")]
+        [Min(0f)] public float ForwardDrag = 0.005f;
 
-        [Tooltip("Linear drag along the forward axis, for a definite eventual stop.")]
-        [Min(0f)] public float ForwardLinearDrag = 0.04f;
+        [Tooltip("Linear drag along the forward axis, so a burst of speed bleeds off quickly once you stop paddling.")]
+        [Min(0f)] public float ForwardLinearDrag = 0.3f;
 
         [Tooltip("Quadratic drag along the lateral axis.")]
         [Min(0f)] public float LateralDrag = 0.2f;

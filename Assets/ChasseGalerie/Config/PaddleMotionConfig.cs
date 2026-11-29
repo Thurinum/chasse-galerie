@@ -31,7 +31,7 @@ namespace ChasseGalerie
         [Min(0.01f)] public float ActivitySmoothing = 0.5f;
 
         [Tooltip("Hard cap on the total forward thrust.")]
-        [Min(0f)] public float MaxBladeForce = 1500f;
+        [Min(0f)] public float MaxBladeForce = 3500f;
 
         [Tooltip("Soft speed cap; forward thrust stops above this speed.")]
         [Min(0f)] public float MaxForwardSpeed = 45f;
@@ -52,10 +52,10 @@ namespace ChasseGalerie
         [Min(0f)] public float MaxReverseSpeed = 8f;
 
         [Tooltip("Desk preset: constant stroke grip in newtons per meter per second.")]
-        [Min(0f)] public float DeskBladeGrip = 700f;
+        [Min(0f)] public float DeskBladeGrip = 150f;
 
         [Tooltip("Desk preset: quadratic stroke drag.")]
-        [Min(0f)] public float DeskBladeDrag = 30f;
+        [Min(0f)] public float DeskBladeDrag = 70f;
 
         [Tooltip("Desk preset: maximum stroke force.")]
         [Min(0f)] public float DeskMaxBladeForce = 1500f;
