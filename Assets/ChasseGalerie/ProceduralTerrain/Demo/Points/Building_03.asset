@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4663d24b4348dcd488d88e082ea71b5c, type: 3}
+  m_Name: Building_03
+  m_EditorClassIdentifier: ChasseGalerie.ProceduralTerrain::ChasseGalerie.ProceduralTerrain.TerrainPointDefinition
+  type: 2
+  mesh: {fileID: 4300000, guid: d4ba3e6c6a56a9341b2c2e878526c33e, type: 2}
+  material: {fileID: 2100000, guid: 0663d4de338d53a459eed4d8d36fffc5, type: 2}
+  minUniformScale: 0.85
+  maxUniformScale: 1.12
+  spawnWeight: 1
+  impostorTexture: {fileID: 2800000, guid: f285868cc646c1e429daf972b2d5eb45, type: 3}
+  impostorSize: {x: 9.576, y: 9.576}

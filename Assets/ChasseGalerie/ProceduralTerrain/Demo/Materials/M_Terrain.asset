@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_Terrain
+  m_Shader: {fileID: 4800000, guid: 2dd31ee8b908a974394658ce1649c91a, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _HighTex:
+        m_Texture: {fileID: 2800000, guid: b9e2c28e974579a408f0f3f5a12aa861, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MainTex:
+        m_Texture: {fileID: 2800000, guid: f3ece0558ee6f9649a0098a5d189ef45, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NoiseTex:
+        m_Texture: {fileID: 2800000, guid: 89242d7da4469ed4db7360517343337e, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NormalMap:
+        m_Texture: {fileID: 2800000, guid: f88d6df95de045c49ac58f3395f1eae4, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SlopeTex:
+        m_Texture: {fileID: 2800000, guid: 562bbdad86cf78b4d8cc9dfe9f5ca3d7, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _VariationTex:
+        m_Texture: {fileID: 2800000, guid: 5c7686802d8ce6a458e234e5909fc605, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _HighEnd: 0.96
+    - _HighNormalIntensity: 0.7
+    - _HighRoughness: 0.95
+    - _HighStart: 0.82
+    - _MainNormalIntensity: 1
+    - _MainRoughness: 0.92
+    - _NoiseSmoothness: 0.12
+    - _NoiseThreshold: 0.5
+    - _NormalStrength: 0.7
+    - _SlopeEnd: 0.55
+    - _SlopeNormalIntensity: 1.2
+    - _SlopeRoughness: 0.84
+    - _SlopeStart: 0.16
+    - _VariationNormalIntensity: 1
+    - _VariationRoughness: 0.9
+    - _VariationStrength: 0.8
+    m_Colors:
+    - _HighTiling: {r: 10, g: 10, b: 0, a: 0}
+    - _MainTiling: {r: 12, g: 12, b: 0, a: 0}
+    - _NoiseTiling: {r: 2.5, g: 2.5, b: 0, a: 0}
+    - _NormalTiling: {r: 16, g: 16, b: 0, a: 0}
+    - _SlopeTiling: {r: 8, g: 8, b: 0, a: 0}
+    - _Tint: {r: 1, g: 1, b: 1, a: 1}
+    - _VariationTiling: {r: 14, g: 14, b: 0, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

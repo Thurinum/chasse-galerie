@@ -1,0 +1,17 @@
+{
+    "name": "ChasseGalerie.ProceduralTerrain.Demo",
+    "rootNamespace": "ChasseGalerie.ProceduralTerrain.Demo",
+    "references": [
+        "ChasseGalerie.ProceduralTerrain",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

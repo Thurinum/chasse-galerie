@@ -1,0 +1,14 @@
+{
+    "name": "ChasseGalerie.ProceduralTerrain",
+    "rootNamespace": "ChasseGalerie.ProceduralTerrain",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

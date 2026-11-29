@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4663d24b4348dcd488d88e082ea71b5c, type: 3}
+  m_Name: Rock_01
+  m_EditorClassIdentifier: ChasseGalerie.ProceduralTerrain::ChasseGalerie.ProceduralTerrain.TerrainPointDefinition
+  type: 1
+  mesh: {fileID: 4300000, guid: 9d1d795eb925a3a49a16e1c4edb243f3, type: 2}
+  material: {fileID: 2100000, guid: 31b3245ba6632bd428d81900ec6249bb, type: 2}
+  minUniformScale: 0.7
+  maxUniformScale: 1.35
+  spawnWeight: 1
+  impostorTexture: {fileID: 2800000, guid: 4a87a00600c4d274292487b6115202a4, type: 3}
+  impostorSize: {x: 4.068212, y: 4.068212}

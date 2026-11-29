@@ -1,0 +1,19 @@
+{
+    "name": "ChasseGalerie.ProceduralTerrain.Editor",
+    "rootNamespace": "ChasseGalerie.ProceduralTerrain.Editor",
+    "references": [
+        "ChasseGalerie.ProceduralTerrain",
+        "ChasseGalerie.ProceduralTerrain.Demo"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

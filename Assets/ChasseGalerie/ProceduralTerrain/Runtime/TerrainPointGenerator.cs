@@ -1,0 +1,307 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace ChasseGalerie.ProceduralTerrain
+{
+    public sealed class TerrainPointGenerator
+    {
+        public static readonly TerrainPointType[] Types =
+        {
+            TerrainPointType.Tree,
+            TerrainPointType.Rock,
+            TerrainPointType.Building
+        };
+
+        readonly TerrainPointPalette _palette;
+        readonly int _pointsPerTile;
+        readonly float _tileSize;
+        readonly int _seed;
+        readonly bool _clearTreesAroundBuildings;
+        readonly float _pointMargin;
+        readonly List<TerrainPointDefinition> _definitions = new List<TerrainPointDefinition>();
+        readonly float[] _baseProbabilities = new float[Types.Length];
+        readonly TerrainPointTypeRule[] _rules = new TerrainPointTypeRule[Types.Length];
+        readonly int[] _typeCounts = new int[Types.Length];
+        readonly int[] _cooldowns = new int[Types.Length];
+        readonly float[] _weights = new float[Types.Length];
+
+        public TerrainPointGenerator(
+            TerrainPointPalette palette,
+            int pointsPerTile,
+            float tileSize,
+            int seed,
+            bool clearTreesAroundBuildings,
+            float pointMargin)
+        {
+            _palette = palette;
+            _pointsPerTile = Mathf.Max(0, pointsPerTile);
+            _tileSize = tileSize;
+            _seed = seed;
+            _clearTreesAroundBuildings = clearTreesAroundBuildings;
+            _pointMargin = Mathf.Max(0.5f, pointMargin);
+            BuildTypeTables();
+        }
+
+        void BuildTypeTables()
+        {
+            var total = 0f;
+            for (var i = 0; i < Types.Length; i++)
+            {
+                var type = Types[i];
+                _rules[i] = _palette != null && _palette.TryGetRule(type, out var rule)
+                    ? rule
+                    : TerrainPointTypeRule.CreateDefault(type);
+                _baseProbabilities[i] = _palette != null
+                    ? Mathf.Max(0f, _rules[i].baseProbability)
+                    : TerrainPointTypeRule.CreateDefault(type).baseProbability;
+
+                if (_palette != null && !_palette.HasDefinition(type))
+                    _baseProbabilities[i] = 0f;
+
+                total += _baseProbabilities[i];
+            }
+
+            if (total <= 0.0001f)
+                return;
+
+            for (var i = 0; i < _baseProbabilities.Length; i++)
+                _baseProbabilities[i] /= total;
+        }
+
+        public List<TerrainPoint> Generate(Vector2Int coordinate, TerrainHeightMap heightMap, float skirtDepth)
+        {
+            var points = new List<TerrainPoint>(_pointsPerTile + 8);
+            if (_pointsPerTile == 0 || _palette == null)
+                return points;
+
+            var random = new DeterministicRandom(DeterministicRandom.Hash(coordinate.x, coordinate.y, (uint)_seed));
+            var pointCount = Mathf.Max(1, Mathf.RoundToInt(_pointsPerTile * random.Range(0.85f, 1.15f)));
+
+            for (var i = 0; i < _typeCounts.Length; i++)
+            {
+                _typeCounts[i] = 0;
+                _cooldowns[i] = 0;
+            }
+
+            var hasLastType = false;
+            var lastType = TerrainPointType.Tree;
+            var clusterAnchor = Vector3.zero;
+            var origin = new Vector3(coordinate.x * _tileSize, 0f, coordinate.y * _tileSize);
+
+            for (var i = 0; i < pointCount; i++)
+            {
+                var type = PickType(ref random, hasLastType, lastType);
+
+                if (hasLastType && type != lastType)
+                {
+                    var previousIndex = IndexOf(lastType);
+                    _cooldowns[previousIndex] = Mathf.Max(0, _rules[previousIndex].cooldownPoints);
+                    clusterAnchor = Vector3.zero;
+                }
+
+                for (var c = 0; c < _cooldowns.Length; c++)
+                    _cooldowns[c] = Mathf.Max(0, _cooldowns[c] - 1);
+
+                if (!TryPlacePoint(ref random, origin, heightMap, type, hasLastType && type == lastType, clusterAnchor, skirtDepth, out var point))
+                    continue;
+
+                points.Add(point);
+                _typeCounts[IndexOf(type)]++;
+
+                if (!hasLastType || type != lastType)
+                    clusterAnchor = point.Position;
+
+                lastType = type;
+                hasLastType = true;
+            }
+
+            if (_clearTreesAroundBuildings)
+                RemoveTreesNearBuildings(points);
+
+            return points;
+        }
+
+        TerrainPointType PickType(ref DeterministicRandom random, bool hasLastType, TerrainPointType lastType)
+        {
+            var totalWeight = 0f;
+            var lastIndex = hasLastType ? IndexOf(lastType) : -1;
+
+            for (var i = 0; i < Types.Length; i++)
+            {
+                var baseWeight = _baseProbabilities[i];
+                if (baseWeight <= 0f)
+                {
+                    _weights[i] = 0f;
+                    continue;
+                }
+
+                var weight = baseWeight;
+                if (i == lastIndex)
+                {
+                    var rule = _rules[i];
+                    weight *= 1f + rule.clusterStrength / (1f + _typeCounts[i] * rule.clusterDecay);
+                }
+
+                if (_cooldowns[i] > 0 && i != lastIndex)
+                    weight *= 0.02f;
+
+                _weights[i] = weight;
+                totalWeight += weight;
+            }
+
+            if (totalWeight <= 0.0001f)
+                return TerrainPointType.Tree;
+
+            var choice = random.NextFloat() * totalWeight;
+            for (var i = 0; i < _weights.Length; i++)
+            {
+                choice -= _weights[i];
+                if (choice <= 0f)
+                    return Types[i];
+            }
+
+            return Types[Types.Length - 1];
+        }
+
+        bool TryPlacePoint(
+            ref DeterministicRandom random,
+            Vector3 origin,
+            TerrainHeightMap heightMap,
+            TerrainPointType type,
+            bool keepCluster,
+            Vector3 clusterAnchor,
+            float skirtDepth,
+            out TerrainPoint point)
+        {
+            point = default;
+            if (!TryGetDefinition(type, ref random, out var definition))
+                return false;
+
+            var rule = _rules[IndexOf(type)];
+            var attempts = 8;
+            var localX = 0f;
+            var localZ = 0f;
+
+            for (var attempt = 0; attempt < attempts; attempt++)
+            {
+                if (keepCluster && rule.clusterRadius > 0.01f)
+                {
+                    var offset = random.InsideCircle() * rule.clusterRadius;
+                    localX = clusterAnchor.x - origin.x + offset.x;
+                    localZ = clusterAnchor.z - origin.z + offset.y;
+                }
+                else
+                {
+                    localX = random.Range(_pointMargin, _tileSize - _pointMargin);
+                    localZ = random.Range(_pointMargin, _tileSize - _pointMargin);
+                }
+
+                if (localX < _pointMargin || localX > _tileSize - _pointMargin ||
+                    localZ < _pointMargin || localZ > _tileSize - _pointMargin)
+                    continue;
+
+                var normal = heightMap.SampleLocalNormal(localX, localZ);
+                if (!IsSlopeAllowed(type, normal.y))
+                    continue;
+
+                break;
+            }
+
+            localX = Mathf.Clamp(localX, _pointMargin, _tileSize - _pointMargin);
+            localZ = Mathf.Clamp(localZ, _pointMargin, _tileSize - _pointMargin);
+
+            var height = heightMap.SampleLocalHeight(localX, localZ) - skirtDepth * 0.02f;
+            var rotation = Quaternion.Euler(0f, random.Range(0f, 360f), 0f);
+            var scale = definition.PickUniformScale(random);
+            point = new TerrainPoint(definition, origin + new Vector3(localX, height, localZ), rotation, scale);
+            return true;
+        }
+
+        static bool IsSlopeAllowed(TerrainPointType type, float normalY)
+        {
+            switch (type)
+            {
+                case TerrainPointType.Building:
+                    return normalY >= 0.9f;
+                case TerrainPointType.Tree:
+                    return normalY >= 0.72f;
+                default:
+                    return normalY >= 0.5f;
+            }
+        }
+
+        bool TryGetDefinition(TerrainPointType type, ref DeterministicRandom random, out TerrainPointDefinition definition)
+        {
+            _definitions.Clear();
+            var totalWeight = 0f;
+
+            for (var i = 0; i < _palette.DefinitionCount; i++)
+            {
+                var candidate = _palette.GetDefinition(i);
+                if (candidate == null || candidate.Mesh == null || candidate.Type != type || candidate.SpawnWeight <= 0f)
+                    continue;
+
+                _definitions.Add(candidate);
+                totalWeight += candidate.SpawnWeight;
+            }
+
+            if (_definitions.Count == 0 || totalWeight <= 0.0001f)
+            {
+                definition = null;
+                return false;
+            }
+
+            var choice = random.NextFloat() * totalWeight;
+            for (var i = 0; i < _definitions.Count; i++)
+            {
+                choice -= _definitions[i].SpawnWeight;
+                if (choice <= 0f)
+                {
+                    definition = _definitions[i];
+                    return true;
+                }
+            }
+
+            definition = _definitions[_definitions.Count - 1];
+            return true;
+        }
+
+        void RemoveTreesNearBuildings(List<TerrainPoint> points)
+        {
+            for (var i = points.Count - 1; i >= 0; i--)
+            {
+                var point = points[i];
+                if (point.Definition.Type != TerrainPointType.Tree)
+                    continue;
+
+                for (var b = 0; b < points.Count; b++)
+                {
+                    var building = points[b];
+                    if (building.Definition.Type != TerrainPointType.Building)
+                        continue;
+
+                    var footprint = building.Definition.GetMeshFootprint();
+                    var clearance = Mathf.Max(3.5f, footprint.x * building.UniformScale * 0.5f + 2.5f);
+                    var dx = point.Position.x - building.Position.x;
+                    var dz = point.Position.z - building.Position.z;
+                    if (dx * dx + dz * dz >= clearance * clearance)
+                        continue;
+
+                    points.RemoveAt(i);
+                    break;
+                }
+            }
+        }
+
+        static int IndexOf(TerrainPointType type)
+        {
+            for (var i = 0; i < Types.Length; i++)
+            {
+                if (Types[i] == type)
+                    return i;
+            }
+
+            return 0;
+        }
+    }
+}

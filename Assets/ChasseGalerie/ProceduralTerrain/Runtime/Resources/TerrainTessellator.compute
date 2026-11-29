@@ -1,0 +1,231 @@
+#pragma kernel CSBuildVertices
+#pragma kernel CSBuildIndices
+#pragma target 4.5
+
+struct TerrainVertex
+{
+    float px, py, pz;
+    float nx, ny, nz;
+    float tx, ty, tz, tw;
+    float u, v;
+};
+
+Texture2D<float> _HeightMap;
+RWStructuredBuffer<TerrainVertex> _Vertices;
+RWStructuredBuffer<uint> _Indices;
+
+uint _VertexResolution;
+uint _HeightResolution;
+float _TileSize;
+float _SkirtDepth;
+float2 _UVRotation;
+float2 _UVMirror;
+
+uint GridVertexCount()
+{
+    uint side = _VertexResolution + 1u;
+    return side * side;
+}
+
+float LoadHeight(int x, int z)
+{
+    int resolution = (int)_HeightResolution;
+    x = clamp(x, -1, resolution + 1);
+    z = clamp(z, -1, resolution + 1);
+    return _HeightMap.Load(int3(x + 1, z + 1, 0));
+}
+
+float2 TransformUv(float2 uv)
+{
+    float2 centered = uv - 0.5f;
+    centered *= _UVMirror;
+    float2 rotated = float2(
+        centered.x * _UVRotation.x - centered.y * _UVRotation.y,
+        centered.x * _UVRotation.y + centered.y * _UVRotation.x);
+    return rotated + 0.5f;
+}
+
+float3 SampleNormal(int gridX, int gridZ)
+{
+    int resolution = (int)_HeightResolution;
+    int stride = max(1, resolution / (int)_VertexResolution);
+    int hx = gridX * stride;
+    int hz = gridZ * stride;
+    float left = LoadHeight(hx - 1, hz);
+    float right = LoadHeight(hx + 1, hz);
+    float down = LoadHeight(hx, hz - 1);
+    float up = LoadHeight(hx, hz + 1);
+    float cell = _TileSize / (float)resolution;
+    return normalize(float3(left - right, cell * 2.0f, down - up));
+}
+
+void ComputeGridVertex(uint gx, uint gz, out TerrainVertex vertex, out float3 position)
+{
+    uint side = _VertexResolution + 1u;
+    float2 uv = float2((float)gx, (float)gz) / (float)_VertexResolution;
+    float2 transformedUv = TransformUv(uv);
+
+    int hx = (int)round(uv.x * (float)_HeightResolution);
+    int hz = (int)round(uv.y * (float)_HeightResolution);
+    float height = LoadHeight(hx, hz);
+
+    position = float3(uv.x * _TileSize, height, uv.y * _TileSize);
+    float3 normal = SampleNormal((int)gx, (int)gz);
+
+    float3 uDirection = normalize(float3(_UVMirror.x * _UVRotation.x, 0.0f, _UVMirror.x * _UVRotation.y));
+    float3 vDirection = normalize(float3(-_UVMirror.y * _UVRotation.y, 0.0f, _UVMirror.y * _UVRotation.x));
+    float3 tangent = normalize(uDirection - normal * dot(normal, uDirection));
+    float3 bitangent = normalize(vDirection - normal * dot(normal, vDirection));
+    float handedness = dot(cross(normal, tangent), bitangent) < 0.0f ? -1.0f : 1.0f;
+
+    vertex.px = position.x;
+    vertex.py = position.y;
+    vertex.pz = position.z;
+    vertex.nx = normal.x;
+    vertex.ny = normal.y;
+    vertex.nz = normal.z;
+    vertex.tx = tangent.x;
+    vertex.ty = tangent.y;
+    vertex.tz = tangent.z;
+    vertex.tw = handedness;
+    vertex.u = transformedUv.x;
+    vertex.v = transformedUv.y;
+}
+
+uint TopVertexIndex(uint sideIndex, uint along, out uint gx, out uint gz)
+{
+    uint resolution = _VertexResolution;
+    if (sideIndex == 0u)
+    {
+        gx = along;
+        gz = 0u;
+        return along;
+    }
+    if (sideIndex == 1u)
+    {
+        gx = along;
+        gz = resolution;
+        return resolution * (resolution + 1u) + along;
+    }
+    if (sideIndex == 2u)
+    {
+        gx = 0u;
+        gz = along;
+        return along * (resolution + 1u);
+    }
+
+    gx = resolution;
+    gz = along;
+    return along * (resolution + 1u) + resolution;
+}
+
+[numthreads(64, 1, 1)]
+void CSBuildVertices(uint id : SV_DispatchThreadID)
+{
+    uint side = _VertexResolution + 1u;
+    uint gridCount = side * side;
+
+    if (id < gridCount)
+    {
+        TerrainVertex vertex;
+        float3 position;
+        ComputeGridVertex(id % side, id / side, vertex, position);
+        _Vertices[id] = vertex;
+        return;
+    }
+
+    uint skirtId = id - gridCount;
+    if (skirtId >= side * 4u)
+        return;
+
+    uint sideIndex = skirtId / side;
+    uint along = skirtId % side;
+    uint gridX, gridZ;
+    TopVertexIndex(sideIndex, along, gridX, gridZ);
+
+    TerrainVertex vertex;
+    float3 position;
+    ComputeGridVertex(gridX, gridZ, vertex, position);
+    vertex.py -= _SkirtDepth;
+    _Vertices[id] = vertex;
+}
+
+[numthreads(64, 1, 1)]
+void CSBuildIndices(uint id : SV_DispatchThreadID)
+{
+    uint resolution = _VertexResolution;
+    uint side = resolution + 1u;
+    uint gridTriangles = resolution * resolution * 6u;
+    uint gridCount = side * side;
+
+    if (id < gridTriangles)
+    {
+        uint cell = id / 6u;
+        uint corner = id % 6u;
+        uint x = cell % resolution;
+        uint z = cell / resolution;
+        uint i00 = z * side + x;
+        uint i10 = i00 + 1u;
+        uint i01 = i00 + side;
+        uint i11 = i01 + 1u;
+
+        uint result;
+        if (corner == 0u) result = i00;
+        else if (corner == 1u) result = i01;
+        else if (corner == 2u) result = i10;
+        else if (corner == 3u) result = i10;
+        else if (corner == 4u) result = i01;
+        else result = i11;
+
+        _Indices[id] = result;
+        return;
+    }
+
+    uint skirtId = id - gridTriangles;
+    uint perSideIndices = resolution * 12u;
+    if (skirtId >= perSideIndices * 4u)
+        return;
+
+    uint sideIndex = skirtId / perSideIndices;
+    uint localId = skirtId % perSideIndices;
+    uint quad = localId / 12u;
+    uint corner = localId % 12u;
+    uint baseBottom = gridCount + sideIndex * side;
+
+    uint top0;
+    uint top1;
+    if (sideIndex == 0u)
+    {
+        top0 = quad;
+        top1 = top0 + 1u;
+    }
+    else if (sideIndex == 1u)
+    {
+        top0 = resolution * side + quad;
+        top1 = top0 + 1u;
+    }
+    else
+    {
+        top0 = quad * side + (sideIndex == 3u ? resolution : 0u);
+        top1 = top0 + side;
+    }
+
+    uint bottom0 = baseBottom + quad;
+    uint bottom1 = bottom0 + 1u;
+    uint result;
+
+    if (corner == 0u) result = top0;
+    else if (corner == 1u) result = bottom0;
+    else if (corner == 2u) result = top1;
+    else if (corner == 3u) result = top1;
+    else if (corner == 4u) result = bottom0;
+    else if (corner == 5u) result = bottom1;
+    else if (corner == 6u) result = top1;
+    else if (corner == 7u) result = bottom0;
+    else if (corner == 8u) result = top0;
+    else if (corner == 9u) result = bottom1;
+    else if (corner == 10u) result = bottom0;
+    else result = top1;
+
+    _Indices[id] = result;
+}
