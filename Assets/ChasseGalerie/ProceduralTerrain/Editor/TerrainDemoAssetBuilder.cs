@@ -28,15 +28,33 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
             var treeMaterial = CreatePointMaterial("M_Points_Tree", TerrainPointColors.GetColor(TerrainPointType.Tree));
             var rockMaterial = CreatePointMaterial("M_Points_Rock", TerrainPointColors.GetColor(TerrainPointType.Rock));
             var buildingMaterial = CreatePointMaterial("M_Points_Buildings", TerrainPointColors.GetColor(TerrainPointType.Building));
+            var obstacleMaterial = CreatePointMaterial("M_Points_Obstacle", TerrainPointColors.GetColor(TerrainPointType.Obstacle));
 
             var palette = LoadOrCreateAsset<TerrainPointPalette>(PalettePath);
             palette.EnsureAllTypes();
+            palette.SetTypeRule(new TerrainPointTypeRule(TerrainPointType.Obstacle, 0.0015f, 0f, 1f, 0f, 0));
+            palette.NormalizeProbabilities();
             palette.ClearDefinitions();
 
             var treeMesh = CreateMeshAsset("SM_Tree_01", TerrainDemoMeshFactory.CreateTreeMesh());
             var rockMesh = CreateMeshAsset("SM_Rock_01", TerrainDemoMeshFactory.CreateRockMesh());
-            var tree = CreateDefinition("Tree_01", TerrainPointType.Tree, treeMesh, treeMaterial, 0.75f, 1.3f);
-            var rock = CreateDefinition("Rock_01", TerrainPointType.Rock, rockMesh, rockMaterial, 0.7f, 1.35f);
+            var obstacleMesh = CreateMeshAsset("SM_Obstacle_01", TerrainDemoMeshFactory.CreateObstacleMesh());
+            var tree = CreateDefinition(
+                "Tree_01",
+                TerrainPointType.Tree,
+                treeMesh,
+                treeMaterial,
+                new Vector3(0.7f, 0.85f, 0.7f),
+                new Vector3(1.25f, 1.4f, 1.25f),
+                true);
+            var rock = CreateDefinition(
+                "Rock_01",
+                TerrainPointType.Rock,
+                rockMesh,
+                rockMaterial,
+                new Vector3(0.7f, 0.5f, 0.7f),
+                new Vector3(1.4f, 1.0f, 1.4f),
+                true);
             palette.AddDefinition(tree);
             palette.AddDefinition(rock);
 
@@ -49,11 +67,24 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
                     TerrainPointType.Building,
                     mesh,
                     buildingMaterial,
-                    0.85f,
-                    1.12f);
+                    new Vector3(0.85f, 0.85f, 0.85f),
+                    new Vector3(1.15f, 1.15f, 1.15f),
+                    true);
+                definition.SetLightAttachments(new[] { CreateBuildingLight(mesh) });
                 definitions.Add(definition);
                 palette.AddDefinition(definition);
             }
+
+            var obstacle = CreateDefinition(
+                "Obstacle_01",
+                TerrainPointType.Obstacle,
+                obstacleMesh,
+                obstacleMaterial,
+                new Vector3(6f, 1000f, 6f),
+                new Vector3(12f, 1300f, 12f),
+                true);
+            definitions.Add(obstacle);
+            palette.AddDefinition(obstacle);
 
             EditorUtility.SetDirty(palette);
             AssetDatabase.SaveAssets();
@@ -200,13 +231,26 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
             return mesh;
         }
 
+        static TerrainPointLightAttachment CreateBuildingLight(Mesh mesh)
+        {
+            var bounds = mesh.bounds;
+            var y = Mathf.Clamp(bounds.size.y * 0.35f, 2f, 6f);
+            var z = bounds.extents.z + 0.35f;
+            return TerrainPointLightAttachment.CreatePoint(
+                new Vector3(0f, y, z),
+                new Color(1f, 0.72f, 0.32f),
+                4f,
+                15f);
+        }
+
         static TerrainPointDefinition CreateDefinition(
             string assetName,
             TerrainPointType type,
             Mesh mesh,
             Material material,
-            float minScale,
-            float maxScale)
+            Vector3 minScale,
+            Vector3 maxScale,
+            bool randomSpawn)
         {
             var path = $"{Points}/{assetName}.asset";
             var definition = AssetDatabase.LoadAssetAtPath<TerrainPointDefinition>(path);
@@ -217,7 +261,7 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
             }
 
             definition.name = assetName;
-            definition.Configure(type, mesh, material, minScale, maxScale, 1f);
+            definition.Configure(type, mesh, material, minScale, maxScale, 1f, randomSpawn);
             EditorUtility.SetDirty(definition);
             return definition;
         }

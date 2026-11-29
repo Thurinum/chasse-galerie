@@ -25,22 +25,29 @@ MonoBehaviour:
   - {fileID: 11400000, guid: f4197eab91e3b86418cc16f795ef54f7, type: 2}
   - {fileID: 11400000, guid: be50676576157f842813a583be38661a, type: 2}
   - {fileID: 11400000, guid: 9923bc82c76c0324e8b128e657e47654, type: 2}
+  - {fileID: 11400000, guid: f8f5faa9ae0bec24d902dcb404dfb373, type: 2}
   typeRules:
   - type: 0
-    baseProbability: 0.93
+    baseProbability: 0.9254644
     clusterStrength: 10
     clusterDecay: 0.02
     clusterRadius: 0
     cooldownPoints: 0
   - type: 1
-    baseProbability: 0.05
+    baseProbability: 0.05216823
     clusterStrength: 20
     clusterDecay: 2
     clusterRadius: 4
     cooldownPoints: 3
   - type: 2
-    baseProbability: 0.02
+    baseProbability: 0.020867292
     clusterStrength: 400
     clusterDecay: 3
     clusterRadius: 14
     cooldownPoints: 20
+  - type: 3
+    baseProbability: 0.0015000975
+    clusterStrength: 0
+    clusterDecay: 1
+    clusterRadius: 0
+    cooldownPoints: 0

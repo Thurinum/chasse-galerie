@@ -3,9 +3,11 @@ Shader "ChasseGalerie/Procedural/Terrain Impostor"
     Properties
     {
         _BaseMap ("Impostor Texture", 2D) = "white" {}
+        _EmissionMap ("Impostor Emission", 2D) = "black" {}
         _Color ("Tint", Color) = (1, 1, 1, 1)
         _Cutoff ("Alpha Cutoff", Range(0, 1)) = 0.35
         _ImpostorSize ("World Size (Width, Height)", Vector) = (1, 1, 0, 0)
+        _LightingScale ("Lighting Scale", Range(0, 3)) = 1
     }
 
     SubShader
@@ -34,13 +36,16 @@ Shader "ChasseGalerie/Procedural/Terrain Impostor"
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
+            TEXTURE2D(_EmissionMap); SAMPLER(sampler_EmissionMap);
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _Color;
                 float _Cutoff;
                 float4 _ImpostorSize;
+                float _LightingScale;
             CBUFFER_END
 
             struct Attributes
@@ -53,8 +58,9 @@ Shader "ChasseGalerie/Procedural/Terrain Impostor"
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
-                float2 uv : TEXCOORD0;
-                half fogFactor : TEXCOORD1;
+                float3 positionWS : TEXCOORD0;
+                float2 uv : TEXCOORD1;
+                half fogFactor : TEXCOORD2;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
                 UNITY_VERTEX_OUTPUT_STEREO
             };
@@ -82,6 +88,7 @@ Shader "ChasseGalerie/Procedural/Terrain Impostor"
                     + float3(0, input.positionOS.y * _ImpostorSize.y * scale, 0);
 
                 output.positionCS = TransformWorldToHClip(worldPosition);
+                output.positionWS = worldPosition;
                 output.uv = input.uv;
                 output.fogFactor = ComputeFogFactor(output.positionCS.z);
                 return output;
@@ -95,7 +102,13 @@ Shader "ChasseGalerie/Procedural/Terrain Impostor"
                 half4 sample = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv) * _Color;
                 clip(sample.a - _Cutoff);
 
-                half3 color = sample.rgb;
+                half3 normalWS = normalize(GetWorldSpaceNormalizeViewDir(input.positionWS) + float3(0, 0.35, 0));
+                Light mainLight = GetMainLight();
+                half3 ambient = SampleSH(normalWS) * 0.65;
+                half3 direct = mainLight.color * saturate(dot(normalWS, mainLight.direction));
+                half3 color = sample.rgb * (ambient + direct) * _LightingScale;
+                half4 emission = SAMPLE_TEXTURE2D(_EmissionMap, sampler_EmissionMap, input.uv);
+                color += emission.rgb * emission.a;
                 color = MixFog(color, input.fogFactor);
                 return half4(color, 1);
             }
@@ -125,6 +138,7 @@ Shader "ChasseGalerie/Procedural/Terrain Impostor"
                 float4 _Color;
                 float _Cutoff;
                 float4 _ImpostorSize;
+                float _LightingScale;
             CBUFFER_END
 
             struct Attributes

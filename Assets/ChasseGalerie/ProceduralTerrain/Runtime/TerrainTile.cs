@@ -37,6 +37,7 @@ namespace ChasseGalerie.ProceduralTerrain
         public int Version;
 
         public bool HasMesh => Mesh != null;
+        public bool PointsGenerated;
 
         public static TerrainTile Create(Vector2Int coordinate, float tileSize, Transform parent, Material material)
         {

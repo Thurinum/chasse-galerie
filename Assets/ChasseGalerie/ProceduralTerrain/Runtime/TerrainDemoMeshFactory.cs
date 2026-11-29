@@ -35,6 +35,13 @@ namespace ChasseGalerie.ProceduralTerrain
             return builder.Build();
         }
 
+        public static Mesh CreateObstacleMesh()
+        {
+            var builder = new MeshBuilder("Procedural Obstacle");
+            builder.AddBox(new Vector3(0f, 0.5f, 0f), Vector3.one);
+            return builder.Build();
+        }
+
         public static Mesh CreateBuildingMesh(int index)
         {
             var builder = new MeshBuilder($"Procedural Building {index + 1:00}");

@@ -35,11 +35,15 @@ namespace ChasseGalerie.ProceduralTerrain
             switch (type)
             {
                 case TerrainPointType.Tree:
-                    return new TerrainPointTypeRule(type, 0.93f, 10f, 0.02f, 0f, 0);
+                    return new TerrainPointTypeRule(type, 0.9285f, 10f, 0.02f, 0f, 0);
                 case TerrainPointType.Rock:
                     return new TerrainPointTypeRule(type, 0.05f, 20f, 2f, 4f, 3);
-                default:
+                case TerrainPointType.Building:
                     return new TerrainPointTypeRule(type, 0.02f, 400f, 3f, 14f, 20);
+                case TerrainPointType.Obstacle:
+                    return new TerrainPointTypeRule(type, 0.0015f, 0f, 1f, 0f, 0);
+                default:
+                    return new TerrainPointTypeRule(type, 0f, 0f, 1f, 0f, 0);
             }
         }
     }
@@ -85,6 +89,18 @@ namespace ChasseGalerie.ProceduralTerrain
             {
                 var definition = definitions[i];
                 if (definition != null && definition.Type == type && definition.Mesh != null)
+                    return true;
+            }
+
+            return false;
+        }
+
+        public bool HasRandomSpawnDefinition(TerrainPointType type)
+        {
+            for (var i = 0; i < definitions.Count; i++)
+            {
+                var definition = definitions[i];
+                if (definition != null && definition.Type == type && definition.Mesh != null && definition.RandomSpawn)
                     return true;
             }
 
@@ -145,6 +161,20 @@ namespace ChasseGalerie.ProceduralTerrain
         {
             if (definition != null && !definitions.Contains(definition))
                 definitions.Add(definition);
+        }
+
+        public void SetTypeRule(TerrainPointTypeRule rule)
+        {
+            for (var i = 0; i < typeRules.Count; i++)
+            {
+                if (typeRules[i].type != rule.type)
+                    continue;
+
+                typeRules[i] = rule;
+                return;
+            }
+
+            typeRules.Add(rule);
         }
 
         public void ClearDefinitions()

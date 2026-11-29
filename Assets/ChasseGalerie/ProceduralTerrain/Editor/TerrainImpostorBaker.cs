@@ -24,8 +24,8 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
                 : Path.Combine(Path.GetDirectoryName(sourcePath) ?? "Assets", "Impostors").Replace('\\', '/');
             EnsureFolder(folder);
 
-            var fileName = SanitizeFileName(definition.name) + "_Impostor.png";
-            var path = Path.Combine(folder, fileName).Replace('\\', '/');
+            var baseName = SanitizeFileName(definition.name);
+            var path = Path.Combine(folder, baseName + "_Impostor.png").Replace('\\', '/');
             File.WriteAllBytes(path, texture.EncodeToPNG());
             Object.DestroyImmediate(texture);
 
@@ -36,10 +36,23 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
             if (impostor == null)
                 return null;
 
+            var emission = BuildEmission(definition);
+            Texture2D emissionAsset = null;
+            if (emission != null)
+            {
+                var emissionPath = Path.Combine(folder, baseName + "_Emission.png").Replace('\\', '/');
+                File.WriteAllBytes(emissionPath, emission.EncodeToPNG());
+                Object.DestroyImmediate(emission);
+                AssetDatabase.ImportAsset(emissionPath, ImportAssetOptions.ForceUpdate);
+                ConfigureImporter(emissionPath);
+                emissionAsset = AssetDatabase.LoadAssetAtPath<Texture2D>(emissionPath);
+            }
+
             var meshBounds = definition.Mesh.bounds;
             var extent = Mathf.Max(meshBounds.size.x, meshBounds.size.y, meshBounds.size.z);
             var canvasSize = Mathf.Max(0.1f, extent * 1.12f);
             definition.SetImpostor(impostor, new Vector2(canvasSize, canvasSize));
+            definition.SetImpostorEmission(emissionAsset);
             EditorUtility.SetDirty(definition);
             AssetDatabase.SaveAssets();
             return impostor;
@@ -108,21 +121,7 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
             Color background,
             bool useLighting)
         {
-            var bounds = mesh.bounds;
-            var center = bounds.center;
-            var extent = Mathf.Max(bounds.size.x, bounds.size.y, bounds.size.z);
-            var distance = extent * 2.2f;
-
-            var camera = util.camera;
-            camera.orthographic = true;
-            camera.orthographicSize = extent * 0.56f;
-            camera.nearClipPlane = 0.05f;
-            camera.farClipPlane = distance * 4f;
-            camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = background;
-            camera.transform.position = center + new Vector3(0.7f, 0.42f, -1f).normalized * distance;
-            camera.transform.LookAt(center, Vector3.up);
-
+            ConfigureCamera(util, mesh, background);
             util.ambientColor = new Color(0.55f, 0.6f, 0.7f);
 
             if (useLighting && util.lights != null && util.lights.Length > 0)
@@ -140,6 +139,103 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
                 return null;
 
             return preview.GetPixels32();
+        }
+
+        static void ConfigureCamera(PreviewRenderUtility util, Mesh mesh, Color background)
+        {
+            var bounds = mesh.bounds;
+            var center = bounds.center;
+            var extent = Mathf.Max(bounds.size.x, bounds.size.y, bounds.size.z);
+            var distance = extent * 2.2f;
+
+            var camera = util.camera;
+            camera.orthographic = true;
+            camera.aspect = 1f;
+            camera.orthographicSize = extent * 0.56f;
+            camera.nearClipPlane = 0.05f;
+            camera.farClipPlane = distance * 4f;
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = background;
+            camera.transform.position = center + new Vector3(0.7f, 0.42f, -1f).normalized * distance;
+            camera.transform.LookAt(center, Vector3.up);
+        }
+
+        static Texture2D BuildEmission(TerrainPointDefinition definition)
+        {
+            if (definition == null || definition.Mesh == null || definition.LightAttachments.Count == 0)
+                return null;
+
+            var util = new PreviewRenderUtility(false);
+            ConfigureCamera(util, definition.Mesh, Color.black);
+            var viewProjection = util.camera.projectionMatrix * util.camera.worldToCameraMatrix;
+            util.Cleanup();
+
+            var pixels = new Color32[Resolution * Resolution];
+            var anyVisible = false;
+
+            for (var attachmentIndex = 0; attachmentIndex < definition.LightAttachments.Count; attachmentIndex++)
+            {
+                var attachment = definition.LightAttachments[attachmentIndex];
+                if (attachment.intensity <= 0f)
+                    continue;
+
+                var worldPosition = attachment.localPosition;
+                var clip = viewProjection * new Vector4(worldPosition.x, worldPosition.y, worldPosition.z, 1f);
+                if (clip.w <= 0.0001f)
+                    continue;
+
+                var normalized = new Vector3(clip.x / clip.w, clip.y / clip.w, clip.z / clip.w);
+                if (normalized.x < -1.1f || normalized.x > 1.1f || normalized.y < -1.1f || normalized.y > 1.1f)
+                    continue;
+
+                var centerX = (normalized.x * 0.5f + 0.5f) * (Resolution - 1);
+                var centerY = (normalized.y * 0.5f + 0.5f) * (Resolution - 1);
+                var radius = Mathf.Clamp(6f + attachment.intensity * 2f, 4f, 24f);
+                var minX = Mathf.Max(0, Mathf.FloorToInt(centerX - radius));
+                var maxX = Mathf.Min(Resolution - 1, Mathf.CeilToInt(centerX + radius));
+                var minY = Mathf.Max(0, Mathf.FloorToInt(centerY - radius));
+                var maxY = Mathf.Min(Resolution - 1, Mathf.CeilToInt(centerY + radius));
+                var color = attachment.color;
+                var intensity = Mathf.Clamp01(attachment.intensity * 0.35f);
+
+                for (var y = minY; y <= maxY; y++)
+                {
+                    for (var x = minX; x <= maxX; x++)
+                    {
+                        var dx = x - centerX;
+                        var dy = y - centerY;
+                        var distance = Mathf.Sqrt(dx * dx + dy * dy);
+                        if (distance > radius)
+                            continue;
+
+                        var falloff = 1f - distance / radius;
+                        falloff *= falloff;
+                        var alpha = Mathf.Clamp01(falloff * intensity);
+                        if (alpha <= 0.001f)
+                            continue;
+
+                        var index = y * Resolution + x;
+                        var previous = pixels[index];
+                        pixels[index] = new Color32(
+                            (byte)(Mathf.Min(1f, previous.r / 255f + color.r * falloff) * 255f),
+                            (byte)(Mathf.Min(1f, previous.g / 255f + color.g * falloff) * 255f),
+                            (byte)(Mathf.Min(1f, previous.b / 255f + color.b * falloff) * 255f),
+                            (byte)(Mathf.Max(previous.a / 255f, alpha) * 255f));
+                        anyVisible = true;
+                    }
+                }
+            }
+
+            if (!anyVisible)
+                return null;
+
+            var texture = new Texture2D(Resolution, Resolution, TextureFormat.RGBA32, false, false)
+            {
+                name = definition.name + "_Emission"
+            };
+            texture.SetPixels32(pixels);
+            texture.Apply(false, false);
+            return texture;
         }
 
         static Texture2D Composite(TerrainPointDefinition definition, Color32[] colorPixels, Color32[] maskPixels)

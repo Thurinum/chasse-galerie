@@ -23,26 +23,30 @@ namespace ChasseGalerie.ProceduralTerrain
 
             var treeMesh = data.Own(TerrainDemoMeshFactory.CreateTreeMesh());
             var rockMesh = data.Own(TerrainDemoMeshFactory.CreateRockMesh());
+            var obstacleMesh = data.Own(TerrainDemoMeshFactory.CreateObstacleMesh());
             var treeMaterial = data.CreateMaterial(shader, "Tree", TerrainPointColors.GetColor(TerrainPointType.Tree));
             var rockMaterial = data.CreateMaterial(shader, "Rock", TerrainPointColors.GetColor(TerrainPointType.Rock));
             var buildingMaterial = data.CreateMaterial(shader, "Building", TerrainPointColors.GetColor(TerrainPointType.Building));
+            var obstacleMaterial = data.CreateMaterial(shader, "Obstacle", TerrainPointColors.GetColor(TerrainPointType.Obstacle));
 
             var tree = data.CreateDefinition(
                 "Runtime Tree",
                 TerrainPointType.Tree,
                 treeMesh,
                 treeMaterial,
-                0.75f,
-                1.3f,
-                1f);
+                new Vector3(0.7f, 0.85f, 0.7f),
+                new Vector3(1.25f, 1.4f, 1.25f),
+                1f,
+                true);
             var rock = data.CreateDefinition(
                 "Runtime Rock",
                 TerrainPointType.Rock,
                 rockMesh,
                 rockMaterial,
-                0.7f,
-                1.35f,
-                1f);
+                new Vector3(0.7f, 0.5f, 0.7f),
+                new Vector3(1.4f, 1.0f, 1.4f),
+                1f,
+                true);
 
             palette.AddDefinition(tree);
             palette.AddDefinition(rock);
@@ -55,11 +59,24 @@ namespace ChasseGalerie.ProceduralTerrain
                     TerrainPointType.Building,
                     mesh,
                     buildingMaterial,
-                    0.85f,
-                    1.12f,
-                    1f);
+                    new Vector3(0.85f, 0.85f, 0.85f),
+                    new Vector3(1.15f, 1.15f, 1.15f),
+                    1f,
+                    true);
+                definition.SetLightAttachments(new[] { data.CreateBuildingLight(mesh) });
                 palette.AddDefinition(definition);
             }
+
+            var obstacle = data.CreateDefinition(
+                "Runtime Obstacle",
+                TerrainPointType.Obstacle,
+                obstacleMesh,
+                obstacleMaterial,
+                new Vector3(6f, 1000f, 6f),
+                new Vector3(12f, 1300f, 12f),
+                1f,
+                true);
+            palette.AddDefinition(obstacle);
 
             data.Palette = palette;
             return data;
@@ -98,18 +115,31 @@ namespace ChasseGalerie.ProceduralTerrain
             return material;
         }
 
+        TerrainPointLightAttachment CreateBuildingLight(Mesh mesh)
+        {
+            var bounds = mesh.bounds;
+            var y = Mathf.Clamp(bounds.size.y * 0.35f, 2f, 6f);
+            var z = bounds.extents.z + 0.35f;
+            return TerrainPointLightAttachment.CreatePoint(
+                new Vector3(0f, y, z),
+                new Color(1f, 0.72f, 0.32f),
+                4f,
+                15f);
+        }
+
         TerrainPointDefinition CreateDefinition(
             string name,
             TerrainPointType type,
             Mesh mesh,
             Material material,
-            float minScale,
-            float maxScale,
-            float weight)
+            Vector3 minScale,
+            Vector3 maxScale,
+            float weight,
+            bool randomSpawn)
         {
             var definition = ScriptableObject.CreateInstance<TerrainPointDefinition>();
             definition.name = name;
-            definition.Configure(type, mesh, material, minScale, maxScale, weight);
+            definition.Configure(type, mesh, material, minScale, maxScale, weight, randomSpawn);
             _owned.Add(definition);
             return definition;
         }

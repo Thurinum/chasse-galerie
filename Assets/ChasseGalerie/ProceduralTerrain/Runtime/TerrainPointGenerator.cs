@@ -9,7 +9,8 @@ namespace ChasseGalerie.ProceduralTerrain
         {
             TerrainPointType.Tree,
             TerrainPointType.Rock,
-            TerrainPointType.Building
+            TerrainPointType.Building,
+            TerrainPointType.Obstacle
         };
 
         readonly TerrainPointPalette _palette;
@@ -55,7 +56,7 @@ namespace ChasseGalerie.ProceduralTerrain
                     ? Mathf.Max(0f, _rules[i].baseProbability)
                     : TerrainPointTypeRule.CreateDefault(type).baseProbability;
 
-                if (_palette != null && !_palette.HasDefinition(type))
+                if (_palette != null && !_palette.HasRandomSpawnDefinition(type))
                     _baseProbabilities[i] = 0f;
 
                 total += _baseProbabilities[i];
@@ -212,7 +213,7 @@ namespace ChasseGalerie.ProceduralTerrain
 
             var height = heightMap.SampleLocalHeight(localX, localZ) - skirtDepth * 0.02f;
             var rotation = Quaternion.Euler(0f, random.Range(0f, 360f), 0f);
-            var scale = definition.PickUniformScale(random);
+            var scale = definition.PickScale(random);
             point = new TerrainPoint(definition, origin + new Vector3(localX, height, localZ), rotation, scale);
             return true;
         }
@@ -225,6 +226,8 @@ namespace ChasseGalerie.ProceduralTerrain
                     return normalY >= 0.9f;
                 case TerrainPointType.Tree:
                     return normalY >= 0.72f;
+                case TerrainPointType.Obstacle:
+                    return normalY >= 0.5f;
                 default:
                     return normalY >= 0.5f;
             }
@@ -238,7 +241,7 @@ namespace ChasseGalerie.ProceduralTerrain
             for (var i = 0; i < _palette.DefinitionCount; i++)
             {
                 var candidate = _palette.GetDefinition(i);
-                if (candidate == null || candidate.Mesh == null || candidate.Type != type || candidate.SpawnWeight <= 0f)
+                if (candidate == null || candidate.Mesh == null || candidate.Type != type || !candidate.RandomSpawn || candidate.SpawnWeight <= 0f)
                     continue;
 
                 _definitions.Add(candidate);
@@ -281,7 +284,8 @@ namespace ChasseGalerie.ProceduralTerrain
                         continue;
 
                     var footprint = building.Definition.GetMeshFootprint();
-                    var clearance = Mathf.Max(3.5f, footprint.x * building.UniformScale * 0.5f + 2.5f);
+                    var horizontalScale = Mathf.Max(building.Scale.x, building.Scale.z);
+                    var clearance = Mathf.Max(3.5f, footprint.x * horizontalScale * 0.5f + 2.5f);
                     var dx = point.Position.x - building.Position.x;
                     var dz = point.Position.z - building.Position.z;
                     if (dx * dx + dz * dz >= clearance * clearance)

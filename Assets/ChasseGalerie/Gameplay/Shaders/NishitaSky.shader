@@ -16,6 +16,7 @@ Shader "ChasseGalerie/Gameplay/NishitaSky"
         _MoonSize ("Moon Size", Range(0.002, 0.1)) = 0.02
         _GradientPower ("Gradient Power", Range(0.1, 2)) = 0.45
         _HorizonGlow ("Horizon Glow", Range(0, 2)) = 0.55
+        _GroundBlend ("Ground Blend", Range(0.02, 1)) = 0.35
         _Exposure ("Exposure", Float) = 1
     }
 
@@ -68,6 +69,7 @@ Shader "ChasseGalerie/Gameplay/NishitaSky"
             float _MoonSize;
             float _GradientPower;
             float _HorizonGlow;
+            float _GroundBlend;
             float _Exposure;
 
             float Hash13(float3 value)
@@ -103,7 +105,7 @@ Shader "ChasseGalerie/Gameplay/NishitaSky"
 
                 float up = saturate(viewDir.y);
                 float3 sky = lerp(_HorizonColor.rgb, _ZenithColor.rgb, pow(up, _GradientPower));
-                float groundBlend = smoothstep(0.0, 0.035, -viewDir.y);
+                float groundBlend = smoothstep(0.0, _GroundBlend, -viewDir.y);
                 sky = lerp(sky, _GroundColor.rgb, groundBlend);
 
                 float sunCos = dot(viewDir, sunDir);

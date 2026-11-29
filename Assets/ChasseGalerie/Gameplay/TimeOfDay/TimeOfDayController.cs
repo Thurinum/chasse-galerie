@@ -84,7 +84,7 @@ namespace ChasseGalerie.Gameplay
 
             var zenith = Color.Lerp(Color.Lerp(nightZenith, dayZenith, day), sunsetZenith, dusk * 0.75f);
             var horizon = Color.Lerp(Color.Lerp(nightHorizon, dayHorizon, day), sunsetHorizon, dusk);
-            var ground = Color.Lerp(nightGround, dayGround, day);
+            var ground = Color.Lerp(Color.Lerp(nightGround, dayGround, day), horizon, 0.7f);
             var sunColor = Color.Lerp(sunsetSun, daySun, Mathf.Clamp01(altitude * 3f));
 
             var material = skyMaterial != null ? skyMaterial : RenderSettings.skybox;
@@ -108,7 +108,9 @@ namespace ChasseGalerie.Gameplay
                 sunLight.transform.rotation = Quaternion.LookRotation(-sunDirection, Vector3.up);
                 sunLight.color = sunColor;
                 sunLight.intensity = Mathf.Clamp01(altitude * 6f + 0.05f) * maxSunIntensity;
-                sunLight.enabled = sunLight.intensity > 0.002f;
+
+                if (Application.isPlaying)
+                    sunLight.enabled = sunLight.intensity > 0.002f;
             }
 
             if (moonLight != null)
@@ -116,7 +118,9 @@ namespace ChasseGalerie.Gameplay
                 moonLight.transform.rotation = Quaternion.LookRotation(-moonDirection, Vector3.up);
                 moonLight.color = moonTint;
                 moonLight.intensity = Mathf.Clamp01(-altitude * 3f) * maxMoonIntensity;
-                moonLight.enabled = moonLight.intensity > 0.002f;
+
+                if (Application.isPlaying)
+                    moonLight.enabled = moonLight.intensity > 0.002f;
             }
 
             RenderSettings.ambientMode = AmbientMode.Trilight;

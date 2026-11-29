@@ -52,7 +52,7 @@ Material:
     - _HighEnd: 0.96
     - _HighNormalIntensity: 0.7
     - _HighRoughness: 0.95
-    - _HighStart: 0.671
+    - _HighStart: 0.82
     - _MainNormalIntensity: 1
     - _MainRoughness: 0.92
     - _NoiseSmoothness: 0.12

@@ -26,17 +26,23 @@ namespace ChasseGalerie.ProceduralTerrain
         readonly Shader _impostorShader;
         readonly int _layer;
         readonly List<DefinitionBatch> _batchList = new List<DefinitionBatch>();
+        readonly List<TerrainPoint> _litPoints = new List<TerrainPoint>();
+        readonly TerrainPointLightPool _lightPool;
+        readonly float _pointLightDistanceSq;
         Mesh _impostorQuad;
 
         public int VisibleNearInstances { get; private set; }
         public int VisibleImpostorInstances { get; private set; }
         public int BatchCount { get; private set; }
+        public int ActivePointLights { get; private set; }
 
-        public TerrainPointRenderer(Shader impostorShader, int layer)
+        public TerrainPointRenderer(Shader impostorShader, int layer, int maxPointLights, float pointLightDistance)
         {
             _impostorShader = impostorShader;
             _layer = layer;
             _impostorQuad = CreateImpostorQuad();
+            _lightPool = new TerrainPointLightPool(maxPointLights);
+            _pointLightDistanceSq = pointLightDistance * pointLightDistance;
         }
 
         public void Render(Camera camera, Plane[] planes, IReadOnlyList<TerrainTile> tiles, float meshRenderDistance)
@@ -44,9 +50,15 @@ namespace ChasseGalerie.ProceduralTerrain
             VisibleNearInstances = 0;
             VisibleImpostorInstances = 0;
             BatchCount = 0;
+            ActivePointLights = 0;
+            _litPoints.Clear();
 
             if (camera == null)
+            {
+                _lightPool.Begin();
+                _lightPool.End();
                 return;
+            }
 
             ClearBatches();
             var distanceSq = meshRenderDistance * meshRenderDistance;
@@ -106,10 +118,18 @@ namespace ChasseGalerie.ProceduralTerrain
                             {
                                 batch.NearBounds.Encapsulate(bounds);
                             }
+
+                            if (definition.LightAttachments.Count > 0 &&
+                                (point.Position - cameraPosition).sqrMagnitude <= _pointLightDistanceSq)
+                            {
+                                _litPoints.Add(point);
+                            }
                         }
                     }
                 }
             }
+
+            UpdatePointLights(cameraPosition);
 
             for (var i = 0; i < _batchList.Count; i++)
             {
@@ -164,6 +184,32 @@ namespace ChasseGalerie.ProceduralTerrain
                     }
                 }
             }
+        }
+
+        void UpdatePointLights(Vector3 cameraPosition)
+        {
+            _lightPool.Begin();
+
+            if (_litPoints.Count > 1)
+            {
+                _litPoints.Sort((a, b) =>
+                {
+                    var aDistance = (a.Position - cameraPosition).sqrMagnitude;
+                    var bDistance = (b.Position - cameraPosition).sqrMagnitude;
+                    return aDistance.CompareTo(bDistance);
+                });
+            }
+
+            for (var i = 0; i < _litPoints.Count; i++)
+            {
+                var point = _litPoints[i];
+                var attachments = point.Definition.LightAttachments;
+                for (var attachmentIndex = 0; attachmentIndex < attachments.Count; attachmentIndex++)
+                    _lightPool.Add(point, attachments[attachmentIndex]);
+            }
+
+            _lightPool.End();
+            ActivePointLights = _litPoints.Count;
         }
 
         DefinitionBatch GetBatch(TerrainPointDefinition definition)
@@ -240,6 +286,7 @@ namespace ChasseGalerie.ProceduralTerrain
             };
 
             material.SetTexture("_BaseMap", batch.Definition.ImpostorTexture);
+            material.SetTexture("_EmissionMap", batch.Definition.ImpostorEmissionTexture);
             material.SetVector("_ImpostorSize", batch.Definition.ImpostorSize);
             material.SetColor("_Color", Color.white);
             batch.ImpostorMaterial = material;
@@ -292,6 +339,7 @@ namespace ChasseGalerie.ProceduralTerrain
                 _impostorQuad = null;
             }
 
+            _lightPool?.Dispose();
             _batches.Clear();
             _batchList.Clear();
         }

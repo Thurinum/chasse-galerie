@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Diagnostics;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -20,8 +21,9 @@ namespace ChasseGalerie.ProceduralTerrain
         public int seed = 20261128;
         public float tileSize = 64f;
         [Min(1)] public int ringRadius = 4;
-        [Range(1, 4)] public int tileCreationsPerFrame = 1;
-        [Range(1, 4)] public int maxMeshBuildsInFlight = 3;
+        [Min(1)] public int maxTileCreationsPerFrame = 8;
+        [Min(0f)] public float tileCreationBudgetMs = 2f;
+        [Range(1, 8)] public int maxMeshBuildsInFlight = 3;
 
         [Header("Terrain Shape")]
         public float heightFrequency = 0.011f;
@@ -35,6 +37,8 @@ namespace ChasseGalerie.ProceduralTerrain
 
         [Header("Height Maps")]
         [Range(32, 128)] public int heightMapSegments = 64;
+        [Min(8)] public int farHeightMapSegments = 24;
+        [Min(1)] public int maxHeightMapUpgradesPerFrame = 2;
 
         [Header("Mesh LOD")]
         public int nearMeshResolution = 64;
@@ -49,6 +53,12 @@ namespace ChasseGalerie.ProceduralTerrain
         [Range(0, 200)] public int pointsPerTile = 52;
         public bool clearTreesAroundBuildings = true;
         public float pointMeshDistance = 110f;
+        [Min(0)] public int pointGenerationRadius = 6;
+        [Min(1)] public int maxPointGenerationsPerFrame = 2;
+
+        [Header("Point Lights")]
+        [Range(0, 64)] public int maxPointLights = 32;
+        public float pointLightDistance = 120f;
 
         [Header("Culling")]
         public bool occlusionCulling = true;
@@ -66,7 +76,9 @@ namespace ChasseGalerie.ProceduralTerrain
 
         readonly List<TerrainTile> _activeTiles = new List<TerrainTile>();
         readonly List<Vector2Int> _pendingCoordinates = new List<Vector2Int>();
+        readonly List<Vector2Int> _ringOffsets = new List<Vector2Int>();
         readonly Plane[] _frustumPlanes = new Plane[6];
+        readonly Stopwatch _creationStopwatch = new Stopwatch();
 
         TerrainHeightField _heightField;
         TerrainMeshBuilder _meshBuilder;
@@ -124,6 +136,8 @@ namespace ChasseGalerie.ProceduralTerrain
             _slots = new TerrainTile[_diameter * _diameter];
             _pointCellSize = Mathf.Max(8f, tileSize * 0.25f);
             _hasCenter = false;
+            farHeightMapSegments = Mathf.Clamp(farHeightMapSegments, 8, heightMapSegments);
+            BuildRingOffsets();
 
             _heightField = new TerrainHeightField(
                 seed,
@@ -174,7 +188,11 @@ namespace ChasseGalerie.ProceduralTerrain
             if (impostorShader == null)
                 impostorShader = Shader.Find("ChasseGalerie/Procedural/Terrain Impostor");
 
-            _pointRenderer = new TerrainPointRenderer(impostorShader, gameObject.layer);
+            _pointRenderer = new TerrainPointRenderer(
+                impostorShader,
+                gameObject.layer,
+                maxPointLights,
+                pointLightDistance);
             _occlusionCuller = new TerrainOcclusionCuller(this)
             {
                 NearDistance = occlusionNearDistance,
@@ -227,6 +245,18 @@ namespace ChasseGalerie.ProceduralTerrain
             _initialized = false;
         }
 
+        void BuildRingOffsets()
+        {
+            _ringOffsets.Clear();
+            for (var z = -ringRadius; z <= ringRadius; z++)
+            {
+                for (var x = -ringRadius; x <= ringRadius; x++)
+                    _ringOffsets.Add(new Vector2Int(x, z));
+            }
+
+            _ringOffsets.Sort((a, b) => (a.x * a.x + a.y * a.y).CompareTo(b.x * b.x + b.y * b.y));
+        }
+
         void LateUpdate()
         {
             if (!_initialized)
@@ -250,6 +280,8 @@ namespace ChasseGalerie.ProceduralTerrain
             }
 
             ProcessPendingTiles(cameraTransform.position);
+            UpdateHeightMapUpgrades(cameraTransform.position);
+            UpdatePointCoverage(cameraTransform.position);
             UpdateLodRequests(cameraTransform.position);
             _meshBuilder.Update();
 
@@ -302,33 +334,28 @@ namespace ChasseGalerie.ProceduralTerrain
             }
 
             _pendingCoordinates.Clear();
-            for (var z = -ringRadius; z <= ringRadius; z++)
+            for (var i = 0; i < _ringOffsets.Count; i++)
             {
-                for (var x = -ringRadius; x <= ringRadius; x++)
-                {
-                    var coordinate = new Vector2Int(_centerX + x, _centerZ + z);
-                    var slot = SlotIndex(coordinate);
-                    var existing = _slots[slot];
-                    if (existing != null && existing.Coordinate == coordinate)
-                        continue;
+                var offset = _ringOffsets[i];
+                var coordinate = new Vector2Int(_centerX + offset.x, _centerZ + offset.y);
+                var slot = SlotIndex(coordinate);
+                var existing = _slots[slot];
+                if (existing != null && existing.Coordinate == coordinate)
+                    continue;
 
-                    _pendingCoordinates.Add(coordinate);
-                }
+                _pendingCoordinates.Add(coordinate);
             }
-
-            var cameraPosition = _camera != null ? _camera.transform.position : Vector3.zero;
-            _pendingCoordinates.Sort((a, b) =>
-            {
-                var aPosition = new Vector3(a.x * tileSize + tileSize * 0.5f, 0f, a.y * tileSize + tileSize * 0.5f);
-                var bPosition = new Vector3(b.x * tileSize + tileSize * 0.5f, 0f, b.y * tileSize + tileSize * 0.5f);
-                return (aPosition - cameraPosition).sqrMagnitude.CompareTo((bPosition - cameraPosition).sqrMagnitude);
-            });
         }
 
         void ProcessPendingTiles(Vector3 cameraPosition)
         {
+            _creationStopwatch.Reset();
+            _creationStopwatch.Start();
             var created = 0;
-            while (created < tileCreationsPerFrame && _pendingCoordinates.Count > 0)
+
+            while (created < maxTileCreationsPerFrame &&
+                   _pendingCoordinates.Count > 0 &&
+                   (created == 0 || _creationStopwatch.Elapsed.TotalMilliseconds < tileCreationBudgetMs))
             {
                 var coordinate = _pendingCoordinates[0];
                 _pendingCoordinates.RemoveAt(0);
@@ -347,34 +374,157 @@ namespace ChasseGalerie.ProceduralTerrain
                     _activeTiles.Remove(existing);
                 }
 
-                var tile = CreateTile(coordinate);
+                var tile = CreateTile(coordinate, cameraPosition);
                 if (tile == null)
                     continue;
 
                 _slots[slot] = tile;
                 _activeTiles.Add(tile);
-                tile.DesiredMeshResolution = GetResolutionForDistance(Vector3.Distance(cameraPosition, tile.WorldBounds.center));
                 _meshBuilder.Request(tile);
                 created++;
             }
+
+            _creationStopwatch.Stop();
         }
 
-        TerrainTile CreateTile(Vector2Int coordinate)
+        TerrainTile CreateTile(Vector2Int coordinate, Vector3 cameraPosition)
         {
             var tile = TerrainTile.Create(coordinate, tileSize, transform, terrainMaterial);
             tile.GameObject.layer = gameObject.layer;
 
-            var heightMap = TerrainHeightMap.Build(_heightField, coordinate, tileSize, heightMapSegments);
-            tile.SetHeightMap(heightMap, tileSize, Mathf.Max(0.5f, tileSize * 0.025f));
+            var distance = HorizontalDistanceToTile(
+                cameraPosition,
+                (coordinate.x + 0.5f) * tileSize,
+                (coordinate.y + 0.5f) * tileSize);
+            var heightSegments = GetHeightMapSegmentsForDistance(distance);
+            var heightMap = TerrainHeightMap.Build(_heightField, coordinate, tileSize, heightSegments);
+            var skirtDepth = Mathf.Max(0.5f, tileSize * 0.025f);
+            tile.SetHeightMap(heightMap, tileSize, skirtDepth);
             tile.SetVisuals(TerrainTileVisuals.Create(coordinate, seed));
+            tile.DesiredMeshResolution = GetResolutionForDistance(distance);
 
-            var points = _pointGenerator.Generate(coordinate, heightMap, Mathf.Max(0.5f, tileSize * 0.025f));
+            if (ShouldGeneratePoints(distance))
+                GeneratePointsForTile(tile);
+
+            return tile;
+        }
+
+        void GeneratePointsForTile(TerrainTile tile)
+        {
+            if (_pointGenerator == null || tile.HeightMap == null)
+                return;
+
+            var skirtDepth = Mathf.Max(0.5f, tileSize * 0.025f);
+            var points = _pointGenerator.Generate(tile.Coordinate, tile.HeightMap, skirtDepth);
             var grid = new TerrainPointSpatialGrid();
             grid.Build(points, tile.Origin, _pointCellSize);
-            tile.SetPoints(points, grid);
 
+            PointCount -= tile.Points.Count;
+            tile.SetPoints(points, grid);
+            tile.PointsGenerated = true;
             PointCount += points.Count;
-            return tile;
+        }
+
+        void ClearPointsForTile(TerrainTile tile)
+        {
+            if (!tile.PointsGenerated)
+                return;
+
+            PointCount -= tile.Points.Count;
+            tile.Points.Clear();
+            tile.PointGrid.Clear();
+            tile.PointsGenerated = false;
+        }
+
+        void UpdateHeightMapUpgrades(Vector3 cameraPosition)
+        {
+            var upgrades = 0;
+            for (var i = 0; i < _activeTiles.Count; i++)
+            {
+                var tile = _activeTiles[i];
+                if (tile == null || tile.IsDisposed || tile.HeightMap == null)
+                    continue;
+
+                var distance = HorizontalDistanceToTile(cameraPosition, tile);
+                if (distance > lodMidDistance ||
+                    tile.HeightMap.Segments >= heightMapSegments ||
+                    tile.BuildState != TerrainTileBuildState.Idle)
+                    continue;
+
+                UpgradeHeightMap(tile, heightMapSegments);
+
+                upgrades++;
+                if (upgrades >= maxHeightMapUpgradesPerFrame)
+                    break;
+            }
+        }
+
+        void UpgradeHeightMap(TerrainTile tile, int segments)
+        {
+            var skirtDepth = Mathf.Max(0.5f, tileSize * 0.025f);
+            var heightMap = TerrainHeightMap.Build(_heightField, tile.Coordinate, tileSize, segments);
+            tile.HeightMap.Dispose();
+            tile.SetHeightMap(heightMap, tileSize, skirtDepth);
+            tile.DesiredMeshResolution = 0;
+
+            if (tile.PointsGenerated)
+                GeneratePointsForTile(tile);
+        }
+
+        void UpdatePointCoverage(Vector3 cameraPosition)
+        {
+            if (pointGenerationRadius <= 0)
+                return;
+
+            var generationDistance = pointGenerationRadius * tileSize;
+            var removalDistance = (pointGenerationRadius + 1f) * tileSize;
+            var generated = 0;
+
+            for (var i = 0; i < _activeTiles.Count; i++)
+            {
+                var tile = _activeTiles[i];
+                if (tile == null || tile.IsDisposed)
+                    continue;
+
+                var distance = HorizontalDistanceToTile(cameraPosition, tile);
+                if (tile.PointsGenerated)
+                {
+                    if (distance > removalDistance)
+                        ClearPointsForTile(tile);
+                    continue;
+                }
+
+                if (distance > generationDistance || generated >= maxPointGenerationsPerFrame)
+                    continue;
+
+                GeneratePointsForTile(tile);
+                generated++;
+            }
+        }
+
+        bool ShouldGeneratePoints(float distance)
+        {
+            return pointGenerationRadius > 0 && distance <= pointGenerationRadius * tileSize;
+        }
+
+        int GetHeightMapSegmentsForDistance(float distance)
+        {
+            return distance <= lodMidDistance
+                ? heightMapSegments
+                : Mathf.Clamp(farHeightMapSegments, 8, heightMapSegments);
+        }
+
+        static float HorizontalDistanceToTile(Vector3 position, TerrainTile tile)
+        {
+            var center = tile.WorldBounds.center;
+            return HorizontalDistanceToTile(position, center.x, center.z);
+        }
+
+        static float HorizontalDistanceToTile(Vector3 position, float centerX, float centerZ)
+        {
+            var dx = position.x - centerX;
+            var dz = position.z - centerZ;
+            return Mathf.Sqrt(dx * dx + dz * dz);
         }
 
         void DisposeTile(TerrainTile tile)
@@ -400,7 +550,7 @@ namespace ChasseGalerie.ProceduralTerrain
                 if (tile == null || tile.IsDisposed)
                     continue;
 
-                var resolution = GetResolutionForDistance(Vector3.Distance(cameraPosition, tile.WorldBounds.center));
+                var resolution = GetResolutionForDistance(HorizontalDistanceToTile(cameraPosition, tile));
                 if (tile.DesiredMeshResolution == resolution)
                     continue;
 
@@ -465,6 +615,77 @@ namespace ChasseGalerie.ProceduralTerrain
         {
             return Mathf.Abs(coordinate.x - _centerX) <= ringRadius &&
                    Mathf.Abs(coordinate.y - _centerZ) <= ringRadius;
+        }
+
+        public bool SpawnPoint(Vector3 worldPosition, TerrainPointDefinition definition, Vector3 pointScale, float yawDegrees = 0f)
+        {
+            if (!_initialized || definition == null || definition.Mesh == null)
+                return false;
+
+            var coordinate = new Vector2Int(
+                Mathf.FloorToInt(worldPosition.x / tileSize),
+                Mathf.FloorToInt(worldPosition.z / tileSize));
+            var slot = SlotIndex(coordinate);
+            var tile = _slots[slot];
+            if (tile == null || tile.Coordinate != coordinate || tile.HeightMap == null || tile.IsDisposed)
+                return false;
+
+            var localX = worldPosition.x - tile.Origin.x;
+            var localZ = worldPosition.z - tile.Origin.z;
+            if (localX < 0f || localX > tileSize || localZ < 0f || localZ > tileSize)
+                return false;
+
+            pointScale = new Vector3(
+                Mathf.Max(0.001f, Mathf.Abs(pointScale.x)),
+                Mathf.Max(0.001f, Mathf.Abs(pointScale.y)),
+                Mathf.Max(0.001f, Mathf.Abs(pointScale.z)));
+
+            var surfaceHeight = tile.HeightMap.SampleLocalHeight(localX, localZ);
+            var point = new TerrainPoint(
+                definition,
+                new Vector3(worldPosition.x, surfaceHeight, worldPosition.z),
+                Quaternion.Euler(0f, yawDegrees, 0f),
+                pointScale);
+
+            tile.Points.Add(point);
+            tile.PointGrid.Build(tile.Points, tile.Origin, _pointCellSize);
+            PointCount++;
+            return true;
+        }
+
+        public void QueryPoints(Bounds bounds, List<TerrainPointHit> results)
+        {
+            if (results == null)
+                return;
+
+            results.Clear();
+
+            for (var tileIndex = 0; tileIndex < _activeTiles.Count; tileIndex++)
+            {
+                var tile = _activeTiles[tileIndex];
+                if (tile == null || tile.IsDisposed)
+                    continue;
+
+                var cells = tile.PointGrid.Cells;
+                for (var cellIndex = 0; cellIndex < cells.Count; cellIndex++)
+                {
+                    var cell = cells[cellIndex];
+                    if (!cell.HasBounds || !cell.WorldBounds.Intersects(bounds))
+                        continue;
+
+                    var indices = cell.PointIndices;
+                    for (var pointIndex = 0; pointIndex < indices.Count; pointIndex++)
+                    {
+                        var index = indices[pointIndex];
+                        var point = tile.Points[index];
+                        var pointBounds = point.GetWorldBounds();
+                        if (!pointBounds.Intersects(bounds))
+                            continue;
+
+                        results.Add(new TerrainPointHit(point, tile.Coordinate, index, pointBounds));
+                    }
+                }
+            }
         }
 
         public float SampleHeight(float worldX, float worldZ)

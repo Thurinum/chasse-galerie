@@ -17,6 +17,20 @@ MonoBehaviour:
   material: {fileID: 2100000, guid: 0663d4de338d53a459eed4d8d36fffc5, type: 2}
   minUniformScale: 0.85
   maxUniformScale: 1.12
+  axisScaleMigrated: 1
+  minScale: {x: 0.85, y: 0.85, z: 0.85}
+  maxScale: {x: 1.15, y: 1.15, z: 1.15}
   spawnWeight: 1
+  randomSpawn: 1
+  lightAttachments:
+  - localPosition: {x: 0, y: 3.1617248, z: 3.08}
+    localEulerAngles: {x: 0, y: 0, z: 0}
+    color: {r: 1, g: 0.72, b: 0.32, a: 1}
+    intensity: 4
+    range: 15
+    type: 2
+    spotAngle: 60
+    castShadows: 0
   impostorTexture: {fileID: 2800000, guid: 94243bc7d3b40284cbeb2cd4831d27f4, type: 3}
+  impostorEmissionTexture: {fileID: 2800000, guid: 28f0a2a3e0eff2b4aaf4688f2b72c486, type: 3}
   impostorSize: {x: 10.117519, y: 10.117519}
