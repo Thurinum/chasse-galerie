@@ -16,6 +16,12 @@ namespace ChasseGalerie
         float _leftActivity;
         float _rightActivity;
 
+        public float LastThrust { get; private set; }
+        public float LastSteerTorque { get; private set; }
+        public float LastRollTorque { get; private set; }
+        public float LeftActivity => _leftActivity;
+        public float RightActivity => _rightActivity;
+
         [Inject]
         void Construct(ICanoeMotion canoe, ICanoePropulsion propulsion, PaddleMotionConfig motion)
         {
@@ -39,6 +45,10 @@ namespace ChasseGalerie
             if (leftOar == null || rightOar == null)
                 return;
 
+            LastThrust = 0f;
+            LastSteerTorque = 0f;
+            LastRollTorque = 0f;
+
             var leftForward = Mathf.Max(0f, leftOar.ForwardSpeed);
             var rightForward = Mathf.Max(0f, rightOar.ForwardSpeed);
             var body = _canoe.Body;
@@ -52,6 +62,7 @@ namespace ChasseGalerie
                     _motion.BladeGrip * speed + _motion.BladeDrag * speed * speed,
                     _motion.MaxBladeForce);
 
+                LastThrust = magnitude;
                 _canoe.ApplyForce(body.transform.forward * magnitude, body.worldCenterOfMass);
                 _propulsion.Engage();
             }
@@ -70,14 +81,18 @@ namespace ChasseGalerie
                 var net = Force(leftForward) - Force(rightForward);
 
                 if (Mathf.Abs(net) > 0.01f)
-                    _canoe.ApplyTorque(body.transform.up * (net * _motion.SteerArm));
+                {
+                    LastSteerTorque = net * _motion.SteerArm;
+                    _canoe.ApplyTorque(body.transform.up * LastSteerTorque);
+                }
             }
 
             var lateral = leftOar.LateralSpeed + rightOar.LateralSpeed;
 
             if (Mathf.Abs(lateral) > _motion.RollDeadzone)
             {
-                _canoe.ApplyTorque(-body.transform.forward * (lateral * _motion.RollGain));
+                LastRollTorque = -lateral * _motion.RollGain;
+                _canoe.ApplyTorque(body.transform.forward * LastRollTorque);
 
                 if (_attitude != null)
                     _attitude.NotifyRollInput();

@@ -1,0 +1,18 @@
+{
+    "name": "ChasseGalerie.Telemetry",
+    "rootNamespace": "ChasseGalerie.Telemetry",
+    "references": [
+        "ChasseGalerie",
+        "Unity.XR.Interaction.Toolkit",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

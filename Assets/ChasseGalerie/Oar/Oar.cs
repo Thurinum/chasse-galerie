@@ -37,6 +37,9 @@ namespace ChasseGalerie
 
         public float ForwardSpeed { get; private set; }
         public float LateralSpeed { get; private set; }
+        public Vector3 HandLocal { get; private set; }
+        public Vector3 HandVelocity { get; private set; }
+        public bool IsSelected => grip != null && grip.isSelected;
 
         [Inject]
         void Construct(ICanoeMotion canoe, OarConfig config)
@@ -176,6 +179,7 @@ namespace ChasseGalerie
         {
             ForwardSpeed = 0f;
             LateralSpeed = 0f;
+            HandVelocity = Vector3.zero;
 
             if (!_isGrabbed || _interactor == null)
             {
@@ -204,6 +208,8 @@ namespace ChasseGalerie
             var blend = 1f - Mathf.Exp(-_config.BladeVelocitySmoothing * deltaTime);
             _smoothedHandVelocity = Vector3.Lerp(_smoothedHandVelocity, handVelocity, blend);
 
+            HandLocal = handLocal;
+            HandVelocity = _smoothedHandVelocity;
             ForwardSpeed = Vector3.Dot(_smoothedHandVelocity, canoe.forward);
             LateralSpeed = Vector3.Dot(_smoothedHandVelocity, canoe.right);
         }

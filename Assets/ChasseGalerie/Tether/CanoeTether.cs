@@ -23,6 +23,10 @@ namespace ChasseGalerie
         bool _isGrabbed;
         float _pull;
 
+        public bool IsGrabbed => _isGrabbed;
+        public float Pull => _pull;
+        public float LastLiftForce { get; private set; }
+
         [Inject]
         void Construct(ICanoeMotion canoe, CanoeTetherConfig config)
         {
@@ -86,6 +90,7 @@ namespace ChasseGalerie
                 return;
 
             var deltaTime = Time.fixedDeltaTime;
+            LastLiftForce = 0f;
 
             if (_isGrabbed && _interactor != null)
             {
@@ -95,7 +100,10 @@ namespace ChasseGalerie
                 _pull = Mathf.Lerp(_pull, targetPull, blend);
 
                 if (Mathf.Abs(_pull) > 0.001f)
-                    _canoe.ApplyForce(Vector3.up * (_pull * _config.LiftForce), transform.position);
+                {
+                    LastLiftForce = _pull * _config.LiftForce;
+                    _canoe.ApplyForce(Vector3.up * LastLiftForce, transform.position);
+                }
 
                 return;
             }

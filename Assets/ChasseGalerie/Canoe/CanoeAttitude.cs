@@ -10,6 +10,8 @@ namespace ChasseGalerie
         Rigidbody _body;
         float _lastRollInput = float.NegativeInfinity;
 
+        public float LastLevelTorque { get; private set; }
+
         [Inject]
         void Construct(ICanoeMotion canoe, CanoeAttitudeConfig config)
         {
@@ -34,6 +36,8 @@ namespace ChasseGalerie
 
         void FixedUpdate()
         {
+            LastLevelTorque = 0f;
+
             var localAngular = transform.InverseTransformDirection(_body.angularVelocity);
 
             var angularDrag = new Vector3(
@@ -61,7 +65,8 @@ namespace ChasseGalerie
             var angle = Vector3.Angle(up, Vector3.up) * Mathf.Deg2Rad;
             var levelSpeed = Vector3.Dot(_body.angularVelocity, axis);
 
-            _body.AddTorque(axis * (angle * _config.LevelSpring - levelSpeed * _config.LevelDamping), ForceMode.Acceleration);
+            LastLevelTorque = angle * _config.LevelSpring - levelSpeed * _config.LevelDamping;
+            _body.AddTorque(axis * LastLevelTorque, ForceMode.Acceleration);
         }
     }
 }

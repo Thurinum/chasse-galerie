@@ -10,6 +10,12 @@ namespace ChasseGalerie
         ICanoeMotion _canoe;
         float _input;
 
+        public float Input => _input;
+        public float LastForce { get; private set; }
+        public float RawLeft { get; private set; }
+        public float RawRight { get; private set; }
+        public float? ReplayInput;
+
         [Inject]
         void Construct(ICanoeMotion canoe, CanoeLiftConfig config)
         {
@@ -19,31 +25,33 @@ namespace ChasseGalerie
 
         void FixedUpdate()
         {
-            var target = ReadVertical();
+            LastForce = 0f;
+            var target = ReplayInput ?? ReadVertical();
             var blend = 1f - Mathf.Exp(-_config.InputSmoothing * Time.fixedDeltaTime);
             _input = Mathf.Lerp(_input, target, blend);
 
             if (Mathf.Abs(_input) < 0.001f)
                 return;
 
-            _canoe.ApplyForce(Vector3.up * (_input * _config.LiftForce), _canoe.Body.worldCenterOfMass);
+            LastForce = _input * _config.LiftForce;
+            _canoe.ApplyForce(Vector3.up * LastForce, _canoe.Body.worldCenterOfMass);
         }
 
         float ReadVertical()
         {
             var left = InputDevices.GetDeviceAtXRNode(XRNode.LeftHand);
             var right = InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
-            var leftValue = 0f;
-            var rightValue = 0f;
+            RawLeft = 0f;
+            RawRight = 0f;
             Vector2 axis;
 
             if (left.isValid && left.TryGetFeatureValue(CommonUsages.primary2DAxis, out axis))
-                leftValue = axis.y;
+                RawLeft = axis.y;
 
             if (right.isValid && right.TryGetFeatureValue(CommonUsages.primary2DAxis, out axis))
-                rightValue = axis.y;
+                RawRight = axis.y;
 
-            var value = Mathf.Abs(leftValue) >= Mathf.Abs(rightValue) ? leftValue : rightValue;
+            var value = Mathf.Abs(RawLeft) >= Mathf.Abs(RawRight) ? RawLeft : RawRight;
 
             return Mathf.Abs(value) < _config.Deadzone ? 0f : value;
         }
