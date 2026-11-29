@@ -14,6 +14,7 @@ namespace ChasseGalerie.FDR
     public sealed class FlightDataRecorder : MonoBehaviour
     {
         [SerializeField] bool recordOnPlay = true;
+        [SerializeField] bool recordInPlayer = false;
         [SerializeField] string filePrefix = "canoe";
 
         const string k_Header =
@@ -32,7 +33,7 @@ namespace ChasseGalerie.FDR
             "selected,simulator";
 
         StreamWriter _writer;
-        readonly StringBuilder _line = new(2048);
+        readonly StringBuilder _line = new(4096);
         Rigidbody _body;
         Transform _canoe;
         Transform _player;
@@ -54,6 +55,8 @@ namespace ChasseGalerie.FDR
         Vector3 _lastRightLocal;
         bool _hasLastHands;
         float _lastSampleTime;
+        float _lastFlushTime;
+        bool _simulatorPresent;
         int _frames;
 
         public string CapturePath { get; private set; }
@@ -61,7 +64,7 @@ namespace ChasseGalerie.FDR
 
         void Start()
         {
-            if (!recordOnPlay)
+            if (!recordOnPlay || (!Application.isEditor && !recordInPlayer))
                 return;
 
             CacheScene();
@@ -104,6 +107,7 @@ namespace ChasseGalerie.FDR
             _tetherL = GameObject.Find("Canoe/String_L")?.GetComponent<CanoeTether>();
             _tetherR = GameObject.Find("Canoe/String_R")?.GetComponent<CanoeTether>();
             _interactables = FindObjectsByType<XRBaseInteractable>(FindObjectsSortMode.None);
+            _simulatorPresent = FindAnyObjectByType<UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation.XRInteractionSimulator>() != null;
         }
 
         public void Begin()
@@ -111,18 +115,22 @@ namespace ChasseGalerie.FDR
             if (_writer != null)
                 return;
 
-            var directory = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Logs", "Captures"));
+            var root = Application.isEditor
+                ? Path.GetFullPath(Path.Combine(Application.dataPath, ".."))
+                : Application.persistentDataPath;
+            var directory = Path.Combine(root, "Logs", "Captures");
             Directory.CreateDirectory(directory);
 
             var stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture);
             CapturePath = Path.Combine(directory, filePrefix + "_" + stamp + ".csv");
-            _writer = new StreamWriter(CapturePath, false) { AutoFlush = true };
+            _writer = new StreamWriter(CapturePath, false, Encoding.UTF8, 65536) { AutoFlush = false };
             _writer.WriteLine("# capture " + stamp);
             _writer.WriteLine("# scene " + UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
             _writer.WriteLine("# unity " + Application.unityVersion);
             _writer.WriteLine("# path " + CapturePath);
             _writer.WriteLine(k_Header);
             _lastSampleTime = Time.time;
+            _lastFlushTime = Time.unscaledTime;
             _hasLastHands = false;
             _frames = 0;
         }
@@ -240,9 +248,15 @@ namespace ChasseGalerie.FDR
             }
             _line.Append('"').Append(',');
 
-            Append(FindAnyObjectByType<UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation.XRInteractionSimulator>() != null);
+            Append(_simulatorPresent);
 
             _writer.WriteLine(_line.ToString());
+
+            if (Time.unscaledTime - _lastFlushTime >= 0.5f)
+            {
+                _writer.Flush();
+                _lastFlushTime = Time.unscaledTime;
+            }
         }
 
         void AppendHand(Transform hand, Vector3 local, Vector3 velocity)

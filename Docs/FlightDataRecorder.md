@@ -4,11 +4,14 @@ Full per-frame capture of the canoe, the player, both hands, both oars, the stri
 
 - Assembly: `Assets/ChasseGalerie/FlightDataRecorder/ChasseGalerie.FDR.asmdef`
 - Scene object: `Flight Data Recorder` with `FlightDataRecorder` and `FlightDataReplay`
-- Captures: `Logs/Captures/canoe_<timestamp>.csv`
+- Captures in the editor: `Logs/Captures/canoe_<timestamp>.csv`
+- Captures in a player build: `Application.persistentDataPath/Logs/Captures/`, which is `Android/data/<package>/files/Logs/Captures/` on Quest
 
 ## Recording
 
-Press Play. `FlightDataRecorder` starts automatically and writes one row per frame. It stops when Play stops. Each capture begins with metadata lines (`# capture`, `# scene`, `# unity`, `# path`) followed by the column header.
+Press Play. `FlightDataRecorder` starts automatically in the editor and writes one row per frame. In a player build it only records when `recordInPlayer` is enabled on the component; that keeps a shipping build from paying for CSV writes on the headset. Turn off `recordOnPlay` to disable recording entirely.
+
+Each capture begins with metadata lines (`# capture`, `# scene`, `# unity`, `# path`) followed by the column header. Rows are buffered and flushed twice a second, and again on exit, so the per-frame cost stays low on standalone hardware.
 
 Columns cover:
 
