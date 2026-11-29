@@ -117,15 +117,7 @@ namespace ChasseGalerie
             var boatYaw = Mathf.Atan2(flatBoat.x, flatBoat.z) * Mathf.Rad2Deg;
             var delta = Mathf.DeltaAngle(headYaw, boatYaw);
 
-            var before = head.transform.position;
             player.rotation = Quaternion.Euler(0f, delta, 0f) * player.rotation;
-            var after = head.transform.position;
-            var horizontal = before - after;
-            horizontal.y = 0f;
-            player.position += horizontal;
-
-            if (parent != null)
-                _basePlayerPosition = player.localPosition;
         }
     }
 }
