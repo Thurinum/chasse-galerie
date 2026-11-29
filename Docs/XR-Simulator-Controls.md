@@ -36,10 +36,10 @@ Grabbing works near and at range. Put the controller at the oar handle before pr
 
 ## Flight controls
 
-- **Forward:** push both handles toward the bow. Thrust is the sum of the two hands, so both oars together give a fast, straight glide.
+- **Forward:** push both handles toward the bow. Only forward hand motion adds thrust, so the return stroke does not cancel the push. Thrust is the sum of the two hands, capped low enough that strokes build speed instead of snapping it.
 - **Turn:** push one oar only. If both oars are working (the weaker at least 40% of the stronger), steering is ignored so normal paddling never turns you.
-- **Brake / reverse:** pull both handles toward the stern.
-- **Pitch:** either thumbstick's Y axis sets a target pitch of up to 30 degrees. Forward strokes then follow the pitched and rolled boat direction, so pitch up to climb.
+- **Brake / reverse:** pull both handles back past the point where you grabbed them. Small stroke recoveries stay above that line and do not brake.
+- **Pitch:** either thumbstick's Y axis sets a target pitch of up to 30 degrees, and the nose springs back to level when you release it. Forward strokes follow the pitched and rolled boat direction, so pitch up to climb.
 - **Roll:** either thumbstick's X axis sets a roll rate. Hold it long enough and the canoe rolls upside down. After 1 s without roll input the canoe rights itself to Y up. Yaw is not auto-corrected, so your heading is kept.
 - **Lift:** the string tethers still work as a direct lift.
 

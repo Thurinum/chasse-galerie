@@ -14,6 +14,11 @@ namespace ChasseGalerie
         PaddleMotionConfig _motion;
         float _leftActivity;
         float _rightActivity;
+        float _leftNeutralZ;
+        float _rightNeutralZ;
+        bool _leftNeutralReady;
+        bool _rightNeutralReady;
+        float _steer;
 
         public float LastThrust { get; private set; }
         public float LastSteerTorque { get; private set; }
@@ -56,27 +61,26 @@ namespace ChasseGalerie
 
             if (sum > 0f && forwardSpeed < _motion.MaxForwardSpeed)
             {
-                var speed = sum * _motion.StrokeGain;
-                var magnitude = Mathf.Min(
-                    _motion.BladeGrip * speed + _motion.BladeDrag * speed * speed,
-                    _motion.MaxBladeForce);
+                var magnitude = StrokeForce(sum);
 
                 LastThrust = magnitude;
                 _canoe.ApplyForce(forward * magnitude, body.worldCenterOfMass);
                 _propulsion.Engage();
             }
 
-            var back = ActiveBackward(leftOar) + ActiveBackward(rightOar);
+            UpdateNeutral(leftOar, ref _leftNeutralZ, ref _leftNeutralReady);
+            UpdateNeutral(rightOar, ref _rightNeutralZ, ref _rightNeutralReady);
 
-            if (back < 0f)
+            var leftBack = BackstrokeSpeed(leftOar, _leftNeutralZ);
+            var rightBack = BackstrokeSpeed(rightOar, _rightNeutralZ);
+
+            if (leftBack > 0f && rightBack > 0f && forwardSpeed > -_motion.MaxReverseSpeed)
             {
-                var brakeSpeed = -back * _motion.StrokeGain;
-                var brake = Mathf.Min(
-                    _motion.BrakeGrip * brakeSpeed + _motion.BladeDrag * brakeSpeed * brakeSpeed,
-                    _motion.MaxBrakeForce);
+                var back = leftBack + rightBack;
+                var magnitude = BrakeForce(back);
 
-                LastBrake = brake;
-                _canoe.ApplyForce(-forward * brake, body.worldCenterOfMass);
+                LastBrake = magnitude;
+                _canoe.ApplyForce(-forward * magnitude, body.worldCenterOfMass);
             }
 
             var deltaTime = Time.fixedDeltaTime;
@@ -84,19 +88,26 @@ namespace ChasseGalerie
             _leftActivity = Mathf.Lerp(_leftActivity, left, blend);
             _rightActivity = Mathf.Lerp(_rightActivity, right, blend);
 
-            var bothWorking = _leftActivity > 0.01f && _rightActivity > 0.01f
-                && Mathf.Min(_leftActivity, _rightActivity)
-                    >= _motion.TurnTolerance * Mathf.Max(_leftActivity, _rightActivity);
+            var bothWorking = left > 0f && right > 0f
+                && Mathf.Min(left, right) >= _motion.TurnTolerance * Mathf.Max(left, right);
 
-            if (!bothWorking)
+            var targetSteer = 0f;
+
+            if (!bothWorking && sum > 0f)
             {
                 var net = Force(left) - Force(right);
 
-                if (Mathf.Abs(net) > 0.01f)
-                {
-                    LastSteerTorque = Mathf.Clamp(net * _motion.SteerArm, -_motion.MaxSteerTorque, _motion.MaxSteerTorque);
-                    _canoe.ApplyTorque(Vector3.up * LastSteerTorque);
-                }
+                if (Mathf.Abs(net) >= _motion.MinSteerForce)
+                    targetSteer = Mathf.Clamp(net * _motion.SteerArm, -_motion.MaxSteerTorque, _motion.MaxSteerTorque);
+            }
+
+            var steerBlend = 1f - Mathf.Exp(-deltaTime / Mathf.Max(0.01f, _motion.SteerSmoothing));
+            _steer = Mathf.Lerp(_steer, targetSteer, steerBlend);
+
+            if (Mathf.Abs(_steer) > 0.01f)
+            {
+                LastSteerTorque = _steer;
+                _canoe.ApplyTorque(Vector3.up * _steer);
             }
         }
 
@@ -110,23 +121,64 @@ namespace ChasseGalerie
             return value >= _motion.MinStrokeSpeed ? value : 0f;
         }
 
-        float ActiveBackward(Oar oar)
+        float BackstrokeSpeed(Oar oar, float neutralZ)
         {
             if (oar == null || !oar.StrokeReady)
                 return 0f;
 
             var value = oar.ForwardSpeed;
 
-            return value <= -_motion.MinStrokeSpeed ? value : 0f;
+            if (value > -_motion.MinStrokeSpeed)
+                return 0f;
+
+            var depth = neutralZ - oar.HandLocal.z;
+
+            return depth >= _motion.BackstrokeMargin ? -value : 0f;
         }
 
-        float Force(float handSpeed)
+        void UpdateNeutral(Oar oar, ref float neutralZ, ref bool ready)
+        {
+            if (oar == null || !oar.IsSelected)
+            {
+                ready = false;
+                return;
+            }
+
+            if (!oar.StrokeReady)
+                return;
+
+            if (!ready)
+            {
+                neutralZ = oar.HandLocal.z;
+                ready = true;
+                return;
+            }
+
+            if (Mathf.Abs(oar.ForwardSpeed) < _motion.MinStrokeSpeed)
+                neutralZ = oar.HandLocal.z;
+        }
+
+        float StrokeForce(float handSpeed)
         {
             var speed = handSpeed * _motion.StrokeGain;
 
             return Mathf.Min(
                 _motion.BladeGrip * speed + _motion.BladeDrag * speed * speed,
                 _motion.MaxBladeForce);
+        }
+
+        float BrakeForce(float handSpeed)
+        {
+            var speed = handSpeed * _motion.StrokeGain;
+
+            return Mathf.Min(
+                _motion.BrakeGrip * speed + _motion.BladeDrag * speed * speed,
+                _motion.MaxBrakeForce);
+        }
+
+        float Force(float handSpeed)
+        {
+            return StrokeForce(handSpeed);
         }
     }
 }

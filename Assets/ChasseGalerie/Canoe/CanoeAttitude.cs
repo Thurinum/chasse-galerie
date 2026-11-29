@@ -52,7 +52,7 @@ namespace ChasseGalerie
             PitchAngle = Mathf.Asin(Mathf.Clamp(transform.forward.y, -1f, 1f));
             TargetPitch = pitchInput * _control.MaxPitch * Mathf.Deg2Rad;
 
-            var pitchTorque = (TargetPitch - PitchAngle) * _control.PitchSpring
+            var pitchTorque = (PitchAngle - TargetPitch) * _control.PitchSpring
                 - localAngular.x * _control.PitchDamping;
 
             _body.AddTorque(transform.right * pitchTorque, ForceMode.Acceleration);

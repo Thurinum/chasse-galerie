@@ -21,32 +21,44 @@ namespace ChasseGalerie
         [Tooltip("If the weaker oar is at least this fraction of the stronger one, both oars are considered working and steering is ignored.")]
         [Range(0f, 1f)] public float TurnTolerance = 0.4f;
 
+        [Tooltip("Smallest force difference between the oars that steers.")]
+        [Min(0f)] public float MinSteerForce = 80f;
+
+        [Tooltip("Time constant in seconds for steering torque changes.")]
+        [Min(0.01f)] public float SteerSmoothing = 0.2f;
+
         [Tooltip("Time constant in seconds for the left and right activity envelopes.")]
         [Min(0.01f)] public float ActivitySmoothing = 0.5f;
 
         [Tooltip("Hard cap on the total forward thrust.")]
-        [Min(0f)] public float MaxBladeForce = 8000f;
+        [Min(0f)] public float MaxBladeForce = 1500f;
 
         [Tooltip("Soft speed cap; forward thrust stops above this speed.")]
         [Min(0f)] public float MaxForwardSpeed = 45f;
 
         [Tooltip("Hard cap on the steering torque.")]
-        [Min(0f)] public float MaxSteerTorque = 600f;
+        [Min(0f)] public float MaxSteerTorque = 250f;
+
+        [Tooltip("How far the hand must pull behind its grab point before a backstroke counts. Filters the stroke recovery.")]
+        [Min(0f)] public float BackstrokeMargin = 0.15f;
 
         [Tooltip("Grip coefficient for backpedal braking.")]
-        [Min(0f)] public float BrakeGrip = 12000f;
+        [Min(0f)] public float BrakeGrip = 700f;
 
         [Tooltip("Hard cap on the braking force.")]
-        [Min(0f)] public float MaxBrakeForce = 8000f;
+        [Min(0f)] public float MaxBrakeForce = 1500f;
+
+        [Tooltip("Backpedal speed limit.")]
+        [Min(0f)] public float MaxReverseSpeed = 8f;
 
         [Tooltip("Desk preset: constant stroke grip in newtons per meter per second.")]
-        [Min(0f)] public float DeskBladeGrip = 12000f;
+        [Min(0f)] public float DeskBladeGrip = 700f;
 
         [Tooltip("Desk preset: quadratic stroke drag.")]
-        [Min(0f)] public float DeskBladeDrag = 120f;
+        [Min(0f)] public float DeskBladeDrag = 30f;
 
         [Tooltip("Desk preset: maximum stroke force.")]
-        [Min(0f)] public float DeskMaxBladeForce = 40000f;
+        [Min(0f)] public float DeskMaxBladeForce = 1500f;
 
         [Tooltip("Realistic preset: constant stroke grip in newtons per meter per second.")]
         [Min(0f)] public float RealisticBladeGrip = 300f;

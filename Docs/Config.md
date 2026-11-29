@@ -17,7 +17,7 @@ Category `Canoe` currently contains:
 | `OarConfig` | hand smoothing, return speeds, hand-distance safety limit, stroke smoothing |
 | `CanoeConfig` | hull inertia tensor |
 | `CanoeFlightConfig` | cruise speed, thrust / brake, forward / lateral / vertical drag |
-| `PaddleMotionConfig` | desk vs realistic presets, stroke gain, force cap, steering arm, turn tolerance, activity smoothing, roll gain and deadzone |
+| `PaddleMotionConfig` | desk vs realistic presets, stroke gain, minimum stroke speed, steering arm / tolerance / smoothing, force and brake caps, backstroke margin |
 | `CanoeAttitudeConfig` | yaw / pitch / roll drag, max angular speed, restabilize delay, self-righting spring and damping |
 | `CanoeLiftConfig` | thumbstick lift force, input smoothing, deadzone |
 | `CanoeTetherConfig` | string pull range, lift force, input smoothing, return speed |
