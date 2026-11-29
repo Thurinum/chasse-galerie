@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b35535d3184407742982a8efc2c1900c, type: 3}
   m_Name: CanoeAttitudeConfig
   m_EditorClassIdentifier: ChasseGalerie::ChasseGalerie.CanoeAttitudeConfig
-  YawDrag: 2.5
+  YawDrag: 5
   PitchDrag: 3.5
   RollDrag: 3.5
   MaxAngularSpeed: 1.5
-  RestabilizeDelay: 1.2
-  LevelSpring: 4
-  LevelDamping: 3
+  RestabilizeDelay: 1
+  LevelSpring: 6
+  LevelDamping: 4.5

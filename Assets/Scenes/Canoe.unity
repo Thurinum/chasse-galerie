@@ -315,9 +315,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b27388b85a4bf744ba484a6dfe6c1478, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ChasseGalerie::ChasseGalerie.StationaryControls
+  player: {fileID: 1788841361}
   head: {fileID: 1072467613}
-  leftController: {fileID: 1409340864}
-  rightController: {fileID: 1210506700}
 --- !u!1 &296886621
 GameObject:
   m_ObjectHideFlags: 0
@@ -2212,16 +2211,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 460557969}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!4 &1210506700 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 7917674758240283209, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
-  m_PrefabInstance: {fileID: 1072467606}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &1409340864 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 7917674758919744168, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
-  m_PrefabInstance: {fileID: 1072467606}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1569096446
 GameObject:
   m_ObjectHideFlags: 0

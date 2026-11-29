@@ -1,4 +1,3 @@
-using System.Collections;
 using UnityEngine;
 
 namespace ChasseGalerie
@@ -19,23 +18,19 @@ namespace ChasseGalerie
 
         Vector3 _trackedStart;
 
-        IEnumerator Start()
-        {
-            yield return null;
-            yield return null;
-
-            _trackedStart = TrackedLocalPosition;
-            HasTrackedStart = true;
-        }
-
         void LateUpdate()
         {
             TrackedLocalPosition = transform.localPosition;
 
-            if (HasTrackedStart)
-                BodyOffset = TrackedLocalPosition - _trackedStart;
+            if (!HasTrackedStart && TrackedLocalPosition.sqrMagnitude > 0.01f)
+            {
+                _trackedStart = TrackedLocalPosition;
+                HasTrackedStart = true;
+            }
 
-            transform.localPosition = localPosition;
+            BodyOffset = HasTrackedStart ? TrackedLocalPosition - _trackedStart : Vector3.zero;
+
+            transform.localPosition = localPosition + BodyOffset;
         }
     }
 }

@@ -30,11 +30,17 @@ namespace ChasseGalerie
             var blend = 1f - Mathf.Exp(-_config.InputSmoothing * Time.fixedDeltaTime);
             _input = Mathf.Lerp(_input, target, blend);
 
-            if (Mathf.Abs(_input) < 0.001f)
-                return;
+            var body = _canoe.Body;
+            var targetSpeed = _input * _config.MaxVerticalSpeed;
+            var force = Mathf.Clamp(
+                (targetSpeed - body.linearVelocity.y) * _config.LiftResponse,
+                -_config.LiftForce,
+                _config.LiftForce);
 
-            LastForce = _input * _config.LiftForce;
-            _canoe.ApplyForce(Vector3.up * LastForce, _canoe.Body.worldCenterOfMass);
+            LastForce = force;
+
+            if (Mathf.Abs(force) > 1f)
+                _canoe.ApplyForce(Vector3.up * force, body.worldCenterOfMass);
         }
 
         float ReadVertical()

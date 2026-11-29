@@ -13,5 +13,7 @@ MonoBehaviour:
   m_Name: CanoeLiftConfig
   m_EditorClassIdentifier: ChasseGalerie::ChasseGalerie.CanoeLiftConfig
   LiftForce: 6000
+  MaxVerticalSpeed: 12
+  LiftResponse: 800
   InputSmoothing: 8
-  Deadzone: 0.15
+  Deadzone: 0.2

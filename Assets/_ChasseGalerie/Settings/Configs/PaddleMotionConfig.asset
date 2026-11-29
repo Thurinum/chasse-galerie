@@ -15,10 +15,14 @@ MonoBehaviour:
   Preset: 0
   StrokeGain: 4.8
   SteerArm: 0.5
-  TurnTolerance: 0.25
-  ActivitySmoothing: 0.35
+  TurnTolerance: 0.4
+  ActivitySmoothing: 0.5
   RollGain: 200
   RollDeadzone: 0.2
+  MaxBladeForce: 8000
+  MaxForwardSpeed: 45
+  MaxSteerTorque: 600
+  MaxRollTorque: 1200
   DeskBladeGrip: 12000
   DeskBladeDrag: 120
   DeskMaxBladeForce: 40000

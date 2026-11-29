@@ -52,10 +52,17 @@ namespace ChasseGalerie
             var leftForward = Mathf.Max(0f, leftOar.ForwardSpeed);
             var rightForward = Mathf.Max(0f, rightOar.ForwardSpeed);
             var body = _canoe.Body;
+            var forward = Vector3.ProjectOnPlane(body.transform.forward, Vector3.up);
+
+            if (forward.sqrMagnitude < 0.0001f)
+                forward = body.transform.forward;
+
+            forward.Normalize();
 
             var sum = leftForward + rightForward;
+            var forwardSpeed = Vector3.Dot(body.linearVelocity, forward);
 
-            if (sum > 0f)
+            if (sum > 0f && forwardSpeed < _motion.MaxForwardSpeed)
             {
                 var speed = sum * _motion.StrokeGain;
                 var magnitude = Mathf.Min(
@@ -63,7 +70,7 @@ namespace ChasseGalerie
                     _motion.MaxBladeForce);
 
                 LastThrust = magnitude;
-                _canoe.ApplyForce(body.transform.forward * magnitude, body.worldCenterOfMass);
+                _canoe.ApplyForce(forward * magnitude, body.worldCenterOfMass);
                 _propulsion.Engage();
             }
 
@@ -82,8 +89,8 @@ namespace ChasseGalerie
 
                 if (Mathf.Abs(net) > 0.01f)
                 {
-                    LastSteerTorque = net * _motion.SteerArm;
-                    _canoe.ApplyTorque(body.transform.up * LastSteerTorque);
+                    LastSteerTorque = Mathf.Clamp(net * _motion.SteerArm, -_motion.MaxSteerTorque, _motion.MaxSteerTorque);
+                    _canoe.ApplyTorque(Vector3.up * LastSteerTorque);
                 }
             }
 
@@ -91,7 +98,7 @@ namespace ChasseGalerie
 
             if (Mathf.Abs(lateral) > _motion.RollDeadzone)
             {
-                LastRollTorque = -lateral * _motion.RollGain;
+                LastRollTorque = Mathf.Clamp(-lateral * _motion.RollGain, -_motion.MaxRollTorque, _motion.MaxRollTorque);
                 _canoe.ApplyTorque(body.transform.forward * LastRollTorque);
 
                 if (_attitude != null)

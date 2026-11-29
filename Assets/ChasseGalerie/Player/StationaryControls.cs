@@ -5,22 +5,23 @@ namespace ChasseGalerie
     [DefaultExecutionOrder(250)]
     public sealed class StationaryControls : MonoBehaviour
     {
+        [SerializeField] Transform player;
         [SerializeField] FixedHeadPosition head;
-        [SerializeField] Transform leftController;
-        [SerializeField] Transform rightController;
+
+        Vector3 _basePlayerPosition;
+
+        void Start()
+        {
+            if (player != null)
+                _basePlayerPosition = player.localPosition;
+        }
 
         void LateUpdate()
         {
-            if (head == null || !head.HasTrackedStart)
+            if (player == null || head == null || !head.HasTrackedStart)
                 return;
 
-            var offset = head.BodyOffset;
-
-            if (leftController != null)
-                leftController.localPosition -= offset;
-
-            if (rightController != null)
-                rightController.localPosition -= offset;
+            player.localPosition = _basePlayerPosition - head.BodyOffset;
         }
     }
 }
