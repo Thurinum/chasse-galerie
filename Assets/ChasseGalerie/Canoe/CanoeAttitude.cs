@@ -61,7 +61,7 @@ namespace ChasseGalerie
             {
                 _lastRollInput = Time.time;
 
-                var targetRollRate = rollInput * _control.MaxRollRate * Mathf.Deg2Rad;
+                var targetRollRate = -rollInput * _control.MaxRollRate * Mathf.Deg2Rad;
                 var rollTorque = (targetRollRate - localAngular.z) * _control.RollResponse;
 
                 _body.AddTorque(transform.forward * rollTorque, ForceMode.Acceleration);
