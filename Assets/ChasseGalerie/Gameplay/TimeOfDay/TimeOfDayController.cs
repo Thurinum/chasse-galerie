@@ -46,7 +46,23 @@ namespace ChasseGalerie.Gameplay
         [SerializeField] private bool driveFog = true;
         [SerializeField] private float fogDensity = 0.0022f;
 
+        [Header("Clouds")]
+        [SerializeField] private Color nightCloudShadow = new(0.02f, 0.025f, 0.04f);
+        [SerializeField] private Color nightCloudLit = new(0.16f, 0.19f, 0.3f);
+        [SerializeField] private Color dayCloudShadow = new(0.42f, 0.46f, 0.54f);
+        [SerializeField] private Color dayCloudLit = new(1f, 0.98f, 0.94f);
+        [SerializeField] private Color sunsetCloudShadow = new(0.28f, 0.16f, 0.2f);
+        [SerializeField] private Color sunsetCloudLit = new(1f, 0.55f, 0.32f);
+        [Range(0f, 1f)]
+        [SerializeField] private float cloudCoverage = 0.45f;
+        [Range(0f, 2f)]
+        [SerializeField] private float cloudScatter = 1f;
+        [SerializeField] private Vector2 windDirection = new(1f, 0.35f);
+        [SerializeField] private float windSpeed = 0.02f;
+
         [SerializeField] private float timeOfDay;
+
+        private Vector2 _cloudOffset;
 
         private static readonly int SunDirectionId = Shader.PropertyToID("_SunDirection");
         private static readonly int MoonDirectionId = Shader.PropertyToID("_MoonDirection");
@@ -60,12 +76,28 @@ namespace ChasseGalerie.Gameplay
         private static readonly int StarRotationId = Shader.PropertyToID("_StarRotation");
         private static readonly int SunDiscId = Shader.PropertyToID("_SunDiscIntensity");
         private static readonly int MoonDiscId = Shader.PropertyToID("_MoonDiscIntensity");
+        private static readonly int CloudLitColorId = Shader.PropertyToID("_CloudLitColor");
+        private static readonly int CloudShadowColorId = Shader.PropertyToID("_CloudShadowColor");
+        private static readonly int CloudLightDirectionId = Shader.PropertyToID("_CloudLightDirection");
+        private static readonly int CloudCoverageId = Shader.PropertyToID("_CloudCoverage");
+        private static readonly int CloudScatterId = Shader.PropertyToID("_CloudScatter");
+        private static readonly int CloudOffsetId = Shader.PropertyToID("_CloudOffset");
 
         public float TimeOfDay => timeOfDay;
 
         private void Awake()
         {
             Apply(timeOfDay);
+        }
+
+        private void Update()
+        {
+            if (windSpeed <= 0f || windDirection.sqrMagnitude <= 0.0001f)
+                return;
+
+            var drift = windDirection.normalized * (windSpeed * Time.deltaTime);
+            _cloudOffset = new Vector2(Mathf.Repeat(_cloudOffset.x + drift.x, 1000f), Mathf.Repeat(_cloudOffset.y + drift.y, 1000f));
+            skyMaterial.SetVector(CloudOffsetId, _cloudOffset);
         }
 
         public void SetTimeOfDay(float hours)
@@ -113,6 +145,16 @@ namespace ChasseGalerie.Gameplay
             skyMaterial.SetFloat(StarRotationId, starRotation);
             skyMaterial.SetFloat(SunDiscId, sunDiscIntensity);
             skyMaterial.SetFloat(MoonDiscId, moonDiscIntensity * (1f - day));
+
+            var cloudShadow = Color.Lerp(Color.Lerp(nightCloudShadow, dayCloudShadow, day), sunsetCloudShadow, dusk * 0.8f);
+            var cloudLit = Color.Lerp(Color.Lerp(nightCloudLit, dayCloudLit, day), sunsetCloudLit, dusk * 0.9f);
+
+            skyMaterial.SetColor(CloudShadowColorId, cloudShadow);
+            skyMaterial.SetColor(CloudLitColorId, cloudLit);
+            skyMaterial.SetFloat(CloudCoverageId, cloudCoverage);
+            skyMaterial.SetFloat(CloudScatterId, cloudScatter);
+            skyMaterial.SetVector(CloudLightDirectionId, altitude > 0f ? sunDirection : moonDirection);
+            skyMaterial.SetVector(CloudOffsetId, _cloudOffset);
 
             sunLight.transform.rotation = Quaternion.LookRotation(-sunDirection, Vector3.up);
             sunLight.color = sunColor;

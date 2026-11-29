@@ -7,7 +7,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: M_SkyNishita
+  m_Name: M_SkyStylized
   m_Shader: {fileID: 4800000, guid: 4354cf0c75cded1438d9f17430a0d5cf, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
@@ -22,25 +22,48 @@ Material:
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
-    m_TexEnvs: []
+    m_TexEnvs:
+    - _CloudNoise:
+        m_Texture: {fileID: 2800000, guid: 78a0b636ba5cb818b79cb59fd9f59765, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _CloudCoverage: 0.45
+    - _CloudDensity: 2.5
+    - _CloudHorizonFade: 0.1
+    - _CloudNormalScale: 10
+    - _CloudOpacity: 1
+    - _CloudPlaneOffset: 0.15
+    - _CloudScale: 1.2
+    - _CloudScatter: 1
+    - _CloudSilverLining: 0.5
+    - _CloudVariation: 0.6
     - _Exposure: 1
     - _GradientPower: 0.45
     - _GroundBlend: 0.35
     - _HorizonGlow: 0.55
     - _MoonDiscIntensity: 0.9
     - _MoonSize: 0.02
+    - _NorthStarIntensity: 1.5
+    - _NorthStarSize: 0.006
     - _StarIntensity: 1
+    - _StarRotation: 0.11656414
     - _SunDiscIntensity: 1.3
     - _SunSize: 0.014
     m_Colors:
+    - _CloudLightDirection: {r: 0.09526775, g: -0.9932141, b: -0.066707194, a: 0}
+    - _CloudLitColor: {r: 0.16, g: 0.19, b: 0.3, a: 1}
+    - _CloudOffset: {r: 0, g: 0, b: 0, a: 0}
+    - _CloudShadowColor: {r: 0.02, g: 0.025, b: 0.04, a: 1}
     - _GroundColor: {r: 0.0246, g: 0.0351, b: 0.064899996, a: 1}
     - _HorizonColor: {r: 0.03, g: 0.045, b: 0.085, a: 1}
     - _MoonColor: {r: 0.55, g: 0.65, b: 0.95, a: 1}
-    - _MoonDirection: {r: -0.4634068, g: 0.8246007, b: 0.32448092, a: 0}
+    - _MoonDirection: {r: -0.09526775, g: 0.9932141, b: 0.066707194, a: 0}
+    - _NorthStarColor: {r: 1, g: 0.97999996, b: 0.92, a: 1}
+    - _StarPoleDirection: {r: 0, g: 0.7313537, b: 0.6819984, a: 0}
     - _SunColor: {r: 1, g: 0.52, b: 0.22, a: 1}
-    - _SunDirection: {r: 0.4634068, g: -0.8246007, b: -0.32448092, a: 0}
+    - _SunDirection: {r: 0.09526775, g: -0.9932141, b: -0.066707194, a: 0}
     - _ZenithColor: {r: 0.008, g: 0.012, b: 0.035, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
