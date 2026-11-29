@@ -22,7 +22,7 @@ Columns cover:
 - Per oar: selected, hand position and velocity in boat space, forward/lateral hand speed, oar local pose.
 - Applied thrust, steer torque, roll torque, left/right activity, brake force.
 - Self-righting torque, local angular velocity, pitch angle and pitch target.
-- Thumbstick pitch and roll input, raw left/right thumbstick axes.
+- Thumbstick pitch and roll input.
 - Per string: grabbed, pull, lift force.
 - All currently selected interactables, plus whether the XR simulator is present.
 

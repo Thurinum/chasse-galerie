@@ -15,6 +15,9 @@ namespace ChasseGalerie
         [Tooltip("Minimum forward hand speed that counts as a stroke. Filters grab jitter.")]
         [Min(0f)] public float MinStrokeSpeed = 0.2f;
 
+        [Tooltip("Hand speed that maps to a full normalized stroke input.")]
+        [Min(0.01f)] public float FullStrokeSpeed = 2f;
+
         [Tooltip("Moment arm in meters used to turn the canoe from the difference between the two oars.")]
         [Min(0f)] public float SteerArm = 0.5f;
 

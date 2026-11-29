@@ -7,45 +7,83 @@ namespace ChasseGalerie
     [DefaultExecutionOrder(-100)]
     public sealed class StationaryControls : MonoBehaviour
     {
-        [SerializeField] private Transform player;
         [SerializeField] private FixedHeadPosition head;
         [SerializeField] private Transform leftController;
         [SerializeField] private Transform rightController;
 
+        private CanoeControlService _controls;
+        private CanoeLiftConfig _attitude;
+        private IPlayerCharacter _player;
         private PlayerConfig _config;
-        private bool _headingAligned;
         private bool _recenterHeld;
         private bool _recenterRequested;
 
         [Inject]
-        private void Construct(PlayerConfig config)
+        private void Construct(
+            CanoeControlService controls,
+            CanoeLiftConfig attitude,
+            IPlayerCharacter player,
+            PlayerConfig config)
         {
+            _controls = controls;
+            _attitude = attitude;
+            _player = player;
             _config = config;
-        }
-
-        private void LateUpdate()
-        {
-            if (!_headingAligned)
-            {
-                AlignSpawnHeading();
-                _headingAligned = true;
-            }
-
-            if (!_recenterRequested)
-                return;
-
-            _recenterRequested = false;
-            Recenter();
         }
 
         private void Update()
         {
-            ApplyControllerPositions();
+            if (_config.UseDesktopControls)
+                return;
 
-            var right = InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
+            var headDevice = InputDevices.GetDeviceAtXRNode(XRNode.Head);
+            var leftDevice = InputDevices.GetDeviceAtXRNode(XRNode.LeftHand);
+            var rightDevice = InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
 
-            if (!right.isValid
-                || !right.TryGetFeatureValue(CommonUsages.secondaryButton, out var pressed)
+            ApplyControllerPositions(headDevice, leftDevice, rightDevice);
+            ApplyAttitude(leftDevice, rightDevice);
+            UpdateRecenter(rightDevice);
+        }
+
+        private void LateUpdate()
+        {
+            if (!_recenterRequested)
+                return;
+
+            _recenterRequested = false;
+            _player.Recenter();
+        }
+
+        private void ApplyAttitude(InputDevice leftDevice, InputDevice rightDevice)
+        {
+            var leftY = 0f;
+            var leftX = 0f;
+            var rightY = 0f;
+            var rightX = 0f;
+
+            if (leftDevice.isValid && leftDevice.TryGetFeatureValue(CommonUsages.primary2DAxis, out var leftAxis))
+            {
+                leftY = leftAxis.y;
+                leftX = leftAxis.x;
+            }
+
+            if (rightDevice.isValid && rightDevice.TryGetFeatureValue(CommonUsages.primary2DAxis, out var rightAxis))
+            {
+                rightY = rightAxis.y;
+                rightX = rightAxis.x;
+            }
+
+            var pitch = Mathf.Abs(leftY) >= Mathf.Abs(rightY) ? leftY : rightY;
+            var roll = Mathf.Abs(leftX) >= Mathf.Abs(rightX) ? leftX : rightX;
+
+            _controls.Pitch(Mathf.Abs(pitch) < _attitude.Deadzone ? 0f : pitch);
+            _controls.Roll(Mathf.Abs(roll) < _attitude.RollDeadzone ? 0f : roll);
+        }
+
+        private void UpdateRecenter(InputDevice rightDevice)
+        {
+            if (!rightDevice.isValid
+                || !rightDevice.TryGetFeatureValue(CommonUsages.secondaryButton, out var pressed)
                 || !pressed)
             {
                 _recenterHeld = false;
@@ -59,45 +97,8 @@ namespace ChasseGalerie
             _recenterRequested = true;
         }
 
-        private void AlignSpawnHeading()
+        private void ApplyControllerPositions(InputDevice headDevice, InputDevice leftDevice, InputDevice rightDevice)
         {
-            if (!_config.AlignSpawnHeading)
-                return;
-
-            Recenter();
-        }
-
-        public void Recenter()
-        {
-            var forward = head.transform.forward;
-            var flatHead = new Vector3(forward.x, 0f, forward.z);
-
-            if (flatHead.sqrMagnitude < 0.01f)
-            {
-                var up = head.transform.up;
-                flatHead = new Vector3(up.x, 0f, up.z);
-            }
-
-            if (flatHead.sqrMagnitude < 0.0001f)
-                return;
-
-            var parent = player.parent;
-            var forwardBoat = parent.forward;
-            var flatBoat = new Vector3(forwardBoat.x, 0f, forwardBoat.z);
-
-            var headYaw = Mathf.Atan2(flatHead.x, flatHead.z) * Mathf.Rad2Deg;
-            var boatYaw = Mathf.Atan2(flatBoat.x, flatBoat.z) * Mathf.Rad2Deg;
-            var delta = Mathf.DeltaAngle(headYaw, boatYaw);
-
-            player.rotation = Quaternion.Euler(0f, delta, 0f) * player.rotation;
-        }
-
-        private void ApplyControllerPositions()
-        {
-            var headDevice = InputDevices.GetDeviceAtXRNode(XRNode.Head);
-            var leftDevice = InputDevices.GetDeviceAtXRNode(XRNode.LeftHand);
-            var rightDevice = InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
-
             if (!headDevice.isValid
                 || !leftDevice.isValid
                 || !rightDevice.isValid)

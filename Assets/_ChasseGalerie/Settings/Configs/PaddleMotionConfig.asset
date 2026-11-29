@@ -15,6 +15,7 @@ MonoBehaviour:
   Preset: 0
   StrokeGain: 4.8
   MinStrokeSpeed: 0.2
+  FullStrokeSpeed: 2
   SteerArm: 0.5
   TurnTolerance: 0.4
   MinSteerForce: 80

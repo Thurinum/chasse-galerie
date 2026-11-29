@@ -17,17 +17,17 @@ Category `Canoe` currently contains:
 | `OarConfig` | hand smoothing, return speeds, hand-distance safety limit, stroke smoothing |
 | `CanoeConfig` | hull inertia tensor |
 | `CanoeFlightConfig` | cruise speed, thrust / brake, forward / lateral / vertical drag |
-| `PaddleMotionConfig` | desk vs realistic presets, stroke gain, minimum stroke speed, steering arm / tolerance / smoothing, force and brake caps, backstroke margin |
+| `PaddleMotionConfig` | desk vs realistic presets, stroke gain, minimum and full stroke speed, steering arm / tolerance / smoothing, force and brake caps, backstroke margin |
 | `CanoeAttitudeConfig` | yaw / pitch / roll drag, max angular speed, restabilize delay, self-righting spring and damping |
 | `CanoeLiftConfig` | thumbstick lift force, input smoothing, deadzone |
 | `CanoeTetherConfig` | string pull range, lift force, input smoothing, return speed |
-| `PlayerConfig` | optional spawn heading alignment (off by default) |
+| `PlayerConfig` | optional spawn heading alignment (off by default), desktop control scheme and its throttle / turn / wheel tuning |
 
 Both oars share `OarConfig` and `PaddleMotionConfig`, both strings share `CanoeTetherConfig`.
 
 ## Wiring
 
-`ConfigInstaller` (MonoInstaller on the `DI` GameObject in `Canoe.unity`) reads the registry, creates a `ConfigService`, and binds every config by type. `Canoe`, `CanoeFlight`, `Oar`, `CanoeAttitude`, `CanoeLift`, `PaddlePropulsion`, `CanoeTether`, and `StationaryControls` receive their config through `[Inject]`.
+`ConfigInstaller` (MonoInstaller on the `DI` GameObject in `Canoe.unity`) reads the registry, creates a `ConfigService`, and binds every config by type. `Canoe`, `CanoeFlight`, `Oar`, `CanoeAttitude`, `CanoeControlService`, `OarControls`, `DesktopControls`, `CanoeTether`, and `StationaryControls` receive their config through `[Inject]`.
 
 ## Adding a config
 

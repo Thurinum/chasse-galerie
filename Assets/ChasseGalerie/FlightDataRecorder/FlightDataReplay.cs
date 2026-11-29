@@ -1,8 +1,6 @@
-using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using ChasseGalerie;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
@@ -10,13 +8,14 @@ using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 namespace ChasseGalerie.FDR
 {
+    // Lets your AI agent replay your inputs in play mode to debug things
     [DefaultExecutionOrder(400)]
     public sealed class FlightDataReplay : MonoBehaviour
     {
-        [SerializeField] string capturePath = "";
-        [SerializeField] bool replayOnPlay;
+        [SerializeField] private string capturePath = "";
+        [SerializeField] private bool replayOnPlay;
 
-        struct Row
+        private struct Row
         {
             public float time;
             public Vector3 leftPos;
@@ -32,28 +31,28 @@ namespace ChasseGalerie.FDR
             public bool stringRight;
         }
 
-        readonly List<Row> _rows = new();
-        int _index;
-        float _startTime;
-        float _firstTime;
-        bool _loaded;
-        Transform _camera;
-        Transform _left;
-        Transform _right;
-        XRInteractionManager _manager;
-        NearFarInteractor _leftInteractor;
-        NearFarInteractor _rightInteractor;
-        XRGrabInteractable _oarLeft;
-        XRGrabInteractable _oarRight;
-        XRGrabInteractable _stringLeft;
-        XRGrabInteractable _stringRight;
-        CanoeLift _lift;
-        bool _oL;
-        bool _oR;
-        bool _sL;
-        bool _sR;
+        private readonly List<Row> _rows = new();
+        private int _index;
+        private float _startTime;
+        private float _firstTime;
+        private bool _loaded;
+        private Transform _camera;
+        private Transform _left;
+        private Transform _right;
+        private XRInteractionManager _manager;
+        private NearFarInteractor _leftInteractor;
+        private NearFarInteractor _rightInteractor;
+        private XRGrabInteractable _oarLeft;
+        private XRGrabInteractable _oarRight;
+        private XRGrabInteractable _stringLeft;
+        private XRGrabInteractable _stringRight;
+        private CanoeControlService _controls;
+        private bool _oL;
+        private bool _oR;
+        private bool _sL;
+        private bool _sR;
 
-        void Start()
+        private void Start()
         {
             if (!replayOnPlay)
                 return;
@@ -71,7 +70,7 @@ namespace ChasseGalerie.FDR
             Apply(_rows[0]);
         }
 
-        void LateUpdate()
+        private void LateUpdate()
         {
             if (!_loaded || _rows.Count == 0)
                 return;
@@ -86,7 +85,7 @@ namespace ChasseGalerie.FDR
             Apply(row);
         }
 
-        bool Load()
+        private bool Load()
         {
             if (string.IsNullOrEmpty(capturePath))
                 return false;
@@ -150,7 +149,7 @@ namespace ChasseGalerie.FDR
             return _loaded;
         }
 
-        void CacheScene()
+        private void CacheScene()
         {
             _camera = GameObject.Find("Canoe/Player/XR Origin/Camera Offset")?.GetComponentInChildren<Camera>()?.transform;
             _left = GameObject.Find("Canoe/Player/XR Origin/Camera Offset/Left Controller")?.transform;
@@ -162,26 +161,27 @@ namespace ChasseGalerie.FDR
             _oarRight = GameObject.Find("Canoe/Oar_R")?.GetComponent<XRGrabInteractable>();
             _stringLeft = GameObject.Find("Canoe/String_L/Grip")?.GetComponent<XRGrabInteractable>();
             _stringRight = GameObject.Find("Canoe/String_R/Grip")?.GetComponent<XRGrabInteractable>();
-            _lift = GameObject.Find("Canoe")?.GetComponent<CanoeLift>();
+            _controls = GameObject.Find("Canoe")?.GetComponent<CanoeControlService>();
         }
 
-        void DisableTracking()
+        private void DisableTracking()
         {
             var head = GameObject.Find("Canoe/Player/XR Origin/Camera Offset")?.GetComponentInChildren<Camera>();
             Disable(head != null ? head.GetComponent("TrackedPoseDriver") : null);
             Disable(GameObject.Find("Canoe/Player/XR Origin/Camera Offset")?.GetComponent<FixedHeadPosition>());
             Disable(GameObject.Find("Canoe/Player/XR Origin/Camera Offset")?.GetComponent<StationaryControls>());
+            Disable(GameObject.Find("Canoe/Player")?.GetComponent<DesktopControls>());
             Disable(_left != null ? _left.GetComponent("TrackedPoseDriver") : null);
             Disable(_right != null ? _right.GetComponent("TrackedPoseDriver") : null);
         }
 
-        static void Disable(UnityEngine.Object component)
+        private static void Disable(UnityEngine.Object component)
         {
             if (component is Behaviour behaviour)
                 behaviour.enabled = false;
         }
 
-        void Apply(Row row)
+        private void Apply(Row row)
         {
             if (_camera != null)
             {
@@ -201,11 +201,11 @@ namespace ChasseGalerie.FDR
                 _right.localRotation = row.rightRot;
             }
 
-            if (_lift != null)
-                _lift.ReplayInput = row.lift;
+            if (_controls != null)
+                _controls.ReplayInput = row.lift;
         }
 
-        void ApplySelection(Row row, bool force)
+        private void ApplySelection(Row row, bool force)
         {
             if (_manager == null)
                 return;
@@ -216,7 +216,7 @@ namespace ChasseGalerie.FDR
             SetSelected(ref _sR, _stringRight, _rightInteractor, row.stringRight, force);
         }
 
-        void SetSelected(ref bool state, XRGrabInteractable grab, NearFarInteractor interactor, bool target, bool force)
+        private void SetSelected(ref bool state, XRGrabInteractable grab, NearFarInteractor interactor, bool target, bool force)
         {
             if (grab == null || interactor == null || (!force && state == target))
                 return;
@@ -232,24 +232,24 @@ namespace ChasseGalerie.FDR
             state = target;
         }
 
-        static float F(string[] fields, Dictionary<string, int> index, string name)
+        private static float F(string[] fields, Dictionary<string, int> index, string name)
         {
             return index.TryGetValue(name, out var i) && i < fields.Length
                 ? float.Parse(fields[i], CultureInfo.InvariantCulture)
                 : 0f;
         }
 
-        static bool B(string[] fields, Dictionary<string, int> index, string name)
+        private static bool B(string[] fields, Dictionary<string, int> index, string name)
         {
             return F(fields, index, name) > 0.5f;
         }
 
-        static Vector3 V(string[] fields, Dictionary<string, int> index, string x, string y, string z)
+        private static Vector3 V(string[] fields, Dictionary<string, int> index, string x, string y, string z)
         {
             return new Vector3(F(fields, index, x), F(fields, index, y), F(fields, index, z));
         }
 
-        static Quaternion Q(string[] fields, Dictionary<string, int> index, string x, string y, string z, string w)
+        private static Quaternion Q(string[] fields, Dictionary<string, int> index, string x, string y, string z, string w)
         {
             return new Quaternion(F(fields, index, x), F(fields, index, y), F(fields, index, z), F(fields, index, w));
         }

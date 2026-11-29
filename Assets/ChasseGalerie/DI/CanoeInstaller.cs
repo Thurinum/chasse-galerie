@@ -8,6 +8,7 @@ namespace ChasseGalerie
         {
             Container.Bind<Canoe>().FromComponentInHierarchy().AsSingle();
             Container.Bind<ICanoeMotion>().To<Canoe>().FromResolve();
+            Container.Bind<CanoeControlService>().FromComponentInHierarchy().AsSingle();
             Container.Bind<PlayerCharacter>().FromComponentInHierarchy().AsSingle();
             Container.Bind<IPlayerCharacter>().To<PlayerCharacter>().FromResolve();
         }

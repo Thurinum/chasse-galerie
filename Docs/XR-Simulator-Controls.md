@@ -49,6 +49,19 @@ The player rig stays at the seat position and rotation configured in the scene, 
 
 If `Trigger` does not grab, cycle to `Grip` with `` ` `` and try again.
 
+## Desktop controls
+
+Set `PlayerConfig.UseDesktopControls` on `Assets/_ChasseGalerie/Settings/Configs/PlayerConfig.asset` to fly without a headset. `StationaryControls` and the oar input stop running, and `DesktopControls` takes over through the same `CanoeControlService`.
+
+| Input | Action |
+| --- | --- |
+| `W` / `S` | Paddle forward / back |
+| `A` / `D` | Turn left / right |
+| Mouse wheel | Pitch up / down (sets a persistent pitch target) |
+| `Shift` + mouse wheel | Roll |
+
+`PlayerConfig.DesktopThrottle`, `DesktopTurn`, `WheelPitchStep` and `WheelRollStep` tune the scheme.
+
 ## Strings
 
 Move the selected controller to a string `Grip` at the side of the canoe, press `Space` to toggle the trigger on, then move the controller down to climb or up to descend. Press `Space` again to release.

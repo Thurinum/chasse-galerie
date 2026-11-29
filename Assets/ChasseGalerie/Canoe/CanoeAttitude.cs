@@ -3,11 +3,12 @@ using Zenject;
 
 namespace ChasseGalerie
 {
+    [DefaultExecutionOrder(250)]
     public sealed class CanoeAttitude : MonoBehaviour
     {
         private CanoeAttitudeConfig _config;
         private CanoeLiftConfig _control;
-        private CanoeLift _input;
+        private CanoeControlService _input;
         private Rigidbody _body;
         private float _lastRollInput = float.NegativeInfinity;
 
@@ -16,16 +17,16 @@ namespace ChasseGalerie
         public float TargetPitch { get; private set; }
 
         [Inject]
-        private void Construct(CanoeAttitudeConfig config, CanoeLiftConfig control)
+        private void Construct(CanoeAttitudeConfig config, CanoeLiftConfig control, CanoeControlService input)
         {
             _config = config;
             _control = control;
+            _input = input;
         }
 
         private void Awake()
         {
             _body = GetComponent<Rigidbody>();
-            _input = GetComponent<CanoeLift>();
         }
 
         private void Start()

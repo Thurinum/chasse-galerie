@@ -1,23 +1,21 @@
 using System;
-using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
-using ChasseGalerie;
 using UnityEngine;
-using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 namespace ChasseGalerie.FDR
 {
+    // Records all your actions in play mode so your agent can analyse them
     [DefaultExecutionOrder(300)]
     public sealed class FlightDataRecorder : MonoBehaviour
     {
-        [SerializeField] bool recordOnPlay = true;
-        [SerializeField] bool recordInPlayer = false;
-        [SerializeField] string filePrefix = "canoe";
+        [SerializeField] private bool recordOnPlay = true;
+        [SerializeField] private bool recordInPlayer = false;
+        [SerializeField] private string filePrefix = "canoe";
 
-        const string k_Header =
+        private const string k_Header =
             "frame,time,fixedTime,dt," +
             "cx,cy,cz,cqx,cqy,cqz,cqw,cvx,cvy,cvz,cwx,cwy,cwz,clx,cly,clz," +
             "plx,ply,plz,plyaw,olx,oly,olz,ofx,ofy,ofz," +
@@ -28,37 +26,36 @@ namespace ChasseGalerie.FDR
             "oRsel,oRhx,oRhy,oRhz,oRvx,oRvy,oRvz,oRf,oRl,oRpx,oRpy,oRpz,oRex,oRey,oRez," +
             "thrust,steer," +
             "levelTorque,alx,aly,alz," +
-            "liftInput,rawL,rawR,rawLX,rawRX,rollInput,brake,pitchAngle,targetPitch,replay," +
+            "liftInput,rollInput,brake,pitchAngle,targetPitch,replay," +
             "sLgrab,sLpull,sLforce,sRgrab,sRpull,sRforce," +
             "selected,simulator";
 
-        StreamWriter _writer;
-        readonly StringBuilder _line = new(4096);
-        Rigidbody _body;
-        Transform _canoe;
-        Transform _player;
-        Transform _origin;
-        Transform _offset;
-        Transform _headTransform;
-        Transform _left;
-        Transform _right;
-        Oar _oarL;
-        Oar _oarR;
-        PaddlePropulsion _propulsion;
-        CanoeAttitude _attitude;
-        CanoeLift _lift;
-        CanoeTether _tetherL;
-        CanoeTether _tetherR;
-        XRBaseInteractable[] _interactables;
-        Vector3 _lastLeftLocal;
-        Vector3 _lastRightLocal;
-        bool _hasLastHands;
-        float _lastSampleTime;
-        float _lastFlushTime;
-        bool _simulatorPresent;
-        int _frames;
+        private StreamWriter _writer;
+        private readonly StringBuilder _line = new(4096);
+        private Rigidbody _body;
+        private Transform _canoe;
+        private Transform _player;
+        private Transform _origin;
+        private Transform _offset;
+        private Transform _headTransform;
+        private Transform _left;
+        private Transform _right;
+        private Oar _oarL;
+        private Oar _oarR;
+        private CanoeControlService _controls;
+        private CanoeAttitude _attitude;
+        private CanoeTether _tetherL;
+        private CanoeTether _tetherR;
+        private XRBaseInteractable[] _interactables;
+        private Vector3 _lastLeftLocal;
+        private Vector3 _lastRightLocal;
+        private bool _hasLastHands;
+        private float _lastSampleTime;
+        private float _lastFlushTime;
+        private bool _simulatorPresent;
+        private int _frames;
 
-        void Start()
+        private void Start()
         {
             if (!recordOnPlay || (!Application.isEditor && !recordInPlayer))
                 return;
@@ -67,12 +64,12 @@ namespace ChasseGalerie.FDR
             Begin();
         }
 
-        void OnDestroy()
+        private void OnDestroy()
         {
             End();
         }
 
-        void CacheScene()
+        private void CacheScene()
         {
             var canoe = GameObject.Find("Canoe");
 
@@ -96,9 +93,8 @@ namespace ChasseGalerie.FDR
             _right = GameObject.Find("Canoe/Player/XR Origin/Camera Offset/Right Controller")?.transform;
             _oarL = GameObject.Find("Canoe/Oar_L")?.GetComponent<Oar>();
             _oarR = GameObject.Find("Canoe/Oar_R")?.GetComponent<Oar>();
-            _propulsion = _canoe != null ? _canoe.GetComponent<PaddlePropulsion>() : null;
+            _controls = _canoe != null ? _canoe.GetComponent<CanoeControlService>() : null;
             _attitude = _canoe != null ? _canoe.GetComponent<CanoeAttitude>() : null;
-            _lift = _canoe != null ? _canoe.GetComponent<CanoeLift>() : null;
             _tetherL = GameObject.Find("Canoe/String_L")?.GetComponent<CanoeTether>();
             _tetherR = GameObject.Find("Canoe/String_R")?.GetComponent<CanoeTether>();
             _interactables = FindObjectsByType<XRBaseInteractable>(FindObjectsSortMode.None);
@@ -139,7 +135,7 @@ namespace ChasseGalerie.FDR
             _writer = null;
         }
 
-        void LateUpdate()
+        private void LateUpdate()
         {
             if (_writer == null)
                 return;
@@ -196,8 +192,8 @@ namespace ChasseGalerie.FDR
             AppendOar(_oarL);
             AppendOar(_oarR);
 
-            Append(_propulsion != null ? _propulsion.LastThrust : 0f);
-            Append(_propulsion != null ? _propulsion.LastSteerTorque : 0f);
+            Append(_controls != null ? _controls.LastThrust : 0f);
+            Append(_controls != null ? _controls.LastSteerTorque : 0f);
             Append(_attitude != null ? _attitude.LastLevelTorque : 0f);
 
             if (_canoe != null && _body != null)
@@ -205,16 +201,12 @@ namespace ChasseGalerie.FDR
             else
                 Append(Vector3.zero);
 
-            Append(_lift != null ? _lift.PitchInput : 0f);
-            Append(_lift != null ? _lift.RawLeft : 0f);
-            Append(_lift != null ? _lift.RawRight : 0f);
-            Append(_lift != null ? _lift.RawLeftX : 0f);
-            Append(_lift != null ? _lift.RawRightX : 0f);
-            Append(_lift != null ? _lift.RollInput : 0f);
-            Append(_propulsion != null ? _propulsion.LastBrake : 0f);
+            Append(_controls != null ? _controls.PitchInput : 0f);
+            Append(_controls != null ? _controls.RollInput : 0f);
+            Append(_controls != null ? _controls.LastBrake : 0f);
             Append(_attitude != null ? _attitude.PitchAngle : 0f);
             Append(_attitude != null ? _attitude.TargetPitch : 0f);
-            Append(_lift != null && _lift.ReplayInput.HasValue);
+            Append(_controls != null && _controls.ReplayInput.HasValue);
 
             AppendTether(_tetherL);
             AppendTether(_tetherR);
@@ -247,7 +239,7 @@ namespace ChasseGalerie.FDR
             }
         }
 
-        void AppendHand(Transform hand, Vector3 local, Vector3 velocity)
+        private void AppendHand(Transform hand, Vector3 local, Vector3 velocity)
         {
             Append(hand != null && hand.gameObject.activeInHierarchy);
             Append(local);
@@ -255,7 +247,7 @@ namespace ChasseGalerie.FDR
             Append(velocity);
         }
 
-        void AppendOar(Oar oar)
+        private void AppendOar(Oar oar)
         {
             if (oar == null)
             {
@@ -274,27 +266,27 @@ namespace ChasseGalerie.FDR
             Append(oar.transform.localEulerAngles);
         }
 
-        void AppendTether(CanoeTether tether)
+        private void AppendTether(CanoeTether tether)
         {
             Append(tether != null && tether.IsGrabbed);
             Append(tether != null ? tether.Pull : 0f);
             Append(tether != null ? tether.LastLiftForce : 0f);
         }
 
-        void Append(int value) => _line.Append(value.ToString(CultureInfo.InvariantCulture)).Append(',');
+        private void Append(int value) => _line.Append(value.ToString(CultureInfo.InvariantCulture)).Append(',');
 
-        void Append(bool value) => _line.Append(value ? '1' : '0').Append(',');
+        private void Append(bool value) => _line.Append(value ? '1' : '0').Append(',');
 
-        void Append(float value) => _line.Append(value.ToString("F6", CultureInfo.InvariantCulture)).Append(',');
+        private void Append(float value) => _line.Append(value.ToString("F6", CultureInfo.InvariantCulture)).Append(',');
 
-        void Append(Vector3 value)
+        private void Append(Vector3 value)
         {
             Append(value.x);
             Append(value.y);
             Append(value.z);
         }
 
-        void Append(Quaternion value)
+        private void Append(Quaternion value)
         {
             Append(value.x);
             Append(value.y);

@@ -13,9 +13,9 @@ namespace ChasseGalerie.Gameplay
 
         private GameLoopConfig _config;
         private ScreenFader _fader;
-        private PaddlePropulsion _paddle;
+        private OarControls _oars;
         private CanoeAttitude _attitude;
-        private CanoeLift _lift;
+        private CanoeControlService _controls;
         private CanoeFlight _flight;
         private bool _diving;
         private bool _running;
@@ -31,9 +31,9 @@ namespace ChasseGalerie.Gameplay
 
         private void Awake()
         {
-            _paddle = GetComponent<PaddlePropulsion>();
+            _oars = GetComponent<OarControls>();
             _attitude = GetComponent<CanoeAttitude>();
-            _lift = GetComponent<CanoeLift>();
+            _controls = GetComponent<CanoeControlService>();
             _flight = GetComponent<CanoeFlight>();
         }
 
@@ -46,9 +46,9 @@ namespace ChasseGalerie.Gameplay
             _running = true;
             _startTime = Time.unscaledTime;
 
-            _paddle.enabled = false;
+            _oars.enabled = false;
             _attitude.enabled = false;
-            _lift.enabled = false;
+            _controls.enabled = false;
             _flight.enabled = false;
         }
 
