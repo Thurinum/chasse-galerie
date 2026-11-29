@@ -49,7 +49,7 @@ namespace ChasseGalerie
 
         void AlignSpawnHeading()
         {
-            if (_config != null && !_config.AlignSpawnHeading)
+            if (_config == null || !_config.AlignSpawnHeading)
                 return;
 
             var forward = head.transform.forward;
