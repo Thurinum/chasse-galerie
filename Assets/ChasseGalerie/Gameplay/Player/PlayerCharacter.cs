@@ -1,7 +1,7 @@
 using UnityEngine;
 using Zenject;
 
-namespace ChasseGalerie
+namespace ChasseGalerie.Gameplay
 {
     public sealed class PlayerCharacter : MonoBehaviour, IPlayerCharacter
     {

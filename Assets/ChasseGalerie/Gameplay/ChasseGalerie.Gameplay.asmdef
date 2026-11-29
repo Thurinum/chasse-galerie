@@ -4,7 +4,10 @@
     "references": [
         "ChasseGalerie",
         "ChasseGalerie.ProceduralTerrain",
+        "CanoeSystem",
         "Zenject",
+        "Unity.XR.Interaction.Toolkit",
+        "Unity.InputSystem",
         "ConfigRegistry"
     ],
     "includePlatforms": [],

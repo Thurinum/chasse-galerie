@@ -3,8 +3,6 @@
     "rootNamespace": "ChasseGalerie",
     "references": [
         "Zenject",
-        "Unity.XR.Interaction.Toolkit",
-        "Unity.InputSystem",
         "ConfigRegistry"
     ],
     "includePlatforms": [],

@@ -2,7 +2,8 @@
     "name": "ChasseGalerie.FDR",
     "rootNamespace": "ChasseGalerie.FDR",
     "references": [
-        "ChasseGalerie",
+        "CanoeSystem",
+        "ChasseGalerie.Gameplay",
         "Unity.XR.Interaction.Toolkit",
         "Unity.InputSystem"
     ],

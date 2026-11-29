@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.XR;
 using Zenject;
 
-namespace ChasseGalerie
+namespace ChasseGalerie.Gameplay
 {
     [DefaultExecutionOrder(-100)]
     public sealed class StationaryControls : MonoBehaviour

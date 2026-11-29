@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation;
 #endif
 
-namespace ChasseGalerie
+namespace ChasseGalerie.Gameplay
 {
     public sealed class SeatedXrSimulator : MonoBehaviour
     {

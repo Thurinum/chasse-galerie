@@ -11,5 +11,5 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 835566e58c984264c8813c46cd8d1530, type: 3}
   m_Name: CanoeConfig
-  m_EditorClassIdentifier: ChasseGalerie::ChasseGalerie.CanoeConfig
+  m_EditorClassIdentifier: CanoeSystem::ChasseGalerie.CanoeConfig
   InertiaTensor: {x: 280, y: 200, z: 30}

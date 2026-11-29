@@ -31,7 +31,7 @@ Both oars share `OarConfig` and `PaddleMotionConfig`, both strings share `CanoeT
 
 ## Adding a config
 
-1. Add a `ScriptableObject` subclass in `Assets/ChasseGalerie/Config/`, one class per file named after the class.
+1. Add a `ScriptableObject` subclass in `Assets/ChasseGalerie/CanoeSystem/Config/` (or `Assets/ChasseGalerie/Config/` for configs shared outside the canoe assembly), one class per file named after the class.
 2. Mark it `[RegisterConfig("Canoe")]` (the string is the category chip).
 3. Compile. The asset is created in `Assets/_ChasseGalerie/Settings/Configs/` and added to the registry automatically. If it does not appear, run `Solar Harmony/Config Registry/Rebuild Config Assets`.
 4. Inject it where needed with `[Inject]`.

@@ -1,0 +1,19 @@
+{
+    "name": "CanoeSystem",
+    "rootNamespace": "ChasseGalerie",
+    "references": [
+        "ChasseGalerie",
+        "Zenject",
+        "Unity.XR.Interaction.Toolkit",
+        "ConfigRegistry"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

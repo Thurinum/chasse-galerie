@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace ChasseGalerie
+namespace ChasseGalerie.Gameplay
 {
     public sealed class FixedHeadPosition : MonoBehaviour
     {

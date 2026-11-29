@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d6d390684e378be44a1c600d4199280c, type: 3}
   m_Name: CanoeLiftConfig
-  m_EditorClassIdentifier: ChasseGalerie::ChasseGalerie.CanoeLiftConfig
+  m_EditorClassIdentifier: CanoeSystem::ChasseGalerie.CanoeLiftConfig
   LiftForce: 6000
   MaxVerticalSpeed: 12
   LiftResponse: 800

@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f5b3ed6106478c24ea908daef90de58c, type: 3}
   m_Name: CanoeTetherConfig
-  m_EditorClassIdentifier: ChasseGalerie::ChasseGalerie.CanoeTetherConfig
+  m_EditorClassIdentifier: CanoeSystem::ChasseGalerie.CanoeTetherConfig
   PullRange: 0.35
   LiftForce: 300
   InputSmoothing: 12

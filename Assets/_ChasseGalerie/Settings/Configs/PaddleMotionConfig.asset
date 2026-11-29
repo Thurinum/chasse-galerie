@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: be308433ded8a8c49a10eaf02057a5ff, type: 3}
   m_Name: PaddleMotionConfig
-  m_EditorClassIdentifier: ChasseGalerie::ChasseGalerie.PaddleMotionConfig
+  m_EditorClassIdentifier: CanoeSystem::ChasseGalerie.PaddleMotionConfig
   Preset: 0
   StrokeGain: 4.8
   MinStrokeSpeed: 0.2

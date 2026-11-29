@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using Zenject;
 
-namespace ChasseGalerie
+namespace ChasseGalerie.Gameplay
 {
     public sealed class DesktopControls : MonoBehaviour
     {

@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c699823f054e4af4f91c0bb66a59d6e6, type: 3}
   m_Name: CanoeFlightConfig
-  m_EditorClassIdentifier: ChasseGalerie::ChasseGalerie.CanoeFlightConfig
+  m_EditorClassIdentifier: CanoeSystem::ChasseGalerie.CanoeFlightConfig
   ForwardDrag: 0.002
   ForwardLinearDrag: 0.03
   LateralDrag: 0.2

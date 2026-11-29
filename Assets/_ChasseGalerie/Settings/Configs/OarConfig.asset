@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5801e3a8490e5a343a02ff6ab93696ea, type: 3}
   m_Name: OarConfig
-  m_EditorClassIdentifier: ChasseGalerie::ChasseGalerie.OarConfig
+  m_EditorClassIdentifier: CanoeSystem::ChasseGalerie.OarConfig
   HandSmoothing: 15
   ReturnPositionSpeed: 2
   ReturnRotationSpeed: 180
