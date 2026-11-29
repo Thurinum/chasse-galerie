@@ -12,6 +12,12 @@ namespace ChasseGalerie.Gameplay
         [Header("Orbit")]
         [SerializeField] private float sunAzimuth = 35f;
 
+        [Header("Stars")]
+        [Range(0f, 89f)]
+        [SerializeField] private float starPoleElevation = 47f;
+        [SerializeField] private float starPoleAzimuth;
+        [SerializeField] private float starRotationDegreesPerHour = 15f;
+
         [Header("Night")]
         [SerializeField] private Color nightZenith = new(0.008f, 0.012f, 0.035f);
         [SerializeField] private Color nightHorizon = new(0.03f, 0.045f, 0.085f);
@@ -50,6 +56,8 @@ namespace ChasseGalerie.Gameplay
         private static readonly int SunColorId = Shader.PropertyToID("_SunColor");
         private static readonly int MoonColorId = Shader.PropertyToID("_MoonColor");
         private static readonly int StarIntensityId = Shader.PropertyToID("_StarIntensity");
+        private static readonly int StarPoleDirectionId = Shader.PropertyToID("_StarPoleDirection");
+        private static readonly int StarRotationId = Shader.PropertyToID("_StarRotation");
         private static readonly int SunDiscId = Shader.PropertyToID("_SunDiscIntensity");
         private static readonly int MoonDiscId = Shader.PropertyToID("_MoonDiscIntensity");
 
@@ -79,6 +87,10 @@ namespace ChasseGalerie.Gameplay
             var sunDirection = orbit * new Vector3(Mathf.Cos(elevation), Mathf.Sin(elevation), 0f);
             var moonDirection = orbit * new Vector3(-Mathf.Cos(elevation), -Mathf.Sin(elevation), 0f);
 
+            var poleElevation = starPoleElevation * Mathf.Deg2Rad;
+            var starPole = Quaternion.Euler(0f, starPoleAzimuth, 0f) * new Vector3(0f, Mathf.Sin(poleElevation), Mathf.Cos(poleElevation));
+            var starRotation = hours * starRotationDegreesPerHour * Mathf.Deg2Rad;
+
             var altitude = sunDirection.y;
             var day = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.02f, 0.22f, altitude));
             var dusk = 1f - Mathf.Clamp01(Mathf.Abs(altitude) / 0.24f);
@@ -97,6 +109,8 @@ namespace ChasseGalerie.Gameplay
             skyMaterial.SetColor(SunColorId, sunColor);
             skyMaterial.SetColor(MoonColorId, moonTint);
             skyMaterial.SetFloat(StarIntensityId, night * maxStarIntensity);
+            skyMaterial.SetVector(StarPoleDirectionId, starPole);
+            skyMaterial.SetFloat(StarRotationId, starRotation);
             skyMaterial.SetFloat(SunDiscId, sunDiscIntensity);
             skyMaterial.SetFloat(MoonDiscId, moonDiscIntensity * (1f - day));
 

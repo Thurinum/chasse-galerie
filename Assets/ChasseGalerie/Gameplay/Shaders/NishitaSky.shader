@@ -10,6 +10,11 @@ Shader "ChasseGalerie/Gameplay/NishitaSky"
         _SunDirection ("Sun Direction", Vector) = (0, 1, 0, 0)
         _MoonDirection ("Moon Direction", Vector) = (0, -1, 0, 0)
         _StarIntensity ("Star Intensity", Range(0, 1)) = 0
+        _StarPoleDirection ("Star Pole Direction", Vector) = (0, 0.73, 0.68, 0)
+        _StarRotation ("Star Rotation", Float) = 0
+        _NorthStarColor ("North Star Color", Color) = (1, 0.98, 0.92, 1)
+        _NorthStarSize ("North Star Size", Range(0.0005, 0.02)) = 0.006
+        _NorthStarIntensity ("North Star Intensity", Float) = 1.5
         _SunDiscIntensity ("Sun Disc Intensity", Float) = 1.3
         _MoonDiscIntensity ("Moon Disc Intensity", Float) = 0.9
         _SunSize ("Sun Size", Range(0.002, 0.1)) = 0.014
@@ -63,6 +68,11 @@ Shader "ChasseGalerie/Gameplay/NishitaSky"
             float4 _SunDirection;
             float4 _MoonDirection;
             float _StarIntensity;
+            float4 _StarPoleDirection;
+            float _StarRotation;
+            float4 _NorthStarColor;
+            float _NorthStarSize;
+            float _NorthStarIntensity;
             float _SunDiscIntensity;
             float _MoonDiscIntensity;
             float _SunSize;
@@ -82,6 +92,13 @@ Shader "ChasseGalerie/Gameplay/NishitaSky"
             float Disc(float cosAngle, float size)
             {
                 return smoothstep(cos(size), cos(size * 0.55), cosAngle);
+            }
+
+            float3 RotateAroundAxis(float3 direction, float3 axis, float angle)
+            {
+                float sine = sin(angle);
+                float cosine = cos(angle);
+                return direction * cosine + cross(axis, direction) * sine + axis * dot(axis, direction) * (1.0 - cosine);
             }
 
             Varyings Vert(Attributes input)
@@ -121,11 +138,19 @@ Shader "ChasseGalerie/Gameplay/NishitaSky"
                 sky += _MoonColor.rgb * moonDisc;
                 sky += _MoonColor.rgb * pow(saturate(moonCos), 64.0) * _MoonDiscIntensity * 0.15;
 
-                float3 cell = floor(viewDir * 420.0);
+                float3 starPole = normalize(_StarPoleDirection.xyz);
+                float3 starDir = RotateAroundAxis(viewDir, starPole, -_StarRotation);
+
+                float3 cell = floor(starDir * 420.0);
                 float starNoise = Hash13(cell);
                 float star = smoothstep(0.9982, 1.0, starNoise) * _StarIntensity * saturate(viewDir.y * 6.0);
 
-                sky += star;
+                float poleCos = dot(viewDir, starPole);
+                float poleMask = 1.0 - smoothstep(0.9994, 0.9998, poleCos);
+                float northStar = Disc(poleCos, _NorthStarSize) * _NorthStarIntensity * _StarIntensity * saturate(viewDir.y * 6.0);
+
+                sky += star * poleMask;
+                sky += _NorthStarColor.rgb * northStar;
 
                 return half4(sky * _Exposure, 1.0);
             }
