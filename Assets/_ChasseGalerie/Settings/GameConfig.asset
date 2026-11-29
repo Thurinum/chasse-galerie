@@ -21,4 +21,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 875bc0f81adb5494386b2a300ab7db68, type: 2}
   - {fileID: 11400000, guid: 7a0c8b09315e866488bfc1dd52f6a7b2, type: 2}
   - {fileID: 11400000, guid: 89e1af5c6d77df147ab289b231afb137, type: 2}
+  - {fileID: 11400000, guid: 796e4a5dcf0452c4e90dcdcf04eb2f1e, type: 2}
   _configsFolder: Assets/_ChasseGalerie/Settings/Configs
