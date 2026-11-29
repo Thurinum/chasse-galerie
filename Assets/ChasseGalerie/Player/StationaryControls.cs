@@ -11,7 +11,8 @@ namespace ChasseGalerie
         [SerializeField] FixedHeadPosition head;
 
         PlayerConfig _config;
-        Vector3 _basePlayerPosition;
+        Vector3 _scenePlayerPosition;
+        Vector3 _seatOffset;
         bool _headingAligned;
         bool _recenterHeld;
         bool _recenterRequested;
@@ -25,7 +26,7 @@ namespace ChasseGalerie
         void Start()
         {
             if (player != null)
-                _basePlayerPosition = player.localPosition;
+                _scenePlayerPosition = player.localPosition;
         }
 
         void LateUpdate()
@@ -53,7 +54,7 @@ namespace ChasseGalerie
 
             var drift = headParent.rotation * head.BodyOffset;
 
-            player.localPosition = _basePlayerPosition - parent.InverseTransformVector(drift);
+            player.localPosition = _scenePlayerPosition + _seatOffset - parent.InverseTransformVector(drift);
 
             if (_recenterRequested)
             {
@@ -117,7 +118,8 @@ namespace ChasseGalerie
             var boatYaw = Mathf.Atan2(flatBoat.x, flatBoat.z) * Mathf.Rad2Deg;
             var delta = Mathf.DeltaAngle(headYaw, boatYaw);
 
-            player.localPosition = _basePlayerPosition;
+            _seatOffset = _config != null ? _config.RecenterOffset : Vector3.zero;
+            player.localPosition = _scenePlayerPosition + _seatOffset;
             player.rotation = Quaternion.Euler(0f, delta, 0f) * player.rotation;
             head.RecenterTracking();
         }

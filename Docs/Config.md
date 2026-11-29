@@ -21,7 +21,7 @@ Category `Canoe` currently contains:
 | `CanoeAttitudeConfig` | yaw / pitch / roll drag, max angular speed, restabilize delay, self-righting spring and damping |
 | `CanoeLiftConfig` | thumbstick lift force, input smoothing, deadzone |
 | `CanoeTetherConfig` | string pull range, lift force, input smoothing, return speed |
-| `PlayerConfig` | optional spawn heading alignment (off by default) |
+| `PlayerConfig` | optional spawn heading alignment (off by default), recenter offset |
 
 Both oars share `OarConfig` and `PaddleMotionConfig`, both strings share `CanoeTetherConfig`.
 

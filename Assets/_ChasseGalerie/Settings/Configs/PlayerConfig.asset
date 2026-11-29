@@ -13,3 +13,4 @@ MonoBehaviour:
   m_Name: PlayerConfig
   m_EditorClassIdentifier: ChasseGalerie::ChasseGalerie.PlayerConfig
   AlignSpawnHeading: 0
+  RecenterOffset: {x: -0.05, y: 0, z: 0.097}
