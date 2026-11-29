@@ -34,7 +34,15 @@ Grabbing works near and at range. Put the controller at the oar handle before pr
 5. Swing the controller around the oarlock with `WASD` while the trigger is toggled on. The oar grip is locked to the controller; the shaft slides through the fixed oarlock.
 6. Press `Space` again to release the trigger. The oar stays grabbed until the trigger is released.
 
-The canoe stays still at start. Push both handles toward the bow together to go straight; pushing one handle turns the canoe (left handle forward turns left, right handle forward turns right). Pulling a handle back is the recovery stroke and produces no thrust. Thrust is applied at the hull and steering at the blade, so synchronized two-oar strokes track straight.
+## Flight controls
+
+- **Forward:** push both handles toward the bow. Thrust is the sum of the two hands, so both oars together give a fast, straight glide.
+- **Turn:** push one oar only. If both oars are working (the weaker at least 25% of the stronger), steering is ignored so normal paddling never turns you.
+- **Bank / roll:** move both handles sideways, perpendicular to the boat. Hold it long enough and the canoe rolls upside down.
+- **Recovery:** after 1.2 s without lateral input, the canoe rights itself back to Y up. Yaw is not auto-corrected, so your heading is kept.
+- **Climb / descend:** push either controller thumbstick up or down. The string tethers still work as an alternative lift.
+
+The canoe keeps its momentum: forward strokes stack speed, and a one-oar turn keeps rotating after you stop.
 
 If `Trigger` does not grab, cycle to `Grip` with `` ` `` and try again.
 
@@ -46,8 +54,8 @@ Move the selected controller to a string `Grip` at the side of the canoe, press 
 
 Each oar has an oar-side `Pivot` child on the shaft and a boat-side `Oarlock_L` / `Oarlock_R` point under the canoe. The oar grip locks to the hand, and the shaft line passes through the fixed oarlock, sliding along the oar as the hand moves.
 
-The oar is a kinematic hand-driven lever, not a dynamic body. Its blade applies air drag to the canoe; there is no water resistance on the oar. The hull has no physics collider, and the oar grab colliders are kinematic, so they do not cause collision-driven spins.
+The oar is a kinematic hand-driven lever, not a dynamic body. The stroke force comes from how fast your hand moves forward, not from the blade's drag; there is no water resistance on the oar. The hull has no physics collider, and the oar grab colliders are kinematic, so they do not cause collision-driven spins.
 
 ## Tuning
 
-Every tuning value (oar, canoe inertia, flight, strings) is in `Assets/_ChasseGalerie/Settings/GameConfig.asset`. See `Docs/Config.md`.
+Every tuning value (oar, canoe inertia, flight, attitude, lift, strings) is in `Assets/_ChasseGalerie/Settings/GameConfig.asset`. See `Docs/Config.md`.
