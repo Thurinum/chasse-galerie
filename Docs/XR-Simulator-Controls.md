@@ -37,12 +37,15 @@ Grabbing works near and at range. Put the controller at the oar handle before pr
 ## Flight controls
 
 - **Forward:** push both handles toward the bow. Thrust is the sum of the two hands, so both oars together give a fast, straight glide.
-- **Turn:** push one oar only. If both oars are working (the weaker at least 25% of the stronger), steering is ignored so normal paddling never turns you.
-- **Bank / roll:** move both handles sideways, perpendicular to the boat. Hold it long enough and the canoe rolls upside down.
-- **Recovery:** after 1.2 s without lateral input, the canoe rights itself back to Y up. Yaw is not auto-corrected, so your heading is kept.
-- **Climb / descend:** push either controller thumbstick up or down. The string tethers still work as an alternative lift.
+- **Turn:** push one oar only. If both oars are working (the weaker at least 40% of the stronger), steering is ignored so normal paddling never turns you.
+- **Brake / reverse:** pull both handles toward the stern.
+- **Pitch:** either thumbstick's Y axis sets a target pitch of up to 30 degrees. Forward strokes then follow the pitched and rolled boat direction, so pitch up to climb.
+- **Roll:** either thumbstick's X axis sets a roll rate. Hold it long enough and the canoe rolls upside down. After 1 s without roll input the canoe rights itself to Y up. Yaw is not auto-corrected, so your heading is kept.
+- **Lift:** the string tethers still work as a direct lift.
 
-The canoe keeps its momentum: forward strokes stack speed, and a one-oar turn keeps rotating after you stop.
+The canoe keeps its momentum, then linear and quadratic forward drag bring it to a stop after about 10 s.
+
+At spawn the player rig rotates once so the headset's initial gaze matches the canoe's forward. Set `PlayerConfig.AlignSpawnHeading` to turn this off.
 
 If `Trigger` does not grab, cycle to `Grip` with `` ` `` and try again.
 

@@ -21,12 +21,13 @@ Category `Canoe` currently contains:
 | `CanoeAttitudeConfig` | yaw / pitch / roll drag, max angular speed, restabilize delay, self-righting spring and damping |
 | `CanoeLiftConfig` | thumbstick lift force, input smoothing, deadzone |
 | `CanoeTetherConfig` | string pull range, lift force, input smoothing, return speed |
+| `PlayerConfig` | spawn heading alignment |
 
 Both oars share `OarConfig` and `PaddleMotionConfig`, both strings share `CanoeTetherConfig`.
 
 ## Wiring
 
-`ConfigInstaller` (MonoInstaller on the `DI` GameObject in `Canoe.unity`) reads the registry, creates a `ConfigService`, and binds every config by type. `Canoe`, `CanoeFlight`, `Oar`, `CanoeAttitude`, `CanoeLift`, `PaddlePropulsion`, and `CanoeTether` receive their config through `[Inject]`.
+`ConfigInstaller` (MonoInstaller on the `DI` GameObject in `Canoe.unity`) reads the registry, creates a `ConfigService`, and binds every config by type. `Canoe`, `CanoeFlight`, `Oar`, `CanoeAttitude`, `CanoeLift`, `PaddlePropulsion`, `CanoeTether`, and `StationaryControls` receive their config through `[Inject]`.
 
 ## Adding a config
 

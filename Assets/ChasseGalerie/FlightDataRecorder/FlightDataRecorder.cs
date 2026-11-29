@@ -19,7 +19,7 @@ namespace ChasseGalerie.FDR
         const string k_Header =
             "frame,time,fixedTime,dt," +
             "cx,cy,cz,cqx,cqy,cqz,cqw,cvx,cvy,cvz,cwx,cwy,cwz,clx,cly,clz," +
-            "plx,ply,plz,olx,oly,olz,ofx,ofy,ofz," +
+            "plx,ply,plz,plyaw,olx,oly,olz,ofx,ofy,ofz," +
             "htx,hty,htz,hfx,hfy,hfz,hwx,hwy,hwz,hqx,hqy,hqz,hqw,box,boy,boz," +
             "lActive,lpx,lpy,lpz,lqx,lqy,lqz,lqw,lvx,lvy,lvz," +
             "rActive,rpx,rpy,rpz,rqx,rqy,rqz,rqw,rvx,rvy,rvz," +
@@ -180,6 +180,7 @@ namespace ChasseGalerie.FDR
             }
 
             Append(_player != null ? _player.localPosition : Vector3.zero);
+            Append(_player != null ? _player.eulerAngles.y : 0f);
             Append(_origin != null ? _origin.localPosition : Vector3.zero);
             Append(_offset != null ? _offset.localPosition : Vector3.zero);
 
