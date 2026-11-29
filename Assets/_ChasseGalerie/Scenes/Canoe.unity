@@ -827,6 +827,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 916cc1145e174ae4d966b99d8fe8d1f4, type: 3}
+--- !u!23 &325423696 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 5978508542610901997, guid: 916cc1145e174ae4d966b99d8fe8d1f4, type: 3}
+  m_PrefabInstance: {fileID: 325423695}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &335499236
 GameObject:
   m_ObjectHideFlags: 0
@@ -3257,6 +3262,8 @@ GameObject:
   - component: {fileID: 1569096455}
   - component: {fileID: 1569096456}
   - component: {fileID: 1569096457}
+  - component: {fileID: 1569096459}
+  - component: {fileID: 1569096458}
   m_Layer: 0
   m_Name: Canoe
   m_TagString: Untagged
@@ -3427,6 +3434,48 @@ MonoBehaviour:
   armDelay: 1
   minImpactSpeed: 2
   vfxLifetime: 2
+--- !u!114 &1569096458
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1569096446}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be959534a4029ef479dced6eedbe3161, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ChasseGalerie.Gameplay::ChasseGalerie.Gameplay.CanoeTerrainCollision
+  probe: {fileID: 1569096459}
+  hullRenderer: {fileID: 325423696}
+  armDelay: 1
+  autoFitHull: 1
+  hullLengthSamples: 3
+  hullWidthSamples: 2
+  hullInset: 0.06
+  hullLift: 0.05
+--- !u!114 &1569096459
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1569096446}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 914ecaa6bfa5eff4188e809d89f7907d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ChasseGalerie.ProceduralTerrain::ChasseGalerie.ProceduralTerrain.TerrainCollisionProbe
+  world: {fileID: 1167837121}
+  localPoints:
+  - {x: -0.68403953, y: 0.50469667, z: -2.016465}
+  - {x: 0.5840395, y: 0.50469667, z: -2.016465}
+  - {x: -0.68403953, y: 0.50469667, z: 0.09700012}
+  - {x: 0.5840395, y: 0.50469667, z: 0.09700012}
+  - {x: -0.68403953, y: 0.50469667, z: 2.2104652}
+  - {x: 0.5840395, y: 0.50469667, z: 2.2104652}
+  contactMargin: 0.1
+  queryInterval: 0
 --- !u!1 &1592700541
 GameObject:
   m_ObjectHideFlags: 0

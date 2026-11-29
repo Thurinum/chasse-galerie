@@ -22,6 +22,8 @@ namespace ChasseGalerie.Gameplay
         private bool _finished;
         private float _startTime;
 
+        public bool IsActive => _diving || _running || _finished;
+
         [Inject]
         private void Construct(GameLoopConfig config, ScreenFader fader)
         {

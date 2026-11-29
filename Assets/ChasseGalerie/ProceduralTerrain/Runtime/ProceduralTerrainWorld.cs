@@ -669,6 +669,106 @@ namespace ChasseGalerie.ProceduralTerrain
             return true;
         }
 
+        public TerrainSurfaceSampler CreateSurfaceSampler()
+        {
+            return new TerrainSurfaceSampler(this);
+        }
+
+        internal bool SampleTerrainHeight(
+            float worldX,
+            float worldZ,
+            ref TerrainTile cachedTile,
+            out float height,
+            out Vector2Int tileCoordinate)
+        {
+            height = 0f;
+            tileCoordinate = new Vector2Int(
+                Mathf.FloorToInt(worldX / tileSize),
+                Mathf.FloorToInt(worldZ / tileSize));
+
+            if (!_initialized || _heightField == null)
+                return false;
+
+            var tile = ResolveSamplingTile(cachedTile, tileCoordinate, worldX, worldZ);
+            if (tile != null)
+            {
+                cachedTile = tile;
+                height = tile.HeightMap.SampleLocalHeight(worldX - tile.Origin.x, worldZ - tile.Origin.z);
+                return true;
+            }
+
+            cachedTile = null;
+            height = _heightField.SampleHeight(worldX, worldZ);
+            return true;
+        }
+
+        internal bool SampleTerrainSurface(
+            float worldX,
+            float worldZ,
+            ref TerrainTile cachedTile,
+            out TerrainSurfaceSample sample)
+        {
+            sample = default;
+
+            var coordinate = new Vector2Int(
+                Mathf.FloorToInt(worldX / tileSize),
+                Mathf.FloorToInt(worldZ / tileSize));
+
+            if (!_initialized || _heightField == null)
+                return false;
+
+            var tile = ResolveSamplingTile(cachedTile, coordinate, worldX, worldZ);
+            if (tile != null)
+            {
+                cachedTile = tile;
+                var localX = worldX - tile.Origin.x;
+                var localZ = worldZ - tile.Origin.z;
+                sample = new TerrainSurfaceSample(
+                    tile.HeightMap.SampleLocalHeight(localX, localZ),
+                    tile.HeightMap.SampleLocalNormal(localX, localZ),
+                    coordinate,
+                    true);
+                return true;
+            }
+
+            cachedTile = null;
+            var height = _heightField.SampleHeight(worldX, worldZ);
+            const float epsilon = 0.5f;
+            var dx = _heightField.SampleHeight(worldX + epsilon, worldZ) -
+                     _heightField.SampleHeight(worldX - epsilon, worldZ);
+            var dz = _heightField.SampleHeight(worldX, worldZ + epsilon) -
+                     _heightField.SampleHeight(worldX, worldZ - epsilon);
+            var normal = new Vector3(-dx, epsilon * 2f, -dz).normalized;
+            sample = new TerrainSurfaceSample(height, normal, coordinate, false);
+            return true;
+        }
+
+        TerrainTile ResolveSamplingTile(TerrainTile cachedTile, Vector2Int coordinate, float worldX, float worldZ)
+        {
+            if (cachedTile != null &&
+                !cachedTile.IsDisposed &&
+                cachedTile.HeightMap != null &&
+                TileContains(cachedTile, worldX, worldZ))
+                return cachedTile;
+
+            if (_slots == null)
+                return null;
+
+            var slot = SlotIndex(coordinate);
+            var tile = _slots[slot];
+            if (tile == null || tile.IsDisposed || tile.HeightMap == null || tile.Coordinate != coordinate)
+                return null;
+
+            return tile;
+        }
+
+        bool TileContains(TerrainTile tile, float worldX, float worldZ)
+        {
+            var localX = worldX - tile.Origin.x;
+            var localZ = worldZ - tile.Origin.z;
+            return localX >= 0f && localX <= tileSize && localZ >= 0f && localZ <= tileSize;
+        }
+
         public void SetViewer(Transform newViewer)
         {
             viewer = newViewer;
