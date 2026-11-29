@@ -58,7 +58,6 @@ namespace ChasseGalerie
             var right = ActiveForward(rightOar);
             var sum = left + right;
             var forwardSpeed = Vector3.Dot(body.linearVelocity, forward);
-
             if (sum > 0f && forwardSpeed < _motion.MaxForwardSpeed)
             {
                 var magnitude = StrokeForce(sum);
@@ -88,14 +87,17 @@ namespace ChasseGalerie
             _leftActivity = Mathf.Lerp(_leftActivity, left, blend);
             _rightActivity = Mathf.Lerp(_rightActivity, right, blend);
 
-            var bothWorking = left > 0f && right > 0f
-                && Mathf.Min(left, right) >= _motion.TurnTolerance * Mathf.Max(left, right);
+            var leftSteer = SteerEffort(leftOar);
+            var rightSteer = SteerEffort(rightOar);
+
+            var bothWorking = leftSteer > 0f && rightSteer > 0f
+                && Mathf.Min(leftSteer, rightSteer) >= _motion.TurnTolerance * Mathf.Max(leftSteer, rightSteer);
 
             var targetSteer = 0f;
 
-            if (!bothWorking && sum > 0f)
+            if (!bothWorking && (leftSteer > 0f || rightSteer > 0f))
             {
-                var net = Force(left) - Force(right);
+                var net = Force(leftSteer) - Force(rightSteer);
 
                 if (Mathf.Abs(net) >= _motion.MinSteerForce)
                     targetSteer = Mathf.Clamp(net * _motion.SteerArm, -_motion.MaxSteerTorque, _motion.MaxSteerTorque);
@@ -119,6 +121,18 @@ namespace ChasseGalerie
             var value = oar.ForwardSpeed;
 
             return value >= _motion.MinStrokeSpeed ? value : 0f;
+        }
+
+        float SteerEffort(Oar oar)
+        {
+            if (oar == null || !oar.StrokeReady)
+                return 0f;
+
+            var forward = oar.ForwardSpeed;
+            var lateral = oar.LateralSpeed;
+            var speed = Mathf.Sqrt(forward * forward + lateral * lateral);
+
+            return speed >= _motion.MinStrokeSpeed ? speed : 0f;
         }
 
         float BackstrokeSpeed(Oar oar, float neutralZ)
