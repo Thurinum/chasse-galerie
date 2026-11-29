@@ -4,16 +4,10 @@ using Zenject;
 namespace ChasseGalerie
 {
     [RequireComponent(typeof(Rigidbody))]
-    public sealed class CanoeFlight : MonoBehaviour, ICanoePropulsion
+    public sealed class CanoeFlight : MonoBehaviour
     {
         private CanoeFlightConfig _config;
         private Rigidbody _body;
-        private bool _engaged;
-
-        public void Engage()
-        {
-            _engaged = true;
-        }
 
         [Inject]
         private void Construct(CanoeFlightConfig config)
@@ -40,17 +34,6 @@ namespace ChasseGalerie
                 -localVelocity.z * (Mathf.Abs(localVelocity.z) * _config.ForwardDrag + _config.ForwardLinearDrag));
 
             _body.AddForce(transform.TransformDirection(drag), ForceMode.Acceleration);
-
-            if (!_engaged || !_config.AutomaticCruise)
-                return;
-
-            var forwardSpeed = Vector3.Dot(velocity, transform.forward);
-            var thrust = Mathf.Clamp(
-                (_config.CruiseSpeed - forwardSpeed) * 0.9f,
-                -_config.ForwardBrake,
-                _config.ForwardThrust);
-
-            _body.AddForce(transform.forward * thrust, ForceMode.Acceleration);
         }
     }
 }

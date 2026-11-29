@@ -10,8 +10,6 @@ namespace ChasseGalerie
 
         public float PitchInput { get; private set; }
         public float RollInput { get; private set; }
-        public float Input => PitchInput;
-        public float LastForce => 0f;
         public float RawLeft { get; private set; }
         public float RawRight { get; private set; }
         public float RawLeftX { get; private set; }

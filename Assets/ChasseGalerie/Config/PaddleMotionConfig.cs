@@ -27,9 +27,6 @@ namespace ChasseGalerie
         [Tooltip("Time constant in seconds for steering torque changes.")]
         [Min(0.01f)] public float SteerSmoothing = 0.1f;
 
-        [Tooltip("Time constant in seconds for the left and right activity envelopes.")]
-        [Min(0.01f)] public float ActivitySmoothing = 0.5f;
-
         [Tooltip("Hard cap on the total forward thrust.")]
         [Min(0f)] public float MaxBladeForce = 3500f;
 
@@ -57,17 +54,11 @@ namespace ChasseGalerie
         [Tooltip("Desk preset: quadratic stroke drag.")]
         [Min(0f)] public float DeskBladeDrag = 70f;
 
-        [Tooltip("Desk preset: maximum stroke force.")]
-        [Min(0f)] public float DeskMaxBladeForce = 1500f;
-
         [Tooltip("Realistic preset: constant stroke grip in newtons per meter per second.")]
         [Min(0f)] public float RealisticBladeGrip = 300f;
 
         [Tooltip("Realistic preset: quadratic stroke drag.")]
         [Min(0f)] public float RealisticBladeDrag = 60f;
-
-        [Tooltip("Realistic preset: maximum stroke force.")]
-        [Min(0f)] public float RealisticMaxBladeForce = 2500f;
 
         public float BladeGrip => Preset == PaddleMotionPreset.Desk ? DeskBladeGrip : RealisticBladeGrip;
         public float BladeDrag => Preset == PaddleMotionPreset.Desk ? DeskBladeDrag : RealisticBladeDrag;

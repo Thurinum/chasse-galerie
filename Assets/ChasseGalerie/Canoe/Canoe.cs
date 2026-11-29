@@ -27,11 +27,6 @@ namespace ChasseGalerie
             Body.inertiaTensorRotation = Quaternion.identity;
         }
 
-        public Vector3 GetPointVelocity(Vector3 worldPoint)
-        {
-            return Body.GetPointVelocity(worldPoint);
-        }
-
         public void ApplyForce(Vector3 force, Vector3 worldPoint)
         {
             Body.AddForceAtPosition(force, worldPoint, ForceMode.Force);

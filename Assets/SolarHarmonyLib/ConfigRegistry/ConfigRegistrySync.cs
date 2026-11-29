@@ -25,7 +25,7 @@ namespace SolarHarmony.Config
     /// </summary>
     public static class ConfigRegistrySync
     {
-        public const string DefaultConfigsFolder = "Assets/_ShapeTheStateAssets/Settings/Configs";
+        public const string DefaultConfigsFolder = "Assets/_ChasseGalerie/Settings/Configs";
 
         private static bool _isSyncing;
         private static string _cachedRegistryPath;

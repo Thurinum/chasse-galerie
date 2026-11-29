@@ -18,17 +18,15 @@ namespace ChasseGalerie.Gameplay
         private void Awake()
         {
             _volume = GetComponent<Collider>();
-
-            if (_volume != null)
-                _volume.isTrigger = true;
+            _volume.isTrigger = true;
         }
 
         private void Update()
         {
-            if (Reached || _volume == null || _loop == null)
+            if (Reached)
                 return;
 
-            var point = requiresHeadInside && _player != null ? _player.Head.position : transform.position;
+            var point = requiresHeadInside ? _player.Head.position : transform.position;
 
             if (!_volume.bounds.Contains(point))
                 return;

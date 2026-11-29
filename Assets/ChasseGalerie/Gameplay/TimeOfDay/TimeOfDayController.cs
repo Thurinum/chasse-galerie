@@ -54,7 +54,6 @@ namespace ChasseGalerie.Gameplay
         private static readonly int MoonDiscId = Shader.PropertyToID("_MoonDiscIntensity");
 
         public float TimeOfDay => timeOfDay;
-        public Vector3 SunDirection { get; private set; } = Vector3.down;
 
         private void Awake()
         {
@@ -63,7 +62,12 @@ namespace ChasseGalerie.Gameplay
 
         public void SetTimeOfDay(float hours)
         {
-            timeOfDay = Mathf.Repeat(hours, 24f);
+            var next = Mathf.Repeat(hours, 24f);
+
+            if (Mathf.Abs(next - timeOfDay) < 0.01f)
+                return;
+
+            timeOfDay = next;
             Apply(timeOfDay);
         }
 
@@ -75,8 +79,6 @@ namespace ChasseGalerie.Gameplay
             var sunDirection = orbit * new Vector3(Mathf.Cos(elevation), Mathf.Sin(elevation), 0f);
             var moonDirection = orbit * new Vector3(-Mathf.Cos(elevation), -Mathf.Sin(elevation), 0f);
 
-            SunDirection = sunDirection;
-
             var altitude = sunDirection.y;
             var day = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.02f, 0.22f, altitude));
             var dusk = 1f - Mathf.Clamp01(Mathf.Abs(altitude) / 0.24f);
@@ -87,41 +89,30 @@ namespace ChasseGalerie.Gameplay
             var ground = Color.Lerp(Color.Lerp(nightGround, dayGround, day), horizon, 0.7f);
             var sunColor = Color.Lerp(sunsetSun, daySun, Mathf.Clamp01(altitude * 3f));
 
-            var material = skyMaterial != null ? skyMaterial : RenderSettings.skybox;
+            skyMaterial.SetVector(SunDirectionId, sunDirection);
+            skyMaterial.SetVector(MoonDirectionId, moonDirection);
+            skyMaterial.SetColor(ZenithId, zenith);
+            skyMaterial.SetColor(HorizonId, horizon);
+            skyMaterial.SetColor(GroundId, ground);
+            skyMaterial.SetColor(SunColorId, sunColor);
+            skyMaterial.SetColor(MoonColorId, moonTint);
+            skyMaterial.SetFloat(StarIntensityId, night * maxStarIntensity);
+            skyMaterial.SetFloat(SunDiscId, sunDiscIntensity);
+            skyMaterial.SetFloat(MoonDiscId, moonDiscIntensity * (1f - day));
 
-            if (material != null)
-            {
-                material.SetVector(SunDirectionId, sunDirection);
-                material.SetVector(MoonDirectionId, moonDirection);
-                material.SetColor(ZenithId, zenith);
-                material.SetColor(HorizonId, horizon);
-                material.SetColor(GroundId, ground);
-                material.SetColor(SunColorId, sunColor);
-                material.SetColor(MoonColorId, moonTint);
-                material.SetFloat(StarIntensityId, night * maxStarIntensity);
-                material.SetFloat(SunDiscId, sunDiscIntensity);
-                material.SetFloat(MoonDiscId, moonDiscIntensity * (1f - day));
-            }
+            sunLight.transform.rotation = Quaternion.LookRotation(-sunDirection, Vector3.up);
+            sunLight.color = sunColor;
+            sunLight.intensity = Mathf.Clamp01(altitude * 6f + 0.05f) * maxSunIntensity;
 
-            if (sunLight != null)
-            {
-                sunLight.transform.rotation = Quaternion.LookRotation(-sunDirection, Vector3.up);
-                sunLight.color = sunColor;
-                sunLight.intensity = Mathf.Clamp01(altitude * 6f + 0.05f) * maxSunIntensity;
+            if (Application.isPlaying)
+                sunLight.enabled = sunLight.intensity > 0.002f;
 
-                if (Application.isPlaying)
-                    sunLight.enabled = sunLight.intensity > 0.002f;
-            }
+            moonLight.transform.rotation = Quaternion.LookRotation(-moonDirection, Vector3.up);
+            moonLight.color = moonTint;
+            moonLight.intensity = Mathf.Clamp01(-altitude * 3f) * maxMoonIntensity;
 
-            if (moonLight != null)
-            {
-                moonLight.transform.rotation = Quaternion.LookRotation(-moonDirection, Vector3.up);
-                moonLight.color = moonTint;
-                moonLight.intensity = Mathf.Clamp01(-altitude * 3f) * maxMoonIntensity;
-
-                if (Application.isPlaying)
-                    moonLight.enabled = moonLight.intensity > 0.002f;
-            }
+            if (Application.isPlaying)
+                moonLight.enabled = moonLight.intensity > 0.002f;
 
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = zenith;

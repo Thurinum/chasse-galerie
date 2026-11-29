@@ -18,25 +18,13 @@ namespace ChasseGalerie.Gameplay
         private MeshRenderer _quadRenderer;
         private Material _material;
         private int _generation;
-
-        public float Alpha { get; private set; }
+        private float _alpha;
 
         private void Awake()
         {
-            if (targetCamera == null)
-                targetCamera = GetComponent<Camera>();
-
-            if (fadeMaterial == null)
-            {
-                Debug.LogWarning("[ScreenFader] No fade material assigned, fading is disabled.");
-                enabled = false;
-                return;
-            }
-
             _quad = new GameObject("Screen Fade");
             _quad.transform.SetParent(transform, false);
             _quad.transform.localPosition = new Vector3(0f, 0f, distance);
-
             _quad.AddComponent<MeshFilter>().sharedMesh = BuildQuad();
 
             _material = new Material(fadeMaterial) { name = "Screen Fade (Runtime)" };
@@ -51,20 +39,22 @@ namespace ChasseGalerie.Gameplay
             Apply(0f);
         }
 
+        private void OnDestroy()
+        {
+            Destroy(_material);
+        }
+
         private void LateUpdate()
         {
-            if (Alpha > 0.001f)
+            if (_alpha > 0.001f)
                 UpdateQuadSize();
         }
 
         public IEnumerator FadeTo(float targetAlpha, float duration)
         {
-            if (_material == null)
-                yield break;
-
             _generation++;
             var generation = _generation;
-            var start = Alpha;
+            var start = _alpha;
 
             if (duration <= 0f)
             {
@@ -89,28 +79,19 @@ namespace ChasseGalerie.Gameplay
 
         private void UpdateQuadSize()
         {
-            if (_quad == null)
-                return;
-
-            var fov = targetCamera != null ? targetCamera.fieldOfView : 60f;
-            var aspect = targetCamera != null ? Mathf.Max(1f, targetCamera.aspect) : 1f;
-            var height = 2f * Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad) * distance * overscan;
-
-            _quad.transform.localScale = new Vector3(height * aspect * overscan, height, 1f);
+            var height = 2f * Mathf.Tan(targetCamera.fieldOfView * 0.5f * Mathf.Deg2Rad) * distance * overscan;
+            _quad.transform.localScale = new Vector3(height * targetCamera.aspect * overscan, height, 1f);
         }
 
         private void Apply(float alpha)
         {
-            Alpha = Mathf.Clamp01(alpha);
+            _alpha = Mathf.Clamp01(alpha);
 
-            if (_quadRenderer == null)
-                return;
-
-            var visible = Alpha > 0.001f;
+            var visible = _alpha > 0.001f;
             if (_quadRenderer.enabled != visible)
                 _quadRenderer.enabled = visible;
 
-            _material.SetColor(ColorId, new Color(0f, 0f, 0f, Alpha));
+            _material.SetColor(ColorId, new Color(0f, 0f, 0f, _alpha));
         }
 
         private static Mesh BuildQuad()

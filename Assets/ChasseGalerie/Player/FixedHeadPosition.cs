@@ -12,10 +12,6 @@ namespace ChasseGalerie
             set => localPosition = value;
         }
 
-        public Vector3 TrackedLocalPosition => transform.localPosition;
-        public Vector3 BodyOffset => Vector3.zero;
-        public bool HasTrackedStart => true;
-
         private void LateUpdate()
         {
             transform.localPosition = localPosition;

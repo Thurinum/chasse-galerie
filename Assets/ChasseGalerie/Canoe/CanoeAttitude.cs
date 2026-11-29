@@ -46,8 +46,8 @@ namespace ChasseGalerie
 
             _body.AddTorque(transform.TransformDirection(angularDrag), ForceMode.Acceleration);
 
-            var pitchInput = _input != null ? _input.PitchInput : 0f;
-            var rollInput = _input != null ? _input.RollInput : 0f;
+            var pitchInput = _input.PitchInput;
+            var rollInput = _input.RollInput;
 
             PitchAngle = Mathf.Asin(Mathf.Clamp(transform.forward.y, -1f, 1f));
             TargetPitch = pitchInput * _control.MaxPitch * Mathf.Deg2Rad;

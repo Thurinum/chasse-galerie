@@ -8,20 +8,14 @@ namespace ChasseGalerie
     public sealed class SeatedXrSimulator : MonoBehaviour
     {
 #if UNITY_EDITOR
-        private bool _configured;
-
-        private void Update()
+        private void Start()
         {
-            if (_configured)
-                return;
-
             var simulator = FindAnyObjectByType<XRInteractionSimulator>();
 
             if (simulator == null)
                 return;
 
             simulator.targetedDeviceInput = TargetedDevices.LeftDevice | TargetedDevices.RightDevice;
-            _configured = true;
         }
 #endif
     }

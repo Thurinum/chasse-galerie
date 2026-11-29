@@ -17,7 +17,7 @@ namespace SolarHarmony.Config
 
         [SerializeField]
         [Tooltip("Folder under Assets/ where per-config ScriptableObject assets are auto-created.")]
-        private string _configsFolder = "Assets/_ShapeTheStateAssets/Settings/Configs";
+        private string _configsFolder = "Assets/_ChasseGalerie/Settings/Configs";
 
         public string ConfigsFolder => _configsFolder;
 

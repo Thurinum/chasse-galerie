@@ -23,20 +23,8 @@ namespace ChasseGalerie
             _config = config;
         }
 
-        private void Awake()
-        {
-            if (leftController == null)
-                leftController = GameObject.Find("Canoe/Player/XR Origin/Camera Offset/Left Controller")?.transform;
-
-            if (rightController == null)
-                rightController = GameObject.Find("Canoe/Player/XR Origin/Camera Offset/Right Controller")?.transform;
-        }
-
         private void LateUpdate()
         {
-            if (player == null || head == null)
-                return;
-
             if (!_headingAligned)
             {
                 AlignSpawnHeading();
@@ -73,7 +61,7 @@ namespace ChasseGalerie
 
         private void AlignSpawnHeading()
         {
-            if (_config == null || !_config.AlignSpawnHeading)
+            if (!_config.AlignSpawnHeading)
                 return;
 
             Recenter();
@@ -81,9 +69,6 @@ namespace ChasseGalerie
 
         public void Recenter()
         {
-            if (player == null || head == null)
-                return;
-
             var forward = head.transform.forward;
             var flatHead = new Vector3(forward.x, 0f, forward.z);
 
@@ -97,11 +82,8 @@ namespace ChasseGalerie
                 return;
 
             var parent = player.parent;
-            var forwardBoat = parent != null ? parent.forward : Vector3.forward;
+            var forwardBoat = parent.forward;
             var flatBoat = new Vector3(forwardBoat.x, 0f, forwardBoat.z);
-
-            if (flatBoat.sqrMagnitude < 0.0001f)
-                flatBoat = Vector3.forward;
 
             var headYaw = Mathf.Atan2(flatHead.x, flatHead.z) * Mathf.Rad2Deg;
             var boatYaw = Mathf.Atan2(flatBoat.x, flatBoat.z) * Mathf.Rad2Deg;
@@ -112,9 +94,6 @@ namespace ChasseGalerie
 
         private void ApplyControllerPositions()
         {
-            if (leftController == null || rightController == null || head == null)
-                return;
-
             var headDevice = InputDevices.GetDeviceAtXRNode(XRNode.Head);
             var leftDevice = InputDevices.GetDeviceAtXRNode(XRNode.LeftHand);
             var rightDevice = InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
@@ -139,16 +118,11 @@ namespace ChasseGalerie
             }
 
             var cameraOffset = head.transform.parent;
-            var origin = cameraOffset != null ? cameraOffset.parent : null;
+            var origin = cameraOffset.parent;
             var controllerParent = leftController.parent;
-
-            if (cameraOffset == null || origin == null || controllerParent == null)
-                return;
-
             var headWorld = origin.TransformPoint(headPosition);
             var headLocal = controllerParent.InverseTransformPoint(headWorld);
             var offset = new Vector3(headLocal.x, headLocal.y - head.LocalPosition.y, headLocal.z);
-
             var leftWorld = origin.TransformPoint(leftPosition);
             var rightWorld = origin.TransformPoint(rightPosition);
 

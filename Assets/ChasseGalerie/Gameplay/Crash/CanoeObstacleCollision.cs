@@ -5,7 +5,6 @@ namespace ChasseGalerie.Gameplay
 {
     public sealed class CanoeObstacleCollision : MonoBehaviour, ITerrainPointHitHandler
     {
-        [SerializeField] private TerrainPointHitDetector detector;
         [SerializeField] private GameObject impactVfx;
         [SerializeField] private float armDelay = 1f;
         [SerializeField] private float minImpactSpeed = 2f;
@@ -23,9 +22,6 @@ namespace ChasseGalerie.Gameplay
             _body = GetComponent<Rigidbody>();
             _crashSequence = GetComponent<CanoeCrashSequence>();
             _armedAt = Time.time + armDelay;
-
-            if (detector == null)
-                detector = GetComponentInChildren<TerrainPointHitDetector>();
         }
 
         public void OnTerrainPointEnter(TerrainPointHit hit)
@@ -33,17 +29,12 @@ namespace ChasseGalerie.Gameplay
             if (_triggered || Time.time < _armedAt)
                 return;
 
-            if (_body != null && _body.linearVelocity.magnitude < minImpactSpeed)
+            if (_body.linearVelocity.magnitude < minImpactSpeed)
                 return;
 
             _triggered = true;
-
             SpawnVfx(hit);
-            _crashSequence?.Begin();
-        }
-
-        public void OnTerrainPointExit(TerrainPointHit hit)
-        {
+            _crashSequence.Begin();
         }
 
         private void SpawnVfx(TerrainPointHit hit)
@@ -61,7 +52,9 @@ namespace ChasseGalerie.Gameplay
                 return;
             }
 
-            var burst = new GameObject("Obstacle Impact") { transform = { position = position } };
+            var burst = new GameObject("Obstacle Impact");
+            burst.transform.position = position;
+
             var particles = burst.AddComponent<ParticleSystem>();
             particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
@@ -88,8 +81,8 @@ namespace ChasseGalerie.Gameplay
             shape.shapeType = ParticleSystemShapeType.Sphere;
             shape.radius = 0.35f;
 
-            var particleRenderer = burst.GetComponent<ParticleSystemRenderer>();
-            particleRenderer.sharedMaterial = ImpactMaterial();
+            var renderer = burst.GetComponent<ParticleSystemRenderer>();
+            renderer.sharedMaterial = ImpactMaterial();
 
             particles.Play();
             Destroy(burst, vfxLifetime);
@@ -101,10 +94,6 @@ namespace ChasseGalerie.Gameplay
                 return _impactMaterial;
 
             var shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
-            if (shader == null)
-                shader = Shader.Find("Particles/Standard Unlit");
-            if (shader == null)
-                shader = Shader.Find("Sprites/Default");
 
             if (shader == null)
                 return null;

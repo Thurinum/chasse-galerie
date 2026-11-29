@@ -556,8 +556,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: ChasseGalerie::ChasseGalerie.StationaryControls
   player: {fileID: 1788841361}
   head: {fileID: 1072467613}
-  leftController: {fileID: 0}
-  rightController: {fileID: 0}
+  leftController: {fileID: 1072467610}
+  rightController: {fileID: 1072467609}
 --- !u!1 &296886621
 GameObject:
   m_ObjectHideFlags: 0
@@ -2515,6 +2515,16 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7917674758326848202, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
   m_PrefabInstance: {fileID: 1072467606}
   m_PrefabAsset: {fileID: 0}
+--- !u!4 &1072467609 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7917674758240283209, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
+  m_PrefabInstance: {fileID: 1072467606}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1072467610 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7917674758919744168, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
+  m_PrefabInstance: {fileID: 1072467606}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &1072467613
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2793,7 +2803,6 @@ MonoBehaviour:
   editorPreviewRadius: 6
   editorPreviewResolution: 64
   editorPreviewPoints: 1
-  createDemoPaletteWhenMissing: 1
 --- !u!1 &1168930693
 GameObject:
   m_ObjectHideFlags: 0
@@ -3415,7 +3424,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 203b843c6213d5f498ed780178b39965, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ChasseGalerie.Gameplay::ChasseGalerie.Gameplay.CanoeObstacleCollision
-  detector: {fileID: 1569096456}
   impactVfx: {fileID: 0}
   armDelay: 1
   minImpactSpeed: 2

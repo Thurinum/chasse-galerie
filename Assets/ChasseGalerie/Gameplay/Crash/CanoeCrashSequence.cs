@@ -17,11 +17,10 @@ namespace ChasseGalerie.Gameplay
         private CanoeAttitude _attitude;
         private CanoeLift _lift;
         private CanoeFlight _flight;
-
         private bool _diving;
+        private bool _running;
+        private bool _finished;
         private float _startTime;
-
-        public bool Finished { get; private set; }
 
         [Inject]
         private void Construct(GameLoopConfig config, ScreenFader fader)
@@ -32,12 +31,6 @@ namespace ChasseGalerie.Gameplay
 
         private void Awake()
         {
-            if (body == null)
-                body = GetComponent<Rigidbody>();
-
-            if (terrain == null)
-                terrain = FindFirstObjectByType<ProceduralTerrainWorld>();
-
             _paddle = GetComponent<PaddlePropulsion>();
             _attitude = GetComponent<CanoeAttitude>();
             _lift = GetComponent<CanoeLift>();
@@ -46,36 +39,31 @@ namespace ChasseGalerie.Gameplay
 
         public void Begin()
         {
-            if (_diving || Finished)
+            if (_diving || _running || _finished)
                 return;
 
             _diving = true;
+            _running = true;
             _startTime = Time.unscaledTime;
 
-            if (_paddle != null)
-                _paddle.enabled = false;
-
-            if (_attitude != null)
-                _attitude.enabled = false;
-
-            if (_lift != null)
-                _lift.enabled = false;
-
-            if (_flight != null)
-                _flight.enabled = false;
+            _paddle.enabled = false;
+            _attitude.enabled = false;
+            _lift.enabled = false;
+            _flight.enabled = false;
         }
 
         private void FixedUpdate()
         {
-            if (!_diving || body == null)
+            if (!_diving)
                 return;
 
             var position = body.position;
             var forward = body.transform.forward;
-
             var flat = new Vector3(forward.x, 0f, forward.z);
+
             if (flat.sqrMagnitude < 0.0001f)
                 flat = Vector3.forward;
+
             flat.Normalize();
 
             var probe = position + flat * _config.CrashLookAhead;
@@ -99,42 +87,31 @@ namespace ChasseGalerie.Gameplay
         private IEnumerator CrashRoutine()
         {
             _diving = false;
-
-            if (_fader != null)
-                yield return _fader.FadeTo(1f, _config.FadeOutSeconds);
-
+            yield return _fader.FadeTo(1f, _config.FadeOutSeconds);
             Teleport();
 
             if (_config.BlackHoldSeconds > 0f)
                 yield return new WaitForSecondsRealtime(_config.BlackHoldSeconds);
 
-            if (_fader != null)
-                yield return _fader.FadeTo(0f, _config.FadeInSeconds);
+            yield return _fader.FadeTo(0f, _config.FadeInSeconds);
 
-            Finished = true;
+            _running = false;
+            _finished = true;
         }
 
         private void Teleport()
         {
-            if (body == null)
-                return;
-
-            var destination = hell != null ? hell.position : transform.position;
-            var rotation = hell != null ? hell.rotation : transform.rotation;
+            var destination = hell.position;
+            var rotation = hell.rotation;
 
             body.linearVelocity = Vector3.zero;
             body.angularVelocity = Vector3.zero;
             body.position = destination + _config.TeleportOffset;
             body.rotation = rotation;
-
-            transform.SetPositionAndRotation(destination + _config.TeleportOffset, rotation);
         }
 
         private float SampleGround(Vector3 position)
         {
-            if (terrain == null)
-                return position.y - 1000f;
-
             return terrain.TrySampleHeight(position.x, position.z, out var height)
                 ? height
                 : terrain.SampleHeight(position.x, position.z);

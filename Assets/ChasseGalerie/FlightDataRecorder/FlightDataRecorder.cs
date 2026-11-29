@@ -21,14 +21,14 @@ namespace ChasseGalerie.FDR
             "frame,time,fixedTime,dt," +
             "cx,cy,cz,cqx,cqy,cqz,cqw,cvx,cvy,cvz,cwx,cwy,cwz,clx,cly,clz," +
             "plx,ply,plz,plyaw,olx,oly,olz,ofx,ofy,ofz," +
-            "htx,hty,htz,hfx,hfy,hfz,hwx,hwy,hwz,hqx,hqy,hqz,hqw,box,boy,boz," +
+            "hfx,hfy,hfz,hwx,hwy,hwz,hqx,hqy,hqz,hqw," +
             "lActive,lpx,lpy,lpz,lqx,lqy,lqz,lqw,lvx,lvy,lvz," +
             "rActive,rpx,rpy,rpz,rqx,rqy,rqz,rqw,rvx,rvy,rvz," +
             "oLsel,oLhx,oLhy,oLhz,oLvx,oLvy,oLvz,oLf,oLl,oLpx,oLpy,oLpz,oLex,oLey,oLez," +
             "oRsel,oRhx,oRhy,oRhz,oRvx,oRvy,oRvz,oRf,oRl,oRpx,oRpy,oRpz,oRex,oRey,oRez," +
-            "thrust,steer,roll,actL,actR," +
+            "thrust,steer," +
             "levelTorque,alx,aly,alz," +
-            "liftInput,liftForce,rawL,rawR,rawLX,rawRX,rollInput,brake,pitchAngle,targetPitch,replay," +
+            "liftInput,rawL,rawR,rawLX,rawRX,rollInput,brake,pitchAngle,targetPitch,replay," +
             "sLgrab,sLpull,sLforce,sRgrab,sRpull,sRforce," +
             "selected,simulator";
 
@@ -40,7 +40,6 @@ namespace ChasseGalerie.FDR
         Transform _origin;
         Transform _offset;
         Transform _headTransform;
-        FixedHeadPosition _head;
         Transform _left;
         Transform _right;
         Oar _oarL;
@@ -58,9 +57,6 @@ namespace ChasseGalerie.FDR
         float _lastFlushTime;
         bool _simulatorPresent;
         int _frames;
-
-        public string CapturePath { get; private set; }
-        public bool Recording => _writer != null;
 
         void Start()
         {
@@ -94,7 +90,6 @@ namespace ChasseGalerie.FDR
             {
                 var camera = _offset.GetComponentInChildren<Camera>();
                 _headTransform = camera != null ? camera.transform : null;
-                _head = camera != null ? camera.GetComponent<FixedHeadPosition>() : null;
             }
 
             _left = GameObject.Find("Canoe/Player/XR Origin/Camera Offset/Left Controller")?.transform;
@@ -122,12 +117,12 @@ namespace ChasseGalerie.FDR
             Directory.CreateDirectory(directory);
 
             var stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture);
-            CapturePath = Path.Combine(directory, filePrefix + "_" + stamp + ".csv");
-            _writer = new StreamWriter(CapturePath, false, Encoding.UTF8, 65536) { AutoFlush = false };
+            var capturePath = Path.Combine(directory, filePrefix + "_" + stamp + ".csv");
+            _writer = new StreamWriter(capturePath, false, Encoding.UTF8, 65536) { AutoFlush = false };
             _writer.WriteLine("# capture " + stamp);
             _writer.WriteLine("# scene " + UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
             _writer.WriteLine("# unity " + Application.unityVersion);
-            _writer.WriteLine("# path " + CapturePath);
+            _writer.WriteLine("# path " + capturePath);
             _writer.WriteLine(k_Header);
             _lastSampleTime = Time.time;
             _lastFlushTime = Time.unscaledTime;
@@ -192,11 +187,9 @@ namespace ChasseGalerie.FDR
             Append(_origin != null ? _origin.localPosition : Vector3.zero);
             Append(_offset != null ? _offset.localPosition : Vector3.zero);
 
-            Append(_head != null ? _head.TrackedLocalPosition : Vector3.zero);
-            Append(_head != null ? _head.LocalPosition : Vector3.zero);
+            Append(_headTransform != null ? _headTransform.localPosition : Vector3.zero);
             Append(_headTransform != null ? _headTransform.position : Vector3.zero);
             Append(_headTransform != null ? _headTransform.rotation : Quaternion.identity);
-            Append(_head != null ? _head.BodyOffset : Vector3.zero);
 
             AppendHand(_left, leftLocal, leftVelocity);
             AppendHand(_right, rightLocal, rightVelocity);
@@ -205,10 +198,6 @@ namespace ChasseGalerie.FDR
 
             Append(_propulsion != null ? _propulsion.LastThrust : 0f);
             Append(_propulsion != null ? _propulsion.LastSteerTorque : 0f);
-            Append(_propulsion != null ? _propulsion.LastRollTorque : 0f);
-            Append(_propulsion != null ? _propulsion.LeftActivity : 0f);
-            Append(_propulsion != null ? _propulsion.RightActivity : 0f);
-
             Append(_attitude != null ? _attitude.LastLevelTorque : 0f);
 
             if (_canoe != null && _body != null)
@@ -216,8 +205,7 @@ namespace ChasseGalerie.FDR
             else
                 Append(Vector3.zero);
 
-            Append(_lift != null ? _lift.Input : 0f);
-            Append(_lift != null ? _lift.LastForce : 0f);
+            Append(_lift != null ? _lift.PitchInput : 0f);
             Append(_lift != null ? _lift.RawLeft : 0f);
             Append(_lift != null ? _lift.RawRight : 0f);
             Append(_lift != null ? _lift.RawLeftX : 0f);
