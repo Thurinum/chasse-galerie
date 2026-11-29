@@ -8,10 +8,10 @@ using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
-namespace ChasseGalerie.Telemetry
+namespace ChasseGalerie.FDR
 {
     [DefaultExecutionOrder(300)]
-    public sealed class CaptureRecorder : MonoBehaviour
+    public sealed class FlightDataRecorder : MonoBehaviour
     {
         [SerializeField] bool recordOnPlay = true;
         [SerializeField] string filePrefix = "canoe";

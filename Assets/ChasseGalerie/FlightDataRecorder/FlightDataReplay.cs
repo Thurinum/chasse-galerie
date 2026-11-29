@@ -8,10 +8,10 @@ using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
-namespace ChasseGalerie.Telemetry
+namespace ChasseGalerie.FDR
 {
     [DefaultExecutionOrder(400)]
-    public sealed class CaptureReplay : MonoBehaviour
+    public sealed class FlightDataReplay : MonoBehaviour
     {
         [SerializeField] string capturePath = "";
         [SerializeField] bool replayOnPlay;
@@ -97,7 +97,7 @@ namespace ChasseGalerie.Telemetry
 
             if (!File.Exists(path))
             {
-                Debug.LogWarning("CaptureReplay: missing " + path);
+                Debug.LogWarning("FlightDataReplay: missing " + path);
                 return false;
             }
 

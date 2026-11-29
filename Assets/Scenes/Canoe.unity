@@ -612,7 +612,7 @@ GameObject:
   - component: {fileID: 395327484}
   - component: {fileID: 395327483}
   m_Layer: 0
-  m_Name: Telemetry
+  m_Name: Flight Data Recorder
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -629,7 +629,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5d8329f066d1cbf439120fdb226866e1, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: ChasseGalerie.Telemetry::ChasseGalerie.Telemetry.CaptureReplay
+  m_EditorClassIdentifier: ChasseGalerie.FDR::ChasseGalerie.FDR.FlightDataReplay
   capturePath: 
   replayOnPlay: 0
 --- !u!114 &395327484
@@ -643,7 +643,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b0dfb2e36a6fbaa4ba27c5164ff77886, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: ChasseGalerie.Telemetry::ChasseGalerie.Telemetry.CaptureRecorder
+  m_EditorClassIdentifier: ChasseGalerie.FDR::ChasseGalerie.FDR.FlightDataRecorder
   recordOnPlay: 1
   filePrefix: canoe
 --- !u!4 &395327485

@@ -1,6 +1,6 @@
 {
-    "name": "ChasseGalerie.Telemetry",
-    "rootNamespace": "ChasseGalerie.Telemetry",
+    "name": "ChasseGalerie.FDR",
+    "rootNamespace": "ChasseGalerie.FDR",
     "references": [
         "ChasseGalerie",
         "Unity.XR.Interaction.Toolkit",
