@@ -21,11 +21,11 @@ MonoBehaviour:
   SteerSmoothing: 0.2
   ActivitySmoothing: 0.5
   MaxBladeForce: 3500
-  MaxForwardSpeed: 45
+  MaxForwardSpeed: 80
   MaxSteerTorque: 250
   BackstrokeMargin: 0.15
-  BrakeGrip: 700
-  MaxBrakeForce: 1500
+  BrakeGrip: 1100
+  MaxBrakeForce: 2800
   MaxReverseSpeed: 8
   DeskBladeGrip: 150
   DeskBladeDrag: 70

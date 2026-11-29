@@ -16,7 +16,7 @@ MonoBehaviour:
   CruiseSpeed: 18
   ForwardThrust: 8
   ForwardBrake: 4
-  ForwardDrag: 0.005
-  ForwardLinearDrag: 0.3
+  ForwardDrag: 0.002
+  ForwardLinearDrag: 0.03
   LateralDrag: 0.2
   VerticalDrag: 0.12

@@ -34,7 +34,7 @@ namespace ChasseGalerie
         [Min(0f)] public float MaxBladeForce = 3500f;
 
         [Tooltip("Soft speed cap; forward thrust stops above this speed.")]
-        [Min(0f)] public float MaxForwardSpeed = 45f;
+        [Min(0f)] public float MaxForwardSpeed = 80f;
 
         [Tooltip("Hard cap on the steering torque.")]
         [Min(0f)] public float MaxSteerTorque = 250f;
@@ -43,10 +43,10 @@ namespace ChasseGalerie
         [Min(0f)] public float BackstrokeMargin = 0.15f;
 
         [Tooltip("Grip coefficient for backpedal braking.")]
-        [Min(0f)] public float BrakeGrip = 700f;
+        [Min(0f)] public float BrakeGrip = 1100f;
 
         [Tooltip("Hard cap on the braking force.")]
-        [Min(0f)] public float MaxBrakeForce = 1500f;
+        [Min(0f)] public float MaxBrakeForce = 2800f;
 
         [Tooltip("Backpedal speed limit.")]
         [Min(0f)] public float MaxReverseSpeed = 8f;
