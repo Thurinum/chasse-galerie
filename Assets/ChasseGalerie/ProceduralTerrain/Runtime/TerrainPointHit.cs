@@ -61,6 +61,5 @@ namespace ChasseGalerie.ProceduralTerrain
     public interface ITerrainPointHitHandler
     {
         void OnTerrainPointEnter(TerrainPointHit hit);
-        void OnTerrainPointExit(TerrainPointHit hit);
     }
 }

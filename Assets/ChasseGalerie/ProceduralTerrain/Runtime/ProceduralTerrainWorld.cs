@@ -71,9 +71,6 @@ namespace ChasseGalerie.ProceduralTerrain
         [Range(8, 64)] public int editorPreviewResolution = 32;
         public bool editorPreviewPoints = true;
 
-        [Header("Runtime Fallback")]
-        public bool createDemoPaletteWhenMissing = true;
-
         readonly List<TerrainTile> _activeTiles = new List<TerrainTile>();
         readonly List<Vector2Int> _pendingCoordinates = new List<Vector2Int>();
         readonly List<Vector2Int> _ringOffsets = new List<Vector2Int>();
@@ -85,8 +82,6 @@ namespace ChasseGalerie.ProceduralTerrain
         TerrainPointRenderer _pointRenderer;
         TerrainOcclusionCuller _occlusionCuller;
         TerrainPointGenerator _pointGenerator;
-        TerrainDemoRuntimeData _runtimeDemo;
-        Material _runtimeTerrainMaterial;
         TerrainTile[] _slots;
         int _diameter;
         int _centerX;
@@ -152,29 +147,6 @@ namespace ChasseGalerie.ProceduralTerrain
 
             Shader.SetGlobalVector("_TerrainHeightRange", new Vector4(_heightField.MinHeight, _heightField.MaxHeight, 0f, 0f));
 
-            if (tessellator == null)
-                tessellator = Resources.Load<ComputeShader>("TerrainTessellator");
-
-            if (palette == null && createDemoPaletteWhenMissing)
-            {
-                _runtimeDemo = TerrainDemoRuntimeData.Create();
-                palette = _runtimeDemo.Palette;
-            }
-
-            if (terrainMaterial == null)
-            {
-                var shader = Shader.Find("ChasseGalerie/Procedural/Terrain");
-                if (shader != null)
-                {
-                    _runtimeTerrainMaterial = new Material(shader)
-                    {
-                        name = "Runtime Procedural Terrain",
-                        hideFlags = HideFlags.DontSave
-                    };
-                    terrainMaterial = _runtimeTerrainMaterial;
-                }
-            }
-
             _meshBuilder = new TerrainMeshBuilder(tessellator, maxMeshBuildsInFlight);
             _pointGenerator = new TerrainPointGenerator(
                 palette,
@@ -185,8 +157,6 @@ namespace ChasseGalerie.ProceduralTerrain
                 2f);
 
             var impostorShader = Resources.Load<Shader>("TerrainImpostor");
-            if (impostorShader == null)
-                impostorShader = Shader.Find("ChasseGalerie/Procedural/Terrain Impostor");
 
             _pointRenderer = new TerrainPointRenderer(
                 impostorShader,
@@ -229,18 +199,6 @@ namespace ChasseGalerie.ProceduralTerrain
             _pointGenerator = null;
             _heightField = null;
             _camera = null;
-
-            if (_runtimeTerrainMaterial != null)
-            {
-                Destroy(_runtimeTerrainMaterial);
-                _runtimeTerrainMaterial = null;
-            }
-
-            if (_runtimeDemo != null)
-            {
-                _runtimeDemo.Dispose();
-                _runtimeDemo = null;
-            }
 
             _initialized = false;
         }
@@ -304,15 +262,10 @@ namespace ChasseGalerie.ProceduralTerrain
             if (_camera != null)
                 return;
 
-            if (viewer != null)
-            {
-                _camera = viewer.GetComponent<Camera>();
-                if (_camera == null)
-                    _camera = viewer.GetComponentInChildren<Camera>();
-            }
+            _camera = viewer.GetComponent<Camera>();
 
             if (_camera == null)
-                _camera = Camera.main;
+                _camera = viewer.GetComponentInChildren<Camera>();
         }
 
         void RebuildRing()

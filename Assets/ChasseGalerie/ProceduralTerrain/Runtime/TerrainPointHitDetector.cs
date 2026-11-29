@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -12,10 +11,7 @@ namespace ChasseGalerie.ProceduralTerrain
         [Min(0.01f)] public float radius = 1.5f;
         public bool detectOnlyObstacles = true;
         public TerrainPointType[] detectedTypes = { TerrainPointType.Obstacle };
-        [Min(0f)] public float queryInterval = 0f;
-
-        public event Action<TerrainPointHit> PointEnter;
-        public event Action<TerrainPointHit> PointExit;
+        [Min(0f)] public float queryInterval = 0.05f;
 
         readonly List<TerrainPointHit> _hits = new List<TerrainPointHit>();
         readonly Dictionary<TerrainPointKey, TerrainPointHit> _inside =
@@ -35,9 +31,6 @@ namespace ChasseGalerie.ProceduralTerrain
 
         void OnEnable()
         {
-            if (world == null)
-                world = FindFirstObjectByType<ProceduralTerrainWorld>();
-
             _hasPreviousPosition = false;
             _inside.Clear();
             _nextInside.Clear();
@@ -63,9 +56,6 @@ namespace ChasseGalerie.ProceduralTerrain
 
         void LateUpdate()
         {
-            if (world == null)
-                return;
-
             if (queryInterval > 0f && Time.time < _nextQueryTime)
                 return;
 
@@ -98,12 +88,6 @@ namespace ChasseGalerie.ProceduralTerrain
                     RaiseEnter(hit);
             }
 
-            foreach (var pair in _inside)
-            {
-                if (!_nextInside.ContainsKey(pair.Key))
-                    RaiseExit(pair.Value);
-            }
-
             _inside.Clear();
             foreach (var pair in _nextInside)
                 _inside[pair.Key] = pair.Value;
@@ -129,16 +113,8 @@ namespace ChasseGalerie.ProceduralTerrain
 
         void RaiseEnter(TerrainPointHit hit)
         {
-            PointEnter?.Invoke(hit);
             for (var i = 0; i < _handlers.Count; i++)
                 _handlers[i].OnTerrainPointEnter(hit);
-        }
-
-        void RaiseExit(TerrainPointHit hit)
-        {
-            PointExit?.Invoke(hit);
-            for (var i = 0; i < _handlers.Count; i++)
-                _handlers[i].OnTerrainPointExit(hit);
         }
 
         static bool SweptSphereIntersects(Vector3 from, Vector3 to, float sphereRadius, Bounds bounds)
