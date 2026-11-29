@@ -4,6 +4,8 @@ Shader "ChasseGalerie/Gameplay/StylizedSky"
     {
         _ZenithColor ("Zenith Color", Color) = (0.1, 0.24, 0.55, 1)
         _HorizonColor ("Horizon Color", Color) = (0.62, 0.74, 0.88, 1)
+        _HorizonOppositeColor ("Horizon Opposite Color", Color) = (0.62, 0.74, 0.88, 1)
+        _SunAzimuth ("Sun Azimuth", Vector) = (0, 0, 1, 0)
         _GroundColor ("Ground Color", Color) = (0.16, 0.15, 0.12, 1)
         _SunColor ("Sun Color", Color) = (1, 0.96, 0.88, 1)
         _MoonColor ("Moon Color", Color) = (0.55, 0.65, 0.95, 1)
@@ -26,17 +28,18 @@ Shader "ChasseGalerie/Gameplay/StylizedSky"
 
         [Header(Clouds)]
         _CloudNoise ("Cloud Noise (R shape, G/B erosion, A variation)", 2D) = "gray" {}
-        _CloudScale ("Cloud Scale", Float) = 1.2
-        _CloudOffset ("Cloud Offset", Vector) = (0, 0, 0, 0)
-        _CloudCoverage ("Cloud Coverage", Range(0, 1)) = 0.45
+        _CloudScale ("Cloud Scale", Float) = 1.1
+        _CloudDrift ("Cloud Drift", Vector) = (0, 0, 0, 0)
+        _CloudRotation ("Cloud Rotation", Vector) = (1, 0, 0, 0)
+        _CloudCoverage ("Cloud Coverage", Range(0, 1)) = 0.7
         _CloudVariation ("Cloud Variation", Range(0, 1)) = 0.6
+        _CloudErosion ("Cloud Erosion", Range(0, 1)) = 0.35
         _CloudDensity ("Cloud Density", Range(0.1, 8)) = 2.5
         _CloudOpacity ("Cloud Opacity", Range(0, 1)) = 1
-        _CloudNormalScale ("Cloud Normal Scale", Range(1, 32)) = 10
+        _CloudNormalScale ("Cloud Normal Scale", Range(1, 32)) = 3
         _CloudScatter ("Cloud Scatter", Range(0, 2)) = 1
         _CloudSilverLining ("Cloud Silver Lining", Range(0, 2)) = 0.5
-        _CloudPlaneOffset ("Cloud Plane Offset", Range(0.02, 0.6)) = 0.15
-        _CloudHorizonFade ("Cloud Horizon Fade", Range(0.01, 0.4)) = 0.1
+        _CloudHorizonFade ("Cloud Horizon Fade", Range(0.001, 0.4)) = 0.02
         _CloudLightDirection ("Cloud Light Direction", Vector) = (0, 1, 0, 0)
         _CloudLitColor ("Cloud Lit Color", Color) = (1, 0.96, 0.88, 1)
         _CloudShadowColor ("Cloud Shadow Color", Color) = (0.35, 0.4, 0.5, 1)
@@ -63,6 +66,7 @@ Shader "ChasseGalerie/Gameplay/StylizedSky"
             #pragma multi_compile_instancing
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Assets/ChasseGalerie/Rendering/Runtime/Resources/WeatherSkyFog.hlsl"
 
             struct Attributes
             {
@@ -83,6 +87,8 @@ Shader "ChasseGalerie/Gameplay/StylizedSky"
 
             float4 _ZenithColor;
             float4 _HorizonColor;
+            float4 _HorizonOppositeColor;
+            float4 _SunAzimuth;
             float4 _GroundColor;
             float4 _SunColor;
             float4 _MoonColor;
@@ -103,16 +109,17 @@ Shader "ChasseGalerie/Gameplay/StylizedSky"
             float _GroundBlend;
             float _Exposure;
 
-            float4 _CloudOffset;
+            float4 _CloudDrift;
+            float4 _CloudRotation;
             float _CloudScale;
             float _CloudCoverage;
             float _CloudVariation;
+            float _CloudErosion;
             float _CloudDensity;
             float _CloudOpacity;
             float _CloudNormalScale;
             float _CloudScatter;
             float _CloudSilverLining;
-            float _CloudPlaneOffset;
             float _CloudHorizonFade;
             float4 _CloudLightDirection;
             float4 _CloudLitColor;
@@ -157,7 +164,12 @@ Shader "ChasseGalerie/Gameplay/StylizedSky"
                 float3 moonDir = normalize(_MoonDirection.xyz);
 
                 float up = saturate(viewDir.y);
-                float3 sky = lerp(_HorizonColor.rgb, _ZenithColor.rgb, pow(up, _GradientPower));
+                float2 azimuth = normalize(float2(_SunAzimuth.x, _SunAzimuth.y) + 1e-5);
+                float2 viewAzimuth = viewDir.xz / max(length(viewDir.xz), 1e-4);
+                float sunSide = saturate(dot(viewAzimuth, azimuth) * 0.5 + 0.5);
+                float3 horizonColor = lerp(_HorizonOppositeColor.rgb, _HorizonColor.rgb, sunSide);
+                float gradientPower = lerp(_GradientPower * 2.5, _GradientPower, sunSide);
+                float3 sky = lerp(horizonColor, _ZenithColor.rgb, pow(up, gradientPower));
                 float groundBlend = smoothstep(0.0, _GroundBlend, -viewDir.y);
                 sky = lerp(sky, _GroundColor.rgb, groundBlend);
 
@@ -190,39 +202,57 @@ Shader "ChasseGalerie/Gameplay/StylizedSky"
 
                 if (viewDir.y > 0.0)
                 {
-                    float2 cloudUv = viewDir.xz / (viewDir.y + _CloudPlaneOffset) * _CloudScale + _CloudOffset.xy;
+                    float elevation = max(viewDir.y, 0.0025);
+                    float2 planeUv = viewDir.xz / elevation * _CloudScale;
 
-                    float4 base = SAMPLE_TEXTURE2D(_CloudNoise, sampler_CloudNoise, cloudUv);
+                    float2 rotation = _CloudRotation.xy;
+                    float2 rotatedUv = float2(planeUv.x * rotation.x - planeUv.y * rotation.y,
+                                              planeUv.x * rotation.y + planeUv.y * rotation.x) * 2.3;
 
-                    float texel = _CloudNoise_TexelSize.x * 2.0;
-                    float slopeX = SAMPLE_TEXTURE2D_LOD(_CloudNoise, sampler_CloudNoise, cloudUv + float2(texel, 0.0), 0).r;
-                    float slopeY = SAMPLE_TEXTURE2D_LOD(_CloudNoise, sampler_CloudNoise, cloudUv + float2(0.0, texel), 0).r;
+                    float4 detailNoise = SAMPLE_TEXTURE2D(_CloudNoise, sampler_CloudNoise, rotatedUv + _CloudDrift.zw);
 
-                    float erosion = saturate(base.g * 0.75 + base.b * 0.45);
-                    float density = saturate(base.r - erosion * 0.4);
-                    density *= lerp(1.0, base.a, _CloudVariation);
-                    density = saturate((density - (1.0 - _CloudCoverage)) * 3.0);
+                    float2 primaryUv = planeUv + _CloudDrift.xy;
 
-                    float3 normal = normalize(float3((base.r - slopeX) * _CloudNormalScale, (base.r - slopeY) * _CloudNormalScale, 1.0));
+                    float4 skyNoise = SAMPLE_TEXTURE2D(_CloudNoise, sampler_CloudNoise, primaryUv);
+
+                    float coverage = saturate(_CloudCoverage * (0.8 + 0.45 * detailNoise.a) + (skyNoise.a - 0.5) * _CloudVariation);
+                    float shape = saturate((skyNoise.r * (0.55 + 0.8 * detailNoise.r) - (1.0 - coverage)) * 2.6);
+                    shape = shape * shape * (3.0 - 2.0 * shape);
+                    float haze = 1.0 - smoothstep(0.0, 0.22, elevation);
+
+                    float erosion = saturate(skyNoise.g * 1.2) * saturate(skyNoise.b * 1.2) * saturate(0.55 + 0.7 * detailNoise.g);
+                    erosion = lerp(erosion, 1.0, haze);
+                    float density = saturate(shape * lerp(1.0, erosion, _CloudErosion) * 3.2);
+                    density = lerp(density, 0.7, haze * 0.85);
+
+                    float texel = _CloudNoise_TexelSize.x * 8.0;
+                    float slopeX = SAMPLE_TEXTURE2D_LOD(_CloudNoise, sampler_CloudNoise, primaryUv + float2(texel, 0.0), 2).r;
+                    float slopeY = SAMPLE_TEXTURE2D_LOD(_CloudNoise, sampler_CloudNoise, primaryUv + float2(0.0, texel), 2).r;
+
+                    float detailFade = saturate(elevation * 5.0);
+                    float2 slope = clamp(float2(skyNoise.r - slopeX, skyNoise.r - slopeY) * _CloudNormalScale, -1.0, 1.0) * detailFade;
+                    float3 normal = normalize(float3(slope, 1.0));
+
                     float3 lightDir = normalize(_CloudLightDirection.xyz);
-                    float sunUp = max(lightDir.y, 0.15);
+                    float3 planeLight = float3(lightDir.x, lightDir.z, lightDir.y);
 
-                    float transmittance = exp(-density * _CloudDensity / sunUp);
-                    float powder = 1.0 - exp(-density * 4.0);
-                    float scatter = saturate(transmittance * powder * 2.0 * _CloudScatter);
-                    float lambert = saturate(dot(normal, lightDir) * 0.5 + 0.5);
-                    float forward = pow(saturate(dot(viewDir, lightDir)), 8.0) * (1.0 - density) * _CloudSilverLining;
+                    float facing = saturate(dot(normal, planeLight) * 0.5 + 0.5);
+                    float thin = 1.0 - saturate(density * 1.2);
+                    float core = saturate(1.0 - density * _CloudDensity * 0.07);
+                    float lit = saturate((0.45 + 0.6 * facing + 0.15 * thin) * core * _CloudScatter);
+                    float forward = pow(saturate(dot(viewDir, lightDir)), 10.0) * (1.0 - density) * _CloudSilverLining;
 
-                    float3 cloudColor = lerp(_CloudShadowColor.rgb, _CloudLitColor.rgb, scatter * lambert);
+                    float3 cloudColor = lerp(_CloudShadowColor.rgb, _CloudLitColor.rgb, lit);
                     cloudColor += _CloudLitColor.rgb * forward;
+                    cloudColor = lerp(cloudColor, horizonColor, haze * 0.6);
 
                     float horizonFade = smoothstep(0.0, _CloudHorizonFade, viewDir.y);
-                    cloudColor = lerp(_HorizonColor.rgb, cloudColor, horizonFade);
+                    cloudColor = lerp(horizonColor, cloudColor, horizonFade);
 
                     sky = lerp(sky, cloudColor, saturate(density * _CloudOpacity) * horizonFade);
                 }
 
-                return half4(sky * _Exposure, 1.0);
+                return half4(ApplyWeatherSkyFog(sky * _Exposure, viewDir), 1.0);
             }
             ENDHLSL
         }

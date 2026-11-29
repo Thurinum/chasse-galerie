@@ -1,0 +1,138 @@
+using UnityEngine;
+
+namespace ChasseGalerie.Rendering
+{
+    public enum WeatherKind
+    {
+        Snow,
+        Rain
+    }
+
+    [DisallowMultipleComponent]
+    [AddComponentMenu("Chasse Galerie/Rendering/Weather Volume")]
+    public sealed class WeatherVolume : MonoBehaviour
+    {
+        [Header("Region")]
+        [SerializeField] WeatherKind kind = WeatherKind.Snow;
+        [SerializeField] int priority;
+        [SerializeField] Vector3 size = new Vector3(48f, 14f, 48f);
+        [Min(0.01f)] [SerializeField] float blendDistance = 4f;
+
+        [Header("Precipitation")]
+        [Min(0)] [SerializeField] int particleCount = 6000;
+        [Min(0.0001f)] [SerializeField] float particleRadius = 0.04f;
+        [SerializeField] Color precipitationColor = new Color(0.93f, 0.96f, 1f, 1f);
+        [SerializeField] Color precipitationNightColor = new Color(0.34f, 0.4f, 0.52f, 1f);
+        [Min(0f)] [SerializeField] float fallSpeed = 1.4f;
+        [SerializeField] Vector3 wind = new Vector3(1.1f, 0f, 0.55f);
+        [Min(0f)] [SerializeField] float turbulence = 0.45f;
+        [Min(1f)] [SerializeField] float rainStretch = 28f;
+        [Min(1f)] [SerializeField] float viewDistance = 14f;
+
+        [Header("Fog")]
+        [SerializeField] bool overrideFog = true;
+        [SerializeField] Color fogColor = new Color(0.66f, 0.7f, 0.76f, 1f);
+        [SerializeField] Color fogNightColor = new Color(0.16f, 0.2f, 0.27f, 1f);
+        [Min(0f)] [SerializeField] float fogDensity = 0.09f;
+
+        [SerializeField, HideInInspector] WeatherKind appliedKind = WeatherKind.Snow;
+
+        public int Priority => priority;
+        public bool OverridesFog => overrideFog;
+        public float FogDensity => fogDensity;
+        public Vector3 Size => size;
+
+        void OnEnable()
+        {
+            WeatherSystem.Register(this);
+        }
+
+        void OnDisable()
+        {
+            WeatherSystem.Unregister(this);
+        }
+
+        void OnValidate()
+        {
+            size = Vector3.Max(size, new Vector3(0.1f, 0.1f, 0.1f));
+            blendDistance = Mathf.Max(0.01f, blendDistance);
+            viewDistance = Mathf.Max(1f, viewDistance);
+            rainStretch = Mathf.Max(1f, rainStretch);
+
+            if (appliedKind != kind)
+            {
+                appliedKind = kind;
+                ApplyKindPreset();
+            }
+        }
+
+        void ApplyKindPreset()
+        {
+            if (kind == WeatherKind.Rain)
+            {
+                particleCount = 5200;
+                particleRadius = 0.012f;
+                fallSpeed = 11f;
+                turbulence = 0.06f;
+                viewDistance = 16f;
+                precipitationColor = new Color(0.74f, 0.8f, 0.9f, 1f);
+                precipitationNightColor = new Color(0.22f, 0.27f, 0.38f, 1f);
+                return;
+            }
+
+            particleCount = 6000;
+            particleRadius = 0.04f;
+            fallSpeed = 1.4f;
+            turbulence = 0.45f;
+            viewDistance = 14f;
+            precipitationColor = new Color(0.93f, 0.96f, 1f, 1f);
+            precipitationNightColor = new Color(0.34f, 0.4f, 0.52f, 1f);
+        }
+
+        public float EvaluateWeight(Vector3 worldPosition)
+        {
+            var local = transform.InverseTransformPoint(worldPosition);
+            var half = size * 0.5f;
+            var inside = Mathf.Min(
+                half.x - Mathf.Abs(local.x),
+                Mathf.Min(half.y - Mathf.Abs(local.y), half.z - Mathf.Abs(local.z)));
+
+            return Mathf.Clamp01(inside / blendDistance);
+        }
+
+        public Color EvaluateFogColor(float nightFactor)
+        {
+            return Color.Lerp(fogColor, fogNightColor, nightFactor);
+        }
+
+        internal PrecipitationState BuildState(float weight, int capacity)
+        {
+            return new PrecipitationState
+            {
+                Density = Mathf.Clamp01((float)particleCount / Mathf.Max(1, capacity)) * weight,
+                Radius = particleRadius,
+                FallSpeed = fallSpeed,
+                Turbulence = turbulence,
+                Stretch = kind == WeatherKind.Rain ? rainStretch : 1f,
+                ViewDistance = viewDistance,
+                Wind = wind,
+                Color = precipitationColor,
+                NightColor = precipitationNightColor
+            };
+        }
+
+        void OnDrawGizmos()
+        {
+            Gizmos.matrix = transform.localToWorldMatrix;
+
+            Gizmos.color = kind == WeatherKind.Rain
+                ? new Color(0.35f, 0.6f, 1f, 0.7f)
+                : new Color(0.9f, 0.95f, 1f, 0.7f);
+            Gizmos.DrawWireCube(Vector3.zero, size);
+
+            var inner = Vector3.Max(size - Vector3.one * (blendDistance * 2f), Vector3.zero);
+            Gizmos.color = new Color(1f, 1f, 1f, 0.18f);
+            Gizmos.DrawWireCube(Vector3.zero, inner);
+        }
+    }
+}

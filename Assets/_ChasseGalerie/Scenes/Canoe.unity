@@ -1889,6 +1889,68 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &745198312
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 745198314}
+  - component: {fileID: 745198313}
+  m_Layer: 0
+  m_Name: GameObject
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &745198313
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 745198312}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac6ab1776c45bc7429cece9fc1df44af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ChasseGalerie.Rendering::ChasseGalerie.Rendering.WeatherVolume
+  kind: 0
+  priority: 0
+  size: {x: 122.7, y: 229.5, z: 147.5}
+  blendDistance: 4
+  particleCount: 6000
+  particleRadius: 0.04
+  precipitationColor: {r: 0.93, g: 0.96, b: 1, a: 1}
+  precipitationNightColor: {r: 0.34, g: 0.4, b: 0.52, a: 1}
+  fallSpeed: 1.4
+  wind: {x: 1.1, y: 0, z: 0.55}
+  turbulence: 0.45
+  rainStretch: 28
+  viewDistance: 14
+  overrideFog: 1
+  fogColor: {r: 0.66, g: 0.7, b: 0.76, a: 1}
+  fogNightColor: {r: 0.16, g: 0.2, b: 0.27, a: 1}
+  fogDensity: 0.09
+  appliedKind: 0
+--- !u!4 &745198314
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 745198312}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 87.2, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &750746951
 GameObject:
   m_ObjectHideFlags: 0
@@ -2797,6 +2859,13 @@ MonoBehaviour:
   lodNearDistance: 92
   lodMidDistance: 150
   lodFarDistance: 224
+  shadowDistance: 150
+  drawHorizon: 1
+  horizonOuterRadius: 1600
+  horizonAngularSegments: 192
+  horizonRadialSegments: 28
+  horizonDrop: 3
+  horizonBuildBudgetMs: 1
   pointsPerTile: 64
   clearTreesAroundBuildings: 1
   pointMeshDistance: 110
@@ -3762,7 +3831,20 @@ MonoBehaviour:
   maxStarIntensity: 1
   driveFog: 1
   fogDensity: 0.0022
+  nightCloudShadow: {r: 0.02, g: 0.025, b: 0.04, a: 1}
+  nightCloudLit: {r: 0.16, g: 0.19, b: 0.3, a: 1}
+  dayCloudShadow: {r: 0.42, g: 0.46, b: 0.54, a: 1}
+  dayCloudLit: {r: 1, g: 0.98, b: 0.94, a: 1}
+  sunsetCloudShadow: {r: 0.28, g: 0.16, b: 0.2, a: 1}
+  sunsetCloudLit: {r: 1, g: 0.55, b: 0.32, a: 1}
+  cloudCoverage: 0.7
+  cloudScatter: 1
+  windDirection: {x: 1, y: 0.35}
+  windSpeedPerHour: 0.01
+  windRotationDegreesPerHour: 1
   timeOfDay: 0
+  previewInEditor: 0
+  previewHoursPerSecond: 0.5
 --- !u!1 &1617711645
 GameObject:
   m_ObjectHideFlags: 0
@@ -4360,3 +4442,4 @@ SceneRoots:
   - {fileID: 750746952}
   - {fileID: 1617711648}
   - {fileID: 716342368}
+  - {fileID: 745198314}
