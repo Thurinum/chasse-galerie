@@ -27,7 +27,7 @@ namespace ChasseGalerie.Telemetry
             "oRsel,oRhx,oRhy,oRhz,oRvx,oRvy,oRvz,oRf,oRl,oRpx,oRpy,oRpz,oRex,oRey,oRez," +
             "thrust,steer,roll,actL,actR," +
             "levelTorque,alx,aly,alz," +
-            "liftInput,liftForce,rawL,rawR,replay," +
+            "liftInput,liftForce,rawL,rawR,rawLX,rawRX,rollInput,brake,pitchAngle,targetPitch,replay," +
             "sLgrab,sLpull,sLforce,sRgrab,sRpull,sRforce," +
             "selected,simulator";
 
@@ -211,6 +211,12 @@ namespace ChasseGalerie.Telemetry
             Append(_lift != null ? _lift.LastForce : 0f);
             Append(_lift != null ? _lift.RawLeft : 0f);
             Append(_lift != null ? _lift.RawRight : 0f);
+            Append(_lift != null ? _lift.RawLeftX : 0f);
+            Append(_lift != null ? _lift.RawRightX : 0f);
+            Append(_lift != null ? _lift.RollInput : 0f);
+            Append(_propulsion != null ? _propulsion.LastBrake : 0f);
+            Append(_attitude != null ? _attitude.PitchAngle : 0f);
+            Append(_attitude != null ? _attitude.TargetPitch : 0f);
             Append(_lift != null && _lift.ReplayInput.HasValue);
 
             AppendTether(_tetherL);
