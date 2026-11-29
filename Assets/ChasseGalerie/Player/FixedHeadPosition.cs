@@ -18,6 +18,16 @@ namespace ChasseGalerie
 
         Vector3 _trackedStart;
 
+        public void RecenterTracking()
+        {
+            if (!HasTrackedStart)
+                return;
+
+            _trackedStart = TrackedLocalPosition;
+            BodyOffset = Vector3.zero;
+            transform.localPosition = localPosition;
+        }
+
         void LateUpdate()
         {
             TrackedLocalPosition = transform.localPosition;

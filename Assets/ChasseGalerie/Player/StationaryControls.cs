@@ -117,7 +117,9 @@ namespace ChasseGalerie
             var boatYaw = Mathf.Atan2(flatBoat.x, flatBoat.z) * Mathf.Rad2Deg;
             var delta = Mathf.DeltaAngle(headYaw, boatYaw);
 
+            player.localPosition = _basePlayerPosition;
             player.rotation = Quaternion.Euler(0f, delta, 0f) * player.rotation;
+            head.RecenterTracking();
         }
     }
 }
