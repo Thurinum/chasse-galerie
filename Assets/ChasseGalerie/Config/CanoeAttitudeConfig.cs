@@ -1,0 +1,30 @@
+using SolarHarmony.Config;
+using UnityEngine;
+
+namespace ChasseGalerie
+{
+    [RegisterConfig("Canoe")]
+    public sealed class CanoeAttitudeConfig : ScriptableObject
+    {
+        [Tooltip("Angular resistance around the yaw axis.")]
+        [Min(0f)] public float YawDrag = 5f;
+
+        [Tooltip("Angular resistance around the pitch axis.")]
+        [Min(0f)] public float PitchDrag = 3.5f;
+
+        [Tooltip("Angular resistance around the roll axis.")]
+        [Min(0f)] public float RollDrag = 3.5f;
+
+        [Tooltip("Maximum angular speed of the canoe in radians per second.")]
+        [Min(0f)] public float MaxAngularSpeed = 1.5f;
+
+        [Tooltip("Seconds without lateral oar input before the boat starts righting itself.")]
+        [Min(0f)] public float RestabilizeDelay = 1.2f;
+
+        [Tooltip("Strength of the torque that rotates the boat back to Y up.")]
+        [Min(0f)] public float LevelSpring = 4f;
+
+        [Tooltip("Damping applied while the boat is righting itself.")]
+        [Min(0f)] public float LevelDamping = 3f;
+    }
+}

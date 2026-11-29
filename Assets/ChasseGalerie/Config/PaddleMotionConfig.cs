@@ -18,6 +18,15 @@ namespace ChasseGalerie
         [Tooltip("If the weaker oar is at least this fraction of the stronger one, both oars are considered working and steering is ignored.")]
         [Range(0f, 1f)] public float TurnTolerance = 0.25f;
 
+        [Tooltip("Time constant in seconds for the left and right activity envelopes.")]
+        [Min(0.01f)] public float ActivitySmoothing = 0.35f;
+
+        [Tooltip("Roll torque per meter per second of lateral hand motion.")]
+        [Min(0f)] public float RollGain = 200f;
+
+        [Tooltip("Minimum lateral hand speed before the oars start banking the boat.")]
+        [Min(0f)] public float RollDeadzone = 0.2f;
+
         [Tooltip("Desk preset: constant stroke grip in newtons per meter per second.")]
         [Min(0f)] public float DeskBladeGrip = 12000f;
 

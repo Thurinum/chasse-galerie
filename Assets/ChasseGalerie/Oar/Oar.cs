@@ -16,9 +16,7 @@ namespace ChasseGalerie
         [SerializeField] Transform bladeTip;
 
         ICanoeMotion _canoe;
-        ICanoePropulsion _propulsion;
         OarConfig _config;
-        PaddleMotionConfig _motion;
 
         Rigidbody _body;
         Vector3 _restLocalPosition;
@@ -35,17 +33,16 @@ namespace ChasseGalerie
         bool _hasTarget;
         bool _hasHandSample;
         bool _isGrabbed;
-
-        public float StrokeForce { get; private set; }
         IXRSelectInteractor _interactor;
 
+        public float ForwardSpeed { get; private set; }
+        public float LateralSpeed { get; private set; }
+
         [Inject]
-        void Construct(ICanoeMotion canoe, ICanoePropulsion propulsion, OarConfig config, PaddleMotionConfig motion)
+        void Construct(ICanoeMotion canoe, OarConfig config)
         {
             _canoe = canoe;
-            _propulsion = propulsion;
             _config = config;
-            _motion = motion;
         }
 
         void Awake()
@@ -116,6 +113,8 @@ namespace ChasseGalerie
             _hasSmoothedHand = false;
             _hasHandSample = false;
             _smoothedHandVelocity = Vector3.zero;
+            ForwardSpeed = 0f;
+            LateralSpeed = 0f;
         }
 
         void Update()
@@ -175,7 +174,8 @@ namespace ChasseGalerie
 
         void FixedUpdate()
         {
-            StrokeForce = 0f;
+            ForwardSpeed = 0f;
+            LateralSpeed = 0f;
 
             if (!_isGrabbed || _interactor == null)
             {
@@ -204,20 +204,8 @@ namespace ChasseGalerie
             var blend = 1f - Mathf.Exp(-_config.BladeVelocitySmoothing * deltaTime);
             _smoothedHandVelocity = Vector3.Lerp(_smoothedHandVelocity, handVelocity, blend);
 
-            var forward = canoe.forward;
-            var strokeSpeed = Vector3.Dot(_smoothedHandVelocity, forward) * _motion.StrokeGain;
-
-            if (strokeSpeed <= 0f)
-                return;
-
-            var magnitude = _motion.BladeGrip * strokeSpeed
-                + _motion.BladeDrag * strokeSpeed * strokeSpeed;
-            var force = forward * Mathf.Min(magnitude, _motion.MaxBladeForce);
-
-            StrokeForce = force.magnitude;
-
-            _canoe.ApplyForce(force, _canoe.Body.worldCenterOfMass);
-            _propulsion.Engage();
+            ForwardSpeed = Vector3.Dot(_smoothedHandVelocity, canoe.forward);
+            LateralSpeed = Vector3.Dot(_smoothedHandVelocity, canoe.right);
         }
 
         void UpdateTarget(Vector3 handLocal)

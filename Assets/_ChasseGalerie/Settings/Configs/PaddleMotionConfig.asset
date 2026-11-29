@@ -14,8 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: ChasseGalerie::ChasseGalerie.PaddleMotionConfig
   Preset: 0
   StrokeGain: 4.8
-  SteerArm: 0.35
+  SteerArm: 0.5
   TurnTolerance: 0.25
+  ActivitySmoothing: 0.35
+  RollGain: 200
+  RollDeadzone: 0.2
   DeskBladeGrip: 12000
   DeskBladeDrag: 120
   DeskMaxBladeForce: 40000

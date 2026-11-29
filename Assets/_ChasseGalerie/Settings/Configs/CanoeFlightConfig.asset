@@ -16,18 +16,6 @@ MonoBehaviour:
   CruiseSpeed: 18
   ForwardThrust: 8
   ForwardBrake: 4
-  ForwardDrag: 0.004
-  LateralDrag: 0.28
-  VerticalDrag: 0.18
-  YawDrag: 5
-  PitchDrag: 3.5
-  RollDrag: 3.5
-  BankPerYawRate: 0.35
-  MaxBank: 32
-  BankSpring: 18
-  BankDamping: 8
-  PitchPerClimbSpeed: 1.2
-  MaxPitch: 8
-  PitchSpring: 9
-  PitchDamping: 4.5
-  MaxAngularSpeed: 1.2
+  ForwardDrag: 0.0015
+  LateralDrag: 0.2
+  VerticalDrag: 0.12
