@@ -19,7 +19,7 @@ namespace ChasseGalerie.ProceduralTerrain
         [Header("Streaming")]
         public int seed = 20261128;
         public float tileSize = 64f;
-        [Range(1, 8)] public int ringRadius = 4;
+        [Min(1)] public int ringRadius = 4;
         [Range(1, 4)] public int tileCreationsPerFrame = 1;
         [Range(1, 4)] public int maxMeshBuildsInFlight = 3;
 
