@@ -169,7 +169,7 @@ namespace ChasseGalerie.Gameplay
             skyMaterial.SetVector(SunAzimuthId, sunAzimuthDirection);
             skyMaterial.SetColor(GroundId, ground);
             skyMaterial.SetColor(SunColorId, sunColor);
-            var moonLow = 1f - Mathf.SmoothStep(0f, 0.3f, Mathf.Abs(moonDirection.y));
+            var moonLow = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 0.3f, Mathf.Abs(moonDirection.y)));
             var moonDiscColor = Color.Lerp(moonTint, sunsetHorizon * 0.9f, moonLow * 0.7f);
 
             skyMaterial.SetColor(MoonColorId, moonDiscColor);

@@ -2862,9 +2862,9 @@ MonoBehaviour:
   shadowDistance: 150
   drawHorizon: 1
   horizonOuterRadius: 1600
-  horizonAngularSegments: 384
-  horizonRadialSegments: 36
-  horizonDrop: 0.6
+  horizonAngularSegments: 192
+  horizonRadialSegments: 28
+  horizonDrop: 3
   horizonBuildBudgetMs: 1
   pointsPerTile: 64
   clearTreesAroundBuildings: 1
