@@ -40,8 +40,6 @@ namespace ChasseGalerie.ProceduralTerrain
             _warpStrength = Mathf.Max(0f, warpStrength);
         }
 
-        public float BaseHeight => _baseHeight;
-        public float Amplitude => _amplitude;
         public float MinHeight => _baseHeight - _amplitude;
         public float MaxHeight => _baseHeight + _amplitude;
 

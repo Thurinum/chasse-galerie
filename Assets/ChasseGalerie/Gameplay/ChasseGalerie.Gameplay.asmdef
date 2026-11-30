@@ -4,6 +4,7 @@
     "references": [
         "ChasseGalerie",
         "ChasseGalerie.ProceduralTerrain",
+        "ChasseGalerie.Rendering",
         "CanoeSystem",
         "Zenject",
         "Unity.XR.Interaction.Toolkit",

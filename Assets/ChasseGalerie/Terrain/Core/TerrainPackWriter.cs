@@ -52,6 +52,7 @@ namespace ChasseGalerie.Terrain
             var compressed = Compress(payload);
             var store = compressed.Length < payload.Length ? compressed : payload;
             var offset = (int)_stream.Position;
+            if ((uint)offset > 0xFFFFFFFE) throw new System.InvalidOperationException("Terrain pack exceeds 4 GB.");
 
             _writer.Write(store);
             _directory.Add(new TerrainChunkInfo(key, flags, minHeight, maxHeight, offset, store.Length, payload.Length));

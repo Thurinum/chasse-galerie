@@ -34,6 +34,7 @@ Shader "ChasseGalerie/Procedural/Terrain Impostor"
             #pragma fragment ImpostorFragment
             #pragma multi_compile_instancing
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
+            #include "Assets/ChasseGalerie/Rendering/Runtime/Resources/GradientFog.hlsl"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
@@ -109,7 +110,8 @@ Shader "ChasseGalerie/Procedural/Terrain Impostor"
                 half3 color = sample.rgb * (ambient + direct) * _LightingScale;
                 half4 emission = SAMPLE_TEXTURE2D(_EmissionMap, sampler_EmissionMap, input.uv);
                 color += emission.rgb * emission.a;
-                color = MixFog(color, input.fogFactor);
+                float viewDepth = -TransformWorldToView(input.positionWS).z;
+                color = ApplyGradientFog(color, input.positionWS, GetWorldSpaceNormalizeViewDir(input.positionWS), viewDepth);
                 return half4(color, 1);
             }
             ENDHLSL

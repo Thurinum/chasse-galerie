@@ -40,7 +40,6 @@ namespace ChasseGalerie.Rendering
         public int Priority => priority;
         public bool OverridesFog => overrideFog;
         public float FogDensity => fogDensity;
-        public Vector3 Size => size;
 
         void OnEnable()
         {

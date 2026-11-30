@@ -65,11 +65,6 @@ namespace ChasseGalerie.ProceduralTerrain
             }
         }
 
-        public bool TryGetCell(Vector2Int coordinate, out TerrainPointCell cell)
-        {
-            return _cells.TryGetValue(coordinate, out cell);
-        }
-
         public void Clear()
         {
             for (var i = 0; i < _cellList.Count; i++)

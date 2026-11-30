@@ -20,6 +20,7 @@ namespace ChasseGalerie.ProceduralTerrain
             public TerrainTile Tile;
             public int Resolution;
             public int Version;
+            public Vector4 EdgeResolutions;
             public int VertexCount;
             public int IndexCount;
             public ComputeBuffer VertexBuffer;
@@ -43,7 +44,6 @@ namespace ChasseGalerie.ProceduralTerrain
         bool _disposed;
 
         public int InFlight { get; private set; }
-        public int Queued => _queued.Count;
 
         public TerrainMeshBuilder(ComputeShader shader, int maxInFlight)
         {
@@ -64,50 +64,13 @@ namespace ChasseGalerie.ProceduralTerrain
             if (tile.MeshBuildFailed || tile.BuildState != TerrainTileBuildState.Idle)
                 return;
 
-            if (tile.HasMesh && tile.MeshResolution == tile.DesiredMeshResolution)
+            if (tile.HasMesh && tile.MeshResolution == tile.DesiredMeshResolution &&
+                tile.MeshEdgeResolutions == tile.EdgeResolutions)
                 return;
 
             tile.BuildState = TerrainTileBuildState.Queued;
             _queued.Add(tile);
             _queue.Enqueue(tile);
-        }
-
-        public Mesh BuildSynchronous(TerrainTile tile, int resolution)
-        {
-            if (_shader == null || tile == null || tile.HeightMap == null)
-                return null;
-
-            resolution = Mathf.Clamp(resolution, 4, tile.HeightMap.Segments);
-            var side = resolution + 1;
-            var vertexCount = side * side + 4 * side;
-            var indexCount = resolution * resolution * 6 + 4 * resolution * 12;
-            var job = new BuildJob
-            {
-                Tile = tile,
-                Resolution = resolution,
-                Version = tile.Version,
-                VertexCount = vertexCount,
-                IndexCount = indexCount,
-                VertexBuffer = new ComputeBuffer(vertexCount, VertexStride, ComputeBufferType.Structured),
-                IndexBuffer = new ComputeBuffer(indexCount, 4, ComputeBufferType.Structured),
-                Vertices = new TerrainTessellationVertex[vertexCount],
-                Indices = new uint[indexCount]
-            };
-
-            try
-            {
-                Bind(job);
-                _shader.Dispatch(_vertexKernel, (vertexCount + 63) / 64, 1, 1);
-                _shader.Dispatch(_indexKernel, (indexCount + 63) / 64, 1, 1);
-                job.VertexBuffer.GetData(job.Vertices);
-                job.IndexBuffer.GetData(job.Indices);
-                return BuildMesh(job);
-            }
-            finally
-            {
-                job.VertexBuffer.Dispose();
-                job.IndexBuffer.Dispose();
-            }
         }
 
         public void Update()
@@ -120,17 +83,21 @@ namespace ChasseGalerie.ProceduralTerrain
                 var tile = _queue.Dequeue();
                 _queued.Remove(tile);
 
-                if (tile.IsDisposed || tile.HeightMap == null)
+                if (tile == null || tile.IsDisposed || tile.HeightMap == null)
                     continue;
 
                 var resolution = Mathf.Clamp(tile.DesiredMeshResolution, 4, tile.HeightMap.Segments);
-                if (tile.HasMesh && tile.MeshResolution == resolution)
+                if (tile.HasMesh && tile.MeshResolution == resolution &&
+                    tile.MeshEdgeResolutions == tile.EdgeResolutions)
                 {
                     tile.BuildState = TerrainTileBuildState.Idle;
                     continue;
                 }
 
-                StartBuild(tile, resolution);
+                if (Application.isPlaying)
+                    StartBuild(tile, resolution);
+                else
+                    BuildImmediate(tile, resolution);
             }
         }
 
@@ -146,6 +113,7 @@ namespace ChasseGalerie.ProceduralTerrain
                 Tile = tile,
                 Resolution = resolution,
                 Version = tile.Version,
+                EdgeResolutions = tile.EdgeResolutions,
                 VertexCount = vertexCount,
                 IndexCount = indexCount,
                 VertexBuffer = new ComputeBuffer(vertexCount, VertexStride, ComputeBufferType.Structured),
@@ -172,6 +140,7 @@ namespace ChasseGalerie.ProceduralTerrain
             _shader.SetInt("_HeightResolution", tile.HeightMap.Segments);
             _shader.SetFloat("_TileSize", tile.TileSize);
             _shader.SetFloat("_SkirtDepth", Mathf.Max(0.5f, tile.WorldBounds.size.x * 0.025f));
+            _shader.SetVector("_EdgeResolutions", job.EdgeResolutions);
             _shader.SetVector("_UVRotation", new Vector4(tile.Visuals.RotationCos, tile.Visuals.RotationSin, 0f, 0f));
             _shader.SetVector("_UVMirror", new Vector4(tile.Visuals.MirrorX, tile.Visuals.MirrorY, 0f, 0f));
             _shader.SetBuffer(_indexKernel, "_Indices", job.IndexBuffer);
@@ -223,7 +192,7 @@ namespace ChasseGalerie.ProceduralTerrain
             if (!_disposed && !job.Failed && !tile.IsDisposed && tile.Version == job.Version)
             {
                 var mesh = BuildMesh(job);
-                tile.AssignMesh(mesh, job.Resolution);
+                tile.AssignMesh(mesh, job.Resolution, job.EdgeResolutions);
             }
             else if (job.Failed && !tile.IsDisposed)
             {
@@ -233,7 +202,9 @@ namespace ChasseGalerie.ProceduralTerrain
 
             tile.BuildState = TerrainTileBuildState.Idle;
 
-            if (!_disposed && !job.Failed && !tile.IsDisposed && tile.DesiredMeshResolution != tile.MeshResolution)
+            if (!_disposed && !job.Failed && !tile.IsDisposed &&
+                (tile.DesiredMeshResolution != tile.MeshResolution ||
+                 tile.EdgeResolutions != tile.MeshEdgeResolutions))
                 Request(tile);
         }
 
@@ -256,6 +227,137 @@ namespace ChasseGalerie.ProceduralTerrain
             mesh.bounds = tile.LocalBounds;
             mesh.UploadMeshData(true);
             return mesh;
+        }
+
+        void BuildImmediate(TerrainTile tile, int resolution)
+        {
+            try
+            {
+                BuildImmediateCore(tile, resolution);
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogException(exception);
+            }
+        }
+
+        void BuildImmediateCore(TerrainTile tile, int resolution)
+        {
+            var heightMap = tile.HeightMap;
+            if (heightMap == null)
+            {
+                tile.BuildState = TerrainTileBuildState.Idle;
+                return;
+            }
+
+            var side = resolution + 1;
+            var step = tile.TileSize / resolution;
+            var vertices = new TerrainTessellationVertex[side * side];
+
+            for (var z = 0; z < side; z++)
+            {
+                for (var x = 0; x < side; x++)
+                {
+                    var localX = x * step;
+                    var localZ = z * step;
+                    var height = heightMap.SampleLocalHeight(localX, localZ);
+                    height = SnapEdgeHeight(heightMap, tile.EdgeResolutions, resolution, x, z, height);
+                    vertices[z * side + x] = new TerrainTessellationVertex
+                    {
+                        Position = new Vector3(localX, height, localZ),
+                        Normal = heightMap.SampleLocalNormal(localX, localZ),
+                        Tangent = new Vector4(1f, 0f, 0f, -1f),
+                        Uv = new Vector2((float)x / resolution, (float)z / resolution)
+                    };
+                }
+            }
+
+            var indices = new uint[resolution * resolution * 6];
+            var index = 0;
+
+            for (var z = 0; z < resolution; z++)
+            {
+                for (var x = 0; x < resolution; x++)
+                {
+                    var i0 = (uint)(z * side + x);
+                    var i1 = i0 + 1;
+                    var i2 = (uint)((z + 1) * side + x);
+                    var i3 = i2 + 1;
+
+                    indices[index++] = i0;
+                    indices[index++] = i2;
+                    indices[index++] = i1;
+                    indices[index++] = i1;
+                    indices[index++] = i2;
+                    indices[index++] = i3;
+                }
+            }
+
+            var job = new BuildJob
+            {
+                Tile = tile,
+                Resolution = resolution,
+                Version = tile.Version,
+                EdgeResolutions = tile.EdgeResolutions,
+                VertexCount = vertices.Length,
+                IndexCount = indices.Length,
+                Vertices = vertices,
+                Indices = indices
+            };
+
+            tile.AssignMesh(BuildMesh(job), resolution, job.EdgeResolutions);
+            tile.BuildState = TerrainTileBuildState.Idle;
+        }
+
+        static float SnapEdgeHeight(
+            TerrainHeightMap heightMap,
+            Vector4 edgeResolutions,
+            int resolution,
+            int x,
+            int z,
+            float height)
+        {
+            if (x == 0)
+                height = SnapEdge(heightMap, z, resolution, (int)edgeResolutions.x, true, 0f, height);
+            if (x == resolution)
+                height = SnapEdge(heightMap, z, resolution, (int)edgeResolutions.y, true, resolution, height);
+            if (z == 0)
+                height = SnapEdge(heightMap, x, resolution, (int)edgeResolutions.z, false, 0f, height);
+            if (z == resolution)
+                height = SnapEdge(heightMap, x, resolution, (int)edgeResolutions.w, false, resolution, height);
+            return height;
+        }
+
+        static float SnapEdge(
+            TerrainHeightMap heightMap,
+            int along,
+            int resolution,
+            int neighborResolution,
+            bool alongZ,
+            float fixedGrid,
+            float height)
+        {
+            if (neighborResolution <= 0 || neighborResolution >= resolution || resolution % neighborResolution != 0)
+                return height;
+
+            var ratio = resolution / neighborResolution;
+            var a0 = (along / ratio) * ratio;
+            var a1 = Mathf.Min(a0 + ratio, resolution);
+            if (a1 <= a0)
+                return height;
+
+            var t = (along - a0) / (float)ratio;
+            var step = heightMap.TileSize / resolution;
+            var fixedLocal = fixedGrid * step;
+            var local0 = a0 * step;
+            var local1 = a1 * step;
+            var h0 = alongZ
+                ? heightMap.SampleLocalHeight(fixedLocal, local0)
+                : heightMap.SampleLocalHeight(local0, fixedLocal);
+            var h1 = alongZ
+                ? heightMap.SampleLocalHeight(fixedLocal, local1)
+                : heightMap.SampleLocalHeight(local1, fixedLocal);
+            return Mathf.Lerp(h0, h1, t);
         }
 
         public void Dispose()

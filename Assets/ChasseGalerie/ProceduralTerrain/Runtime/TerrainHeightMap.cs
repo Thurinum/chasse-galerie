@@ -14,6 +14,7 @@ namespace ChasseGalerie.ProceduralTerrain
         Texture2D _texture;
 
         public int Segments => _segments;
+        public float TileSize => _tileSize;
         public float MinHeight { get; private set; }
         public float MaxHeight { get; private set; }
         public Texture2D Texture => _texture;

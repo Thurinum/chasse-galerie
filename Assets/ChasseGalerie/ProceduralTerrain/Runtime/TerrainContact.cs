@@ -29,8 +29,6 @@ namespace ChasseGalerie.ProceduralTerrain
             TerrainNormal = terrainNormal;
             TileCoordinate = tileCoordinate;
         }
-
-        public bool IsPenetrating => Penetration > 0f;
     }
 
     public interface ITerrainContactHandler

@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Rendering;
+using ChasseGalerie.Rendering;
 
 namespace ChasseGalerie.Gameplay
 {
@@ -46,7 +47,9 @@ namespace ChasseGalerie.Gameplay
 
         [Header("Fog")]
         [SerializeField] private bool driveFog = true;
-        [SerializeField] private float fogDensity = 0.0022f;
+        [SerializeField] private float fogDensity = 0.0015f;
+        [SerializeField] private float fogBaseHeight;
+        [SerializeField] private float fogHeightFalloff = 0.012f;
 
         [Header("Clouds")]
         [SerializeField] private Color nightCloudShadow = new(0.02f, 0.025f, 0.04f);
@@ -75,9 +78,6 @@ namespace ChasseGalerie.Gameplay
         private static readonly int HorizonId = Shader.PropertyToID("_HorizonColor");
         private static readonly int HorizonOppositeId = Shader.PropertyToID("_HorizonOppositeColor");
         private static readonly int SunAzimuthId = Shader.PropertyToID("_SunAzimuth");
-        private static readonly int FogSunColorId = Shader.PropertyToID("_AtmosphereFogSunColor");
-        private static readonly int FogOppositeColorId = Shader.PropertyToID("_AtmosphereFogOppositeColor");
-        private static readonly int FogSunAzimuthId = Shader.PropertyToID("_AtmosphereFogSunAzimuth");
         private static readonly int GroundId = Shader.PropertyToID("_GroundColor");
         private static readonly int SunColorId = Shader.PropertyToID("_SunColor");
         private static readonly int MoonColorId = Shader.PropertyToID("_MoonColor");
@@ -95,8 +95,6 @@ namespace ChasseGalerie.Gameplay
         private static readonly int CloudRotationId = Shader.PropertyToID("_CloudRotation");
 
         private float _cloudPhase;
-
-        public float TimeOfDay => timeOfDay;
 
         private void Awake()
         {
@@ -148,7 +146,7 @@ namespace ChasseGalerie.Gameplay
 
             var altitude = sunDirection.y;
             var day = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.02f, 0.22f, altitude));
-            var dusk = 1f - Mathf.Clamp01(Mathf.Abs(altitude) / 0.24f);
+            var dusk = Mathf.Clamp01(1f - (Mathf.Abs(altitude) - 0.02f) / 0.12f);
             var night = 1f - Mathf.InverseLerp(-0.16f, 0.02f, altitude);
 
             var zenith = Color.Lerp(Color.Lerp(nightZenith, dayZenith, day), sunsetZenith, dusk * 0.75f);
@@ -215,18 +213,15 @@ namespace ChasseGalerie.Gameplay
             RenderSettings.ambientEquatorColor = horizon;
             RenderSettings.ambientGroundColor = ground;
             RenderSettings.reflectionIntensity = 0f;
+            RenderSettings.fog = false;
 
-            Shader.SetGlobalColor(FogSunColorId, horizon);
-            Shader.SetGlobalColor(FogOppositeColorId, horizonOpposite);
-            Shader.SetGlobalVector(FogSunAzimuthId, sunAzimuthDirection);
-
-            if (!driveFog)
-                return;
-
-            RenderSettings.fog = true;
-            RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogColor = Color.Lerp(horizon, horizonOpposite, 0.45f);
-            RenderSettings.fogDensity = fogDensity;
+            GradientFog.SetSky(
+                horizon,
+                horizonOpposite,
+                new Vector2(sunAzimuthDirection.x, sunAzimuthDirection.y),
+                driveFog ? fogDensity : 0f,
+                fogBaseHeight,
+                fogHeightFalloff);
         }
     }
 }

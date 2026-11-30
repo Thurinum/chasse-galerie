@@ -82,7 +82,7 @@ namespace ChasseGalerie.Terrain.EditorTools
             EnsureMap();
             if (_map == null) return;
 
-            var worldSize = pack.WorldSizeMetres;
+            var worldSize = pack.SizeMetres;
             var rect = new Rect(
                 area.center.x - worldSize.x * _scale * 0.5f,
                 area.center.y - worldSize.y * _scale * 0.5f,
@@ -194,8 +194,8 @@ namespace ChasseGalerie.Terrain.EditorTools
         {
             if (pack == null || !pack.IsLoaded) return;
 
-            var size = pack.WorldSizeMetres;
-            var origin = pack.WorldOrigin;
+            var size = pack.SizeMetres;
+            var origin = pack.Origin;
             var min = new Vector2(float.PositiveInfinity, float.PositiveInfinity);
             var max = new Vector2(float.NegativeInfinity, float.NegativeInfinity);
             var found = false;
@@ -233,8 +233,8 @@ namespace ChasseGalerie.Terrain.EditorTools
 
         Vector2 WorldToScreen(Vector2 worldPosition, Rect mapRect)
         {
-            var size = pack.WorldSizeMetres;
-            var origin = pack.WorldOrigin;
+            var size = pack.SizeMetres;
+            var origin = pack.Origin;
             var u = (worldPosition.x - origin.x) / size.x;
             var v = (worldPosition.y - origin.y) / size.y;
             return new Vector2(mapRect.x + u * mapRect.width, mapRect.yMax - v * mapRect.height);
@@ -251,7 +251,7 @@ namespace ChasseGalerie.Terrain.EditorTools
         {
             if (_map != null && _mapSource == pack && _mapPixelsPerChunk == pixelsPerChunk) return;
             ResetMap();
-            _map = BuildMap(pack, Mathf.Clamp(pixelsPerChunk, 2, 32));
+            _map = TerrainMapBaker.TryLoad() ?? BuildMap(pack, Mathf.Clamp(pixelsPerChunk, 2, 32));
             _mapSource = pack;
             _mapPixelsPerChunk = pixelsPerChunk;
         }
@@ -268,8 +268,8 @@ namespace ChasseGalerie.Terrain.EditorTools
             source.EnsureLoaded();
 
             var chunkSize = source.ChunkSizeMetres;
-            var size = source.WorldSizeMetres;
-            var origin = source.WorldOrigin;
+            var size = source.SizeMetres;
+            var origin = source.Origin;
             var width = Mathf.Max(2, Mathf.RoundToInt(size.x / chunkSize * pixelsPerChunk));
             var height = Mathf.Max(2, Mathf.RoundToInt(size.y / chunkSize * pixelsPerChunk));
             var step = size.x / width;

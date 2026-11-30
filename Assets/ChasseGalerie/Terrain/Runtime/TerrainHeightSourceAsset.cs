@@ -6,6 +6,6 @@ namespace ChasseGalerie.Terrain
     {
         public abstract float MinHeight { get; }
         public abstract float MaxHeight { get; }
-        public abstract float SampleHeight(float worldX, float worldZ);
+        public abstract float SampleHeight(float x, float z);
     }
 }

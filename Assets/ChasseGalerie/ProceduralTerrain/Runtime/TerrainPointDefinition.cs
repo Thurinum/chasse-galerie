@@ -53,58 +53,6 @@ namespace ChasseGalerie.ProceduralTerrain
             impostorEmissionTexture = texture;
         }
 
-        public void SetLightAttachments(IEnumerable<TerrainPointLightAttachment> attachments)
-        {
-            lightAttachments.Clear();
-            if (attachments == null)
-                return;
-
-            foreach (var attachment in attachments)
-                lightAttachments.Add(attachment);
-        }
-
-        public void AddLightAttachment(TerrainPointLightAttachment attachment)
-        {
-            lightAttachments.Add(attachment);
-        }
-
-        public void Configure(
-            TerrainPointType pointType,
-            Mesh pointMesh,
-            Material pointMaterial,
-            float minUniform,
-            float maxUniform,
-            float weight)
-        {
-            Configure(
-                pointType,
-                pointMesh,
-                pointMaterial,
-                Vector3.one * minUniform,
-                Vector3.one * maxUniform,
-                weight,
-                true);
-        }
-
-        public void Configure(
-            TerrainPointType pointType,
-            Mesh pointMesh,
-            Material pointMaterial,
-            Vector3 minimumScale,
-            Vector3 maximumScale,
-            float weight,
-            bool allowRandomSpawn)
-        {
-            type = pointType;
-            mesh = pointMesh;
-            material = pointMaterial;
-            minScale = SanitizeMinimum(minimumScale);
-            maxScale = SanitizeMaximum(minScale, maximumScale);
-            spawnWeight = Mathf.Max(0f, weight);
-            randomSpawn = allowRandomSpawn;
-            axisScaleMigrated = true;
-        }
-
         public Vector2 GetMeshFootprint()
         {
             if (mesh == null)

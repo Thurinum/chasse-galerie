@@ -136,11 +136,13 @@ namespace ChasseGalerie.Rendering
             _fogColor.a = 1f;
             _fogDensity = Mathf.Lerp(_fogDensity, fogDensityTarget, smoothing);
             _nightFactor = Mathf.Lerp(_nightFactor, nightFactor, smoothing);
-            _skyFog = Mathf.Lerp(_skyFog, hasFog ? Mathf.Clamp01(_fogDensity * 10f) : 0f, smoothing);
+            _skyFog = Mathf.Lerp(_skyFog, hasFog ? Mathf.Clamp01(_fogDensity * 4f) : 0f, smoothing);
 
-            GradientFog.SetWeather(_fogColor, 1f + _skyFog * 6f, _skyFog);
+            var fogTint = Color.Lerp(GradientFog.SkyColor, GradientFog.SkyOppositeColor, 0.5f) * _fogColor;
+            fogTint.a = 1f;
 
-            Shader.SetGlobalColor(SkyFogColorId, _fogColor);
+            GradientFog.SetWeather(fogTint, 1f + _skyFog * 6f, _skyFog);
+            Shader.SetGlobalColor(SkyFogColorId, GradientFog.ToShaderColor(fogTint));
             Shader.SetGlobalFloat(SkyFogId, _skyFog);
 
             _precipitation?.Render(_state, _nightFactor, cameraPosition);

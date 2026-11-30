@@ -20,6 +20,7 @@ float _TileSize;
 float _SkirtDepth;
 float2 _UVRotation;
 float2 _UVMirror;
+float4 _EdgeResolutions;
 
 uint GridVertexCount()
 {
@@ -59,15 +60,54 @@ float3 SampleNormal(int gridX, int gridZ)
     return normalize(float3(left - right, cell * 2.0f, down - up));
 }
 
+float HeightAtUv(float2 uv)
+{
+    int hx = (int)round(uv.x * (float)_HeightResolution);
+    int hz = (int)round(uv.y * (float)_HeightResolution);
+    return LoadHeight(hx, hz);
+}
+
+float SnapAlong(uint along, uint resolution, float neighborResolution, float2 fixedUv, bool alongV, float height)
+{
+    int neighbor = (int)neighborResolution;
+    if (neighbor <= 0 || neighbor >= (int)resolution || (int)resolution % neighbor != 0)
+        return height;
+
+    int ratio = (int)resolution / neighbor;
+    int a0 = ((int)along / ratio) * ratio;
+    int a1 = min(a0 + ratio, (int)resolution);
+    if (a1 <= a0)
+        return height;
+
+    float t = (float)((int)along - a0) / (float)ratio;
+    float inv = 1.0f / (float)resolution;
+    float2 uv0 = alongV ? float2(fixedUv.x, (float)a0 * inv) : float2((float)a0 * inv, fixedUv.y);
+    float2 uv1 = alongV ? float2(fixedUv.x, (float)a1 * inv) : float2((float)a1 * inv, fixedUv.y);
+    return lerp(HeightAtUv(uv0), HeightAtUv(uv1), t);
+}
+
+float SnapEdgeHeight(uint gx, uint gz, float height)
+{
+    uint resolution = _VertexResolution;
+    if (gx == 0u)
+        height = SnapAlong(gz, resolution, _EdgeResolutions.x, float2(0.0f, 0.0f), true, height);
+    if (gx == resolution)
+        height = SnapAlong(gz, resolution, _EdgeResolutions.y, float2(1.0f, 0.0f), true, height);
+    if (gz == 0u)
+        height = SnapAlong(gx, resolution, _EdgeResolutions.z, float2(0.0f, 0.0f), false, height);
+    if (gz == resolution)
+        height = SnapAlong(gx, resolution, _EdgeResolutions.w, float2(0.0f, 1.0f), false, height);
+    return height;
+}
+
 void ComputeGridVertex(uint gx, uint gz, out TerrainVertex vertex, out float3 position)
 {
     uint side = _VertexResolution + 1u;
     float2 uv = float2((float)gx, (float)gz) / (float)_VertexResolution;
     float2 transformedUv = TransformUv(uv);
 
-    int hx = (int)round(uv.x * (float)_HeightResolution);
-    int hz = (int)round(uv.y * (float)_HeightResolution);
-    float height = LoadHeight(hx, hz);
+    float height = HeightAtUv(uv);
+    height = SnapEdgeHeight(gx, gz, height);
 
     position = float3(uv.x * _TileSize, height, uv.y * _TileSize);
     float3 normal = SampleNormal((int)gx, (int)gz);

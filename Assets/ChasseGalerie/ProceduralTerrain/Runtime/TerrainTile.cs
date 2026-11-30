@@ -28,6 +28,8 @@ namespace ChasseGalerie.ProceduralTerrain
         public TerrainTileVisuals Visuals;
         public int DesiredMeshResolution;
         public int MeshResolution;
+        public Vector4 EdgeResolutions;
+        public Vector4 MeshEdgeResolutions;
         public TerrainTileBuildState BuildState;
         public bool MeshBuildFailed;
         public bool IsDisposed;
@@ -50,10 +52,6 @@ namespace ChasseGalerie.ProceduralTerrain
             };
 
             tile.GameObject = new GameObject($"Terrain Tile {coordinate.x},{coordinate.y}");
-
-            if (!Application.isPlaying)
-                tile.GameObject.hideFlags = HideFlags.DontSave;
-
             tile.GameObject.transform.SetParent(parent, false);
             tile.GameObject.transform.position = tile.Origin;
             tile.MeshFilter = tile.GameObject.AddComponent<MeshFilter>();
@@ -87,7 +85,7 @@ namespace ChasseGalerie.ProceduralTerrain
             PointGrid = grid;
         }
 
-        public void AssignMesh(Mesh mesh, int resolution)
+        public void AssignMesh(Mesh mesh, int resolution, Vector4 edgeResolutions)
         {
             if (IsDisposed)
             {
@@ -99,6 +97,7 @@ namespace ChasseGalerie.ProceduralTerrain
             var previous = Mesh;
             Mesh = mesh;
             MeshResolution = resolution;
+            MeshEdgeResolutions = edgeResolutions;
             MeshFilter.sharedMesh = mesh;
             MeshRenderer.enabled = IsVisible;
 

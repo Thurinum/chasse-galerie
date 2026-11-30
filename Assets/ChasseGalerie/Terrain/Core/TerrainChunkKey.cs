@@ -15,6 +15,19 @@ namespace ChasseGalerie.Terrain
         public int Z { get; }
         public int Level { get; }
 
+        public static TerrainChunkKey At(float x, float z, int chunkSizeMetres, int level)
+        {
+            return new TerrainChunkKey(
+                (int)Math.Floor(x / chunkSizeMetres),
+                (int)Math.Floor(z / chunkSizeMetres),
+                level);
+        }
+
+        public static TerrainChunkKey At(float x, float z, int chunkSizeMetres)
+        {
+            return At(x, z, chunkSizeMetres, 0);
+        }
+
         public bool Equals(TerrainChunkKey other)
         {
             return X == other.X && Z == other.Z && Level == other.Level;

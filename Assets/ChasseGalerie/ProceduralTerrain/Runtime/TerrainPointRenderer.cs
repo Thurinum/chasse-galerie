@@ -31,11 +31,6 @@ namespace ChasseGalerie.ProceduralTerrain
         readonly float _pointLightDistanceSq;
         Mesh _impostorQuad;
 
-        public int VisibleNearInstances { get; private set; }
-        public int VisibleImpostorInstances { get; private set; }
-        public int BatchCount { get; private set; }
-        public int ActivePointLights { get; private set; }
-
         public TerrainPointRenderer(Shader impostorShader, int layer, int maxPointLights, float pointLightDistance)
         {
             _impostorShader = impostorShader;
@@ -47,10 +42,6 @@ namespace ChasseGalerie.ProceduralTerrain
 
         public void Render(Camera camera, Plane[] planes, IReadOnlyList<TerrainTile> tiles, float meshRenderDistance)
         {
-            VisibleNearInstances = 0;
-            VisibleImpostorInstances = 0;
-            BatchCount = 0;
-            ActivePointLights = 0;
             _litPoints.Clear();
 
             if (camera == null)
@@ -154,8 +145,6 @@ namespace ChasseGalerie.ProceduralTerrain
                             batch.NearMatrices,
                             batch.NearMatrices.Count,
                             0);
-                        VisibleNearInstances += batch.NearMatrices.Count;
-                        BatchCount++;
                     }
                 }
 
@@ -179,8 +168,6 @@ namespace ChasseGalerie.ProceduralTerrain
                             batch.ImpostorMatrices,
                             batch.ImpostorMatrices.Count,
                             0);
-                        VisibleImpostorInstances += batch.ImpostorMatrices.Count;
-                        BatchCount++;
                     }
                 }
             }
@@ -209,7 +196,6 @@ namespace ChasseGalerie.ProceduralTerrain
             }
 
             _lightPool.End();
-            ActivePointLights = _litPoints.Count;
         }
 
         DefinitionBatch GetBatch(TerrainPointDefinition definition)

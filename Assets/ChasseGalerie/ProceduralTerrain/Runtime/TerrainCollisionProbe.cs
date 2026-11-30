@@ -27,8 +27,6 @@ namespace ChasseGalerie.ProceduralTerrain
         float _nextQueryTime;
 
         public bool IsTouching { get; private set; }
-        public int ActiveContactCount { get; private set; }
-        public int PointCount => localPoints != null ? localPoints.Length : 0;
 
         void Awake()
         {
@@ -99,7 +97,6 @@ namespace ChasseGalerie.ProceduralTerrain
             EnsureBuffers();
             var matrix = transform.localToWorldMatrix;
             var touchingAny = false;
-            var activeContacts = 0;
 
             for (var i = 0; i < localPoints.Length; i++)
             {
@@ -112,7 +109,6 @@ namespace ChasseGalerie.ProceduralTerrain
                 if (inside)
                 {
                     touchingAny = true;
-                    activeContacts++;
 
                     if (!wasInside)
                     {
@@ -151,7 +147,6 @@ namespace ChasseGalerie.ProceduralTerrain
             }
 
             IsTouching = touchingAny;
-            ActiveContactCount = activeContacts;
         }
 
         void RaiseEntered(in TerrainContact contact)
@@ -190,7 +185,6 @@ namespace ChasseGalerie.ProceduralTerrain
                 Array.Clear(_inside, 0, _inside.Length);
 
             IsTouching = false;
-            ActiveContactCount = 0;
         }
 
         void OnDrawGizmosSelected()

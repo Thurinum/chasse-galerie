@@ -16,11 +16,6 @@ namespace ChasseGalerie.ProceduralTerrain
             TileCoordinate = tileCoordinate;
             FromResidentTile = fromResidentTile;
         }
-
-        public bool IsBelow(float worldY)
-        {
-            return worldY <= Height;
-        }
     }
 
     public struct TerrainSurfaceSampler

@@ -7,11 +7,11 @@ namespace ChasseGalerie.Terrain
     [CreateAssetMenu(menuName = "Chasse Galerie/Terrain/Terrain Pack", fileName = "Terrain Pack")]
     public sealed class TerrainPack : TerrainHeightSourceAsset
     {
-        [Tooltip("Pack asset produced by the heightmap baker.")]
+        [Tooltip("Pack asset produced by the geotiff importer.")]
         [SerializeField] TextAsset pack;
 
-        [Tooltip("Game position of the pack's south-west corner, in metres.")]
-        [SerializeField] Vector2 worldOrigin;
+        [Tooltip("Offset of the pack origin inside the terrain root frame, in metres.")]
+        [SerializeField] Vector2 origin;
 
         [Tooltip("Vertical shift applied to every sample, in metres.")]
         [SerializeField] float elevationOffset;
@@ -35,9 +35,12 @@ namespace ChasseGalerie.Terrain
 
         public bool IsLoaded { get { return _reader != null; } }
         public int ChunkCount { get { return _reader != null ? _reader.ChunkCount : 0; } }
-        public int ResidentChunkCount { get { return _resident.Count; } }
-        public Vector2 WorldOrigin { get { return worldOrigin; } }
         public int ChunkSizeMetres { get { return _reader != null ? _reader.ChunkSizeMetres : 0; } }
+        public int ResidentChunkCount { get { return _resident.Count; } }
+
+        public Vector2 Origin { get { return origin; } }
+        public Vector2Int ChunkCounts { get { return _reader == null ? Vector2Int.zero : new Vector2Int(_reader.ChunksX, _reader.ChunksZ); } }
+        public Vector2 SizeMetres { get { return new Vector2(ChunkCounts.x, ChunkCounts.y) * ChunkSizeMetres; } }
 
         public float Coverage
         {
@@ -49,61 +52,75 @@ namespace ChasseGalerie.Terrain
             }
         }
 
-        public Vector2 WorldSizeMetres
-        {
-            get
-            {
-                if (_reader == null) return Vector2.zero;
-                return new Vector2(_reader.ChunksX * _reader.ChunkSizeMetres, _reader.ChunksZ * _reader.ChunkSizeMetres);
-            }
-        }
-
         public void EnsureLoaded()
         {
             EnsureOpen();
         }
 
-        public bool HasChunkAt(float worldX, float worldZ)
+        public bool HasChunk(TerrainChunkKey key)
         {
-            if (!EnsureOpen()) return false;
-
-            var localX = worldX - worldOrigin.x;
-            var localZ = worldZ - worldOrigin.y;
-            if (localX < 0f || localZ < 0f) return false;
-
-            var chunkX = (int)(localX / _reader.ChunkSizeMetres);
-            var chunkZ = (int)(localZ / _reader.ChunkSizeMetres);
-            return _reader.TryGetInfo(new TerrainChunkKey(chunkX, chunkZ, 0), out _);
+            return EnsureOpen() && _reader.TryGetInfo(key, out _);
         }
 
-        public override float SampleHeight(float worldX, float worldZ)
+        public bool HasChunkAt(float x, float z)
+        {
+            return HasChunk(TerrainChunkKey.At(x - origin.x, z - origin.y, ChunkSizeMetres));
+        }
+
+        public override float SampleHeight(float x, float z)
         {
             if (!EnsureOpen()) return elevationOffset + fallbackHeight;
 
-            var localX = worldX - worldOrigin.x;
-            var localZ = worldZ - worldOrigin.y;
+            var localX = x - origin.x;
+            var localZ = z - origin.y;
             var spanX = _reader.ChunksX * _reader.ChunkSizeMetres;
             var spanZ = _reader.ChunksZ * _reader.ChunkSizeMetres;
 
             if (localX < 0f || localZ < 0f || localX > spanX || localZ > spanZ) return elevationOffset + fallbackHeight;
 
-            var chunkX = Mathf.Min((int)(localX / _reader.ChunkSizeMetres), _reader.ChunksX - 1);
-            var chunkZ = Mathf.Min((int)(localZ / _reader.ChunkSizeMetres), _reader.ChunksZ - 1);
-            var chunk = GetChunk(chunkX, chunkZ);
-            if (chunk == null) return elevationOffset + fallbackHeight;
+            var texelX = localX / _reader.MeterPerTexel;
+            var texelZ = localZ / _reader.MeterPerTexel;
+            var x0 = Mathf.FloorToInt(texelX);
+            var z0 = Mathf.FloorToInt(texelZ);
+            var fx = texelX - x0;
+            var fz = texelZ - z0;
 
-            var chunkOriginX = chunkX * _reader.ChunkSizeMetres;
-            var chunkOriginZ = chunkZ * _reader.ChunkSizeMetres;
-            var height = chunk.SampleHeight(localX - chunkOriginX, localZ - chunkOriginZ);
+            var h00 = SampleGlobalTexel(x0, z0);
+            var h10 = SampleGlobalTexel(x0 + 1, z0);
+            var h01 = SampleGlobalTexel(x0, z0 + 1);
+            var h11 = SampleGlobalTexel(x0 + 1, z0 + 1);
+
+            var height = Mathf.Lerp(
+                Mathf.Lerp(h00, h10, fx),
+                Mathf.Lerp(h01, h11, fx),
+                fz);
 
             return height + elevationOffset;
+        }
+
+        float SampleGlobalTexel(int texelX, int texelZ)
+        {
+            if (texelX < 0 || texelZ < 0)
+                return fallbackHeight;
+
+            var chunkX = texelX / _reader.TexelsPerChunk;
+            var chunkZ = texelZ / _reader.TexelsPerChunk;
+            if (chunkX >= _reader.ChunksX || chunkZ >= _reader.ChunksZ)
+                return fallbackHeight;
+
+            var chunk = GetChunk(chunkX, chunkZ);
+            if (chunk == null)
+                return fallbackHeight;
+
+            return chunk.HeightAt(
+                texelX - chunkX * _reader.TexelsPerChunk,
+                texelZ - chunkZ * _reader.TexelsPerChunk);
         }
 
         HeightChunk GetChunk(int chunkX, int chunkZ)
         {
             var key = new TerrainChunkKey(chunkX, chunkZ, 0);
             if (_resident.TryGetValue(key, out var cached)) return cached;
-
             if (!_reader.TryGetInfo(key, out var info)) return null;
 
             var payload = _reader.ReadPayload(info);
@@ -111,7 +128,6 @@ namespace ChasseGalerie.Terrain
 
             _resident[key] = chunk;
             _loadOrder.Enqueue(key);
-
             while (_resident.Count > residentChunks) _resident.Remove(_loadOrder.Dequeue());
 
             return chunk;

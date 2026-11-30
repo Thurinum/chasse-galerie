@@ -54,7 +54,6 @@ namespace ChasseGalerie.ProceduralTerrain
         [SerializeField] List<TerrainPointDefinition> definitions = new List<TerrainPointDefinition>();
         [SerializeField] List<TerrainPointTypeRule> typeRules = new List<TerrainPointTypeRule>();
 
-        public IReadOnlyList<TerrainPointDefinition> Definitions => definitions;
         public IReadOnlyList<TerrainPointTypeRule> TypeRules => typeRules;
         public int DefinitionCount => definitions.Count;
 
@@ -75,23 +74,6 @@ namespace ChasseGalerie.ProceduralTerrain
             }
 
             rule = TerrainPointTypeRule.CreateDefault(type);
-            return false;
-        }
-
-        public float GetBaseProbability(TerrainPointType type)
-        {
-            return TryGetRule(type, out var rule) ? Mathf.Max(0f, rule.baseProbability) : 0f;
-        }
-
-        public bool HasDefinition(TerrainPointType type)
-        {
-            for (var i = 0; i < definitions.Count; i++)
-            {
-                var definition = definitions[i];
-                if (definition != null && definition.Type == type && definition.Mesh != null)
-                    return true;
-            }
-
             return false;
         }
 
@@ -155,31 +137,6 @@ namespace ChasseGalerie.ProceduralTerrain
                 if (!found)
                     typeRules.Add(TerrainPointTypeRule.CreateDefault(type));
             }
-        }
-
-        public void AddDefinition(TerrainPointDefinition definition)
-        {
-            if (definition != null && !definitions.Contains(definition))
-                definitions.Add(definition);
-        }
-
-        public void SetTypeRule(TerrainPointTypeRule rule)
-        {
-            for (var i = 0; i < typeRules.Count; i++)
-            {
-                if (typeRules[i].type != rule.type)
-                    continue;
-
-                typeRules[i] = rule;
-                return;
-            }
-
-            typeRules.Add(rule);
-        }
-
-        public void ClearDefinitions()
-        {
-            definitions.Clear();
         }
 
         void OnValidate()
