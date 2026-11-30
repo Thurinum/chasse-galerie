@@ -15,7 +15,7 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
 
             using (new EditorGUI.DisabledScope(EditorApplication.isPlaying))
             {
-                if (GUILayout.Button("Generate Preview Around Viewer"))
+                if (GUILayout.Button("Generate Preview Around Play Camera"))
                     TerrainEditorPreviewBuilder.Generate((ProceduralTerrainWorld)target);
 
                 if (GUILayout.Button("Clear Preview"))
@@ -23,7 +23,7 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
             }
 
             EditorGUILayout.HelpBox(
-                "Preview objects are generated as unsaved editor-only scene objects around the viewer or Main Camera. They are cleared automatically when entering Play Mode.",
+                "Builds the runtime ring once around the play mode camera (world viewer), using the same height maps, LOD and points as play mode. Nothing is saved into the scene, and the preview clears when entering Play Mode.",
                 MessageType.Info);
         }
     }

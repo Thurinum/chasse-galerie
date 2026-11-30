@@ -327,21 +327,32 @@ namespace ChasseGalerie.ProceduralTerrain
             {
                 var batch = _batchList[i];
                 if (batch.OwnsNearMaterial && batch.NearMaterial != null)
-                    Object.Destroy(batch.NearMaterial);
+                    DestroyObject(batch.NearMaterial);
 
                 if (batch.ImpostorMaterial != null)
-                    Object.Destroy(batch.ImpostorMaterial);
+                    DestroyObject(batch.ImpostorMaterial);
             }
 
             if (_impostorQuad != null)
             {
-                Object.Destroy(_impostorQuad);
+                DestroyObject(_impostorQuad);
                 _impostorQuad = null;
             }
 
             _lightPool?.Dispose();
             _batches.Clear();
             _batchList.Clear();
+        }
+
+        static void DestroyObject(Object obj)
+        {
+            if (obj == null)
+                return;
+
+            if (Application.isPlaying)
+                Object.Destroy(obj);
+            else
+                Object.DestroyImmediate(obj);
         }
     }
 }

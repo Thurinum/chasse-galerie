@@ -69,11 +69,6 @@ namespace ChasseGalerie.ProceduralTerrain
         public float occlusionNearDistance = 96f;
         public float occlusionBias = 1.4f;
 
-        [Header("Editor Preview")]
-        [Range(1, 6)] public int editorPreviewRadius = 2;
-        [Range(8, 64)] public int editorPreviewResolution = 32;
-        public bool editorPreviewPoints = true;
-
         readonly List<TerrainTile> _activeTiles = new List<TerrainTile>();
         readonly List<Vector2Int> _pendingCoordinates = new List<Vector2Int>();
         readonly List<Vector2Int> _ringOffsets = new List<Vector2Int>();
@@ -205,6 +200,7 @@ namespace ChasseGalerie.ProceduralTerrain
             _pointGenerator = null;
             _heightField = null;
             _camera = null;
+            PointCount = 0;
 
             _initialized = false;
         }
@@ -265,7 +261,7 @@ namespace ChasseGalerie.ProceduralTerrain
 
         void ResolveCamera()
         {
-            if (_camera != null)
+            if (_camera != null || viewer == null)
                 return;
 
             _camera = viewer.GetComponent<Camera>();
@@ -346,9 +342,9 @@ namespace ChasseGalerie.ProceduralTerrain
             _creationStopwatch.Stop();
         }
 
-        TerrainTile CreateTile(Vector2Int coordinate, Vector3 cameraPosition)
+        TerrainTile CreateTile(Vector2Int coordinate, Vector3 cameraPosition, Material material = null)
         {
-            var tile = TerrainTile.Create(coordinate, tileSize, transform, terrainMaterial);
+            var tile = TerrainTile.Create(coordinate, tileSize, transform, material != null ? material : terrainMaterial);
             tile.GameObject.layer = gameObject.layer;
 
             var distance = HorizontalDistanceToTile(
@@ -366,6 +362,71 @@ namespace ChasseGalerie.ProceduralTerrain
                 GeneratePointsForTile(tile);
 
             return tile;
+        }
+
+        public List<TerrainTile> BuildEditorPreview(Transform previewCamera, Material material = null)
+        {
+            var previewTiles = new List<TerrainTile>();
+
+            if (previewCamera == null || Application.isPlaying)
+                return previewTiles;
+
+            if (tessellator == null)
+                tessellator = Resources.Load<ComputeShader>("TerrainTessellator");
+
+            Initialize();
+
+            try
+            {
+                var cameraPosition = previewCamera.position;
+                _centerX = Mathf.FloorToInt(cameraPosition.x / tileSize);
+                _centerZ = Mathf.FloorToInt(cameraPosition.z / tileSize);
+                _hasCenter = true;
+
+                for (var i = 0; i < _ringOffsets.Count; i++)
+                {
+                    var offset = _ringOffsets[i];
+                    var coordinate = new Vector2Int(_centerX + offset.x, _centerZ + offset.y);
+                    var tile = CreateTile(coordinate, cameraPosition, material);
+                    if (tile == null)
+                        continue;
+
+                    var resolution = Mathf.Clamp(
+                        tile.DesiredMeshResolution,
+                        4,
+                        tile.HeightMap != null ? tile.HeightMap.Segments : 4);
+
+                    var mesh = _meshBuilder != null
+                        ? _meshBuilder.BuildSynchronous(tile, resolution)
+                        : null;
+
+                    if (mesh != null)
+                    {
+                        tile.AssignMesh(mesh, resolution);
+                        tile.SetVisible(true);
+                        tile.SetShadowCasting(HorizontalDistanceToTile(cameraPosition, tile) <= shadowDistance);
+                    }
+
+                    previewTiles.Add(tile);
+                }
+            }
+            catch (System.Exception exception)
+            {
+                for (var i = 0; i < previewTiles.Count; i++)
+                {
+                    if (previewTiles[i] != null)
+                        previewTiles[i].Dispose();
+                }
+
+                previewTiles.Clear();
+                UnityEngine.Debug.LogException(exception);
+            }
+            finally
+            {
+                Shutdown();
+            }
+
+            return previewTiles;
         }
 
         void GeneratePointsForTile(TerrainTile tile)
