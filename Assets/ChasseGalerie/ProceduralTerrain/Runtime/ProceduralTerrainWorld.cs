@@ -54,12 +54,12 @@ namespace ChasseGalerie.ProceduralTerrain
 
         [Header("Horizon")]
         public bool drawHorizon = true;
-        [Tooltip("The distant ring stops here; keep it past the point where fog is fully opaque.")]
+        [Tooltip("The distant ring stops here, clamped just inside the camera far clip.")]
         [Min(0f)] public float horizonOuterRadius = 1600f;
-        [Range(32, 512)] public int horizonAngularSegments = 192;
-        [Range(4, 128)] public int horizonRadialSegments = 28;
-        [Tooltip("Lowers the ring so it tucks under the streamed tiles at the seam.")]
-        [Min(0f)] public float horizonDrop = 3f;
+        [Range(32, 512)] public int horizonAngularSegments = 384;
+        [Range(4, 128)] public int horizonRadialSegments = 36;
+        [Tooltip("Lowers the ring so it tucks under the streamed tiles at the seam. Keep it below the tile skirt depth.")]
+        [Min(0f)] public float horizonDrop = 0.6f;
         [Tooltip("Per-frame budget while the ring is being rebuilt.")]
         [Min(0.1f)] public float horizonBuildBudgetMs = 1f;
 
@@ -259,16 +259,18 @@ namespace ChasseGalerie.ProceduralTerrain
                 _centerZ = centerZ;
                 _hasCenter = true;
                 RebuildRing();
+                var skirtDepth = Mathf.Max(0.5f, tileSize * 0.025f);
+                var horizonRingDrop = Mathf.Min(horizonDrop, skirtDepth * 0.5f);
                 _horizon?.RequestRebuild(
                     _heightField,
                     _centerX,
                     _centerZ,
                     tileSize,
                     ringRadius,
-                    horizonOuterRadius,
+                    GetHorizonRadius(),
                     horizonAngularSegments,
                     horizonRadialSegments,
-                    horizonDrop);
+                    horizonRingDrop);
             }
 
             _horizon?.Step(horizonBuildBudgetMs);
@@ -302,6 +304,14 @@ namespace ChasseGalerie.ProceduralTerrain
 
             if (_camera == null)
                 _camera = viewer.GetComponentInChildren<Camera>();
+        }
+
+        float GetHorizonRadius()
+        {
+            if (_camera == null)
+                return horizonOuterRadius;
+
+            return Mathf.Min(horizonOuterRadius, _camera.farClipPlane * 0.9f);
         }
 
         void RebuildRing()

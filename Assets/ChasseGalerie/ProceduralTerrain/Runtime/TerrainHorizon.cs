@@ -11,6 +11,7 @@ namespace ChasseGalerie.ProceduralTerrain
         readonly MeshFilter _filter;
         readonly MeshRenderer _renderer;
         readonly Stopwatch _stopwatch = new Stopwatch();
+        Material _material;
 
         Mesh _mesh;
         Vector3[] _vertices = Array.Empty<Vector3>();
@@ -53,7 +54,8 @@ namespace ChasseGalerie.ProceduralTerrain
 
             _filter = _gameObject.AddComponent<MeshFilter>();
             _renderer = _gameObject.AddComponent<MeshRenderer>();
-            _renderer.sharedMaterial = material;
+            _material = CreateHorizonMaterial(material);
+            _renderer.sharedMaterial = _material;
             _renderer.shadowCastingMode = ShadowCastingMode.Off;
             _renderer.receiveShadows = false;
             _renderer.lightProbeUsage = LightProbeUsage.Off;
@@ -275,7 +277,7 @@ namespace ChasseGalerie.ProceduralTerrain
                 _sin[a] = Mathf.Sin(angle);
 
                 var square = squareRadius / Mathf.Max(Mathf.Abs(_cos[a]), Mathf.Abs(_sin[a]));
-                _inner[a] = square * 0.98f;
+                _inner[a] = square * 0.99f;
             }
         }
 
@@ -289,8 +291,33 @@ namespace ChasseGalerie.ProceduralTerrain
                 _mesh = null;
             }
 
+            if (_material != null)
+            {
+                DestroyObject(_material);
+                _material = null;
+            }
+
             if (_gameObject != null)
                 DestroyObject(_gameObject);
+        }
+
+        static Material CreateHorizonMaterial(Material source)
+        {
+            if (source == null)
+                return null;
+
+            var material = new Material(source)
+            {
+                name = source.name + " (Horizon)",
+                hideFlags = HideFlags.DontSave
+            };
+
+            material.SetFloat("_MainRoughness", 1f);
+            material.SetFloat("_SlopeRoughness", 1f);
+            material.SetFloat("_HighRoughness", 1f);
+            material.SetFloat("_VariationRoughness", 1f);
+            material.SetFloat("_NormalStrength", 0f);
+            return material;
         }
 
         static void DestroyObject(UnityEngine.Object obj)
