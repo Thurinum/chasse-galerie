@@ -36,7 +36,12 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
             if (!_world.isActiveAndEnabled)
                 return;
 
-            _world.TickEditorStreaming();
+            var sceneView = SceneView.lastActiveSceneView;
+            var camera = sceneView != null ? sceneView.camera : null;
+            if (camera == null)
+                return;
+
+            _world.TickEditorStreaming(camera.transform.position);
         }
 
         static void OnBeginCameraRendering(ScriptableRenderContext context, Camera camera)

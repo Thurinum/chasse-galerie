@@ -94,8 +94,10 @@ namespace ChasseGalerie.ProceduralTerrain
         bool _hasCenter;
         bool _initialized;
         bool _pendingReinitialize;
+        bool _hasEditorViewer;
         int _initializedSignature;
         Camera _camera;
+        Vector3 _editorViewerPosition;
         float _nextOcclusionUpdate;
         float _pointCellSize;
 
@@ -142,6 +144,10 @@ namespace ChasseGalerie.ProceduralTerrain
         {
             if (_initialized)
                 return;
+
+            _activeTiles.Clear();
+            _pendingCoordinates.Clear();
+            PointCount = 0;
 
             tileSize = Mathf.Max(8f, tileSize);
             ringRadius = Mathf.Max(1, ringRadius);
@@ -325,15 +331,28 @@ namespace ChasseGalerie.ProceduralTerrain
                 Initialize();
             }
 
+            if (_initialized && _slots == null)
+            {
+                _initialized = false;
+                Initialize();
+            }
+
             if (!_initialized)
                 return;
 
             ResolveCamera();
-            if (_camera == null)
+
+            var hasEditorViewer = !Application.isPlaying && _hasEditorViewer;
+            if (_camera == null && !hasEditorViewer)
                 return;
 
-            var cameraTransform = _camera.transform;
-            var viewerPosition = viewer != null ? viewer.position : cameraTransform.position;
+            var cameraTransform = _camera != null ? _camera.transform : null;
+            var viewerPosition = hasEditorViewer
+                ? _editorViewerPosition
+                : viewer != null
+                    ? viewer.position
+                    : cameraTransform.position;
+            var samplingPosition = hasEditorViewer ? _editorViewerPosition : cameraTransform.position;
             var centerX = Mathf.FloorToInt(viewerPosition.x / tileSize);
             var centerZ = Mathf.FloorToInt(viewerPosition.z / tileSize);
 
@@ -345,10 +364,10 @@ namespace ChasseGalerie.ProceduralTerrain
                 RebuildRing();
             }
 
-            ProcessPendingTiles(cameraTransform.position);
-            UpdateHeightMapUpgrades(cameraTransform.position);
-            UpdatePointCoverage(cameraTransform.position);
-            UpdateLodRequests(cameraTransform.position);
+            ProcessPendingTiles(samplingPosition);
+            UpdateHeightMapUpgrades(samplingPosition);
+            UpdatePointCoverage(samplingPosition);
+            UpdateLodRequests(samplingPosition);
 
             if (Application.isPlaying)
             {
@@ -919,10 +938,14 @@ namespace ChasseGalerie.ProceduralTerrain
             return localX >= 0f && localX <= tileSize && localZ >= 0f && localZ <= tileSize;
         }
 
-        public void TickEditorStreaming()
+        public void TickEditorStreaming(Vector3 viewerPosition)
         {
-            if (!Application.isPlaying)
-                LateUpdate();
+            if (Application.isPlaying)
+                return;
+
+            _editorViewerPosition = viewerPosition;
+            _hasEditorViewer = true;
+            LateUpdate();
         }
 
         public void RenderEditorPoints(Camera camera)
