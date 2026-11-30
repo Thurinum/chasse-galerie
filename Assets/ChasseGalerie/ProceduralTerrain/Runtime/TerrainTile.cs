@@ -50,6 +50,10 @@ namespace ChasseGalerie.ProceduralTerrain
             };
 
             tile.GameObject = new GameObject($"Terrain Tile {coordinate.x},{coordinate.y}");
+
+            if (!Application.isPlaying)
+                tile.GameObject.hideFlags = HideFlags.DontSave;
+
             tile.GameObject.transform.SetParent(parent, false);
             tile.GameObject.transform.position = tile.Origin;
             tile.MeshFilter = tile.GameObject.AddComponent<MeshFilter>();

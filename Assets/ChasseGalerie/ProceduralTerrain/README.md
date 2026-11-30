@@ -5,7 +5,7 @@ Runtime, streaming, GPU-tessellated terrain with deterministic decoration and im
 ## Contents
 
 - Runtime: `Runtime/` (`ChasseGalerie.ProceduralTerrain`).
-- Editor tools: `Editor/` (world inspector, point definition/palette inspectors, impostor baker, scene preview).
+- Editor tools: `Editor/` (world inspector, point definition/palette inspectors, impostor baker, live editor streaming).
 - Runtime data: `Palette/` (palette, point definitions, meshes, materials, textures, impostors).
 
 ## Runtime overview
