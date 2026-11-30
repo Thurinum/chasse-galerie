@@ -43,6 +43,11 @@ namespace ChasseGalerie.ProceduralTerrain
         public float MinHeight => _baseHeight - _amplitude;
         public float MaxHeight => _baseHeight + _amplitude;
 
+        public bool HasData(float x, float z)
+        {
+            return true;
+        }
+
         public float SampleHeight(float worldX, float worldZ)
         {
             var x = worldX * _frequency;

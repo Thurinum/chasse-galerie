@@ -15,5 +15,6 @@ MonoBehaviour:
   pack: {fileID: 4900000, guid: 8b8954c124733ff4a96c3b9348bcfc1a, type: 3}
   origin: {x: -2048, y: -2048}
   elevationOffset: 0
-  fallbackHeight: 0
+  fallbackHeight: -5
+  borderFalloff: 512
   residentChunks: 48

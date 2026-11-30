@@ -19,6 +19,10 @@ namespace ChasseGalerie.Terrain
         [Tooltip("Height returned where the pack has no chunk.")]
         [SerializeField] float fallbackHeight;
 
+        [Tooltip("Metres over which terrain blends to the fallback height at the pack border.")]
+        [Min(0f)]
+        [SerializeField] float borderFalloff = 512f;
+
         [Min(1)]
         [SerializeField] int residentChunks = 48;
 
@@ -67,6 +71,11 @@ namespace ChasseGalerie.Terrain
             return HasChunk(TerrainChunkKey.At(x - origin.x, z - origin.y, ChunkSizeMetres));
         }
 
+        public override bool HasData(float x, float z)
+        {
+            return HasChunkAt(x, z);
+        }
+
         public override float SampleHeight(float x, float z)
         {
             if (!EnsureOpen()) return elevationOffset + fallbackHeight;
@@ -94,6 +103,19 @@ namespace ChasseGalerie.Terrain
                 Mathf.Lerp(h00, h10, fx),
                 Mathf.Lerp(h01, h11, fx),
                 fz);
+
+            if (borderFalloff > 0f)
+            {
+                var edge = Mathf.Min(
+                    Mathf.Min(localX, localZ),
+                    Mathf.Min(spanX - localX, spanZ - localZ));
+
+                if (edge < borderFalloff)
+                {
+                    var blend = Mathf.SmoothStep(0f, 1f, edge / borderFalloff);
+                    height = Mathf.Lerp(fallbackHeight, height, blend);
+                }
+            }
 
             return height + elevationOffset;
         }

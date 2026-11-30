@@ -367,7 +367,10 @@ namespace ChasseGalerie.ProceduralTerrain
 
         void ResolveCamera()
         {
-            if (_camera != null || viewer == null)
+            if (viewer == null)
+                return;
+
+            if (_camera != null && _camera.transform.IsChildOf(viewer))
                 return;
 
             _camera = viewer.GetComponent<Camera>();
@@ -478,6 +481,17 @@ namespace ChasseGalerie.ProceduralTerrain
 
             var skirtDepth = Mathf.Max(0.5f, tileSize * 0.025f);
             var points = _pointGenerator.Generate(tile.Coordinate, tile.HeightMap, skirtDepth);
+
+            if (_heightField != null)
+            {
+                for (var i = points.Count - 1; i >= 0; i--)
+                {
+                    var position = points[i].Position;
+                    if (!_heightField.HasData(position.x, position.z))
+                        points.RemoveAt(i);
+                }
+            }
+
             var grid = new TerrainPointSpatialGrid();
             grid.Build(points, tile.Origin, _pointCellSize);
 
