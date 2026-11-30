@@ -9,6 +9,7 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
     {
         static ProceduralTerrainWorld _world;
         static int _searchCooldown;
+        static bool _staleObjectsCleared;
 
         static TerrainEditorStreamingRenderer()
         {
@@ -20,6 +21,12 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
         {
             if (Application.isPlaying)
                 return;
+
+            if (!_staleObjectsCleared)
+            {
+                _staleObjectsCleared = true;
+                ClearStaleObjects();
+            }
 
             if (_world == null)
             {
@@ -42,6 +49,20 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
                 return;
 
             _world.TickEditorStreaming(camera.transform.position);
+        }
+
+        static void ClearStaleObjects()
+        {
+            var all = Resources.FindObjectsOfTypeAll<GameObject>();
+            for (var i = 0; i < all.Length; i++)
+            {
+                var go = all[i];
+                if (go == null || EditorUtility.IsPersistent(go))
+                    continue;
+
+                if (go.name == "[Procedural Terrain Preview]" || go.name == "Procedural Terrain Tiles")
+                    Object.DestroyImmediate(go);
+            }
         }
 
         static void OnBeginCameraRendering(ScriptableRenderContext context, Camera camera)
