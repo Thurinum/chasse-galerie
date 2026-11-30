@@ -23,5 +23,11 @@ namespace ChasseGalerie
 
         [Tooltip("Roll rate input per mouse wheel notch while Shift is held.")]
         [Min(0f)] public float WheelRollStep = 6f;
+
+        [Tooltip("Degrees of view rotation per pixel of mouse movement.")]
+        [Min(0f)] public float MouseSensitivity = 0.12f;
+
+        [Tooltip("Maximum view pitch in degrees.")]
+        [Range(1f, 89f)] public float MaxLookPitch = 85f;
     }
 }

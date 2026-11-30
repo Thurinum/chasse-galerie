@@ -55,12 +55,14 @@ Set `PlayerConfig.UseDesktopControls` on `Assets/_ChasseGalerie/Settings/Configs
 
 | Input | Action |
 | --- | --- |
+| `Mouse` | Look around (pitch clamped, cursor locked) |
 | `W` / `S` | Paddle forward / back |
 | `A` / `D` | Turn left / right |
 | Mouse wheel | Pitch up / down (sets a persistent pitch target) |
 | `Shift` + mouse wheel | Roll |
+| `Escape` | Release the cursor (click the Game view to lock it again) |
 
-`PlayerConfig.DesktopThrottle`, `DesktopTurn`, `WheelPitchStep` and `WheelRollStep` tune the scheme.
+`PlayerConfig.DesktopThrottle`, `DesktopTurn`, `WheelPitchStep`, `WheelRollStep`, `MouseSensitivity` and `MaxLookPitch` tune the scheme.
 
 ## Strings
 

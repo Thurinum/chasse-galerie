@@ -18,3 +18,5 @@ MonoBehaviour:
   DesktopTurn: 1
   WheelPitchStep: 0.1
   WheelRollStep: 6
+  MouseSensitivity: 0.12
+  MaxLookPitch: 85

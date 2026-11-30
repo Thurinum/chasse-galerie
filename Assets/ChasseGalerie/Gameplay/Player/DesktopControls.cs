@@ -7,14 +7,28 @@ namespace ChasseGalerie.Gameplay
     public sealed class DesktopControls : MonoBehaviour
     {
         private CanoeControlService _controls;
+        private IPlayerCharacter _player;
         private PlayerConfig _config;
         private float _pitchTrim;
 
         [Inject]
-        private void Construct(CanoeControlService controls, PlayerConfig config)
+        private void Construct(CanoeControlService controls, IPlayerCharacter player, PlayerConfig config)
         {
             _controls = controls;
+            _player = player;
             _config = config;
+        }
+
+        private void Start()
+        {
+            if (_config.UseDesktopControls)
+                LockCursor();
+        }
+
+        private void OnDisable()
+        {
+            if (_config.UseDesktopControls)
+                UnlockCursor();
         }
 
         private void Update()
@@ -27,6 +41,21 @@ namespace ChasseGalerie.Gameplay
             if (keyboard == null)
                 return;
 
+            if (keyboard.escapeKey.wasPressedThisFrame)
+                UnlockCursor();
+
+            var mouse = Mouse.current;
+
+            if (mouse != null && Cursor.lockState != CursorLockMode.Locked && mouse.leftButton.wasPressedThisFrame)
+                LockCursor();
+
+            if (mouse != null && Cursor.lockState == CursorLockMode.Locked)
+            {
+                var delta = mouse.delta.ReadValue();
+
+                _player.Look(delta.x * _config.MouseSensitivity, delta.y * _config.MouseSensitivity);
+            }
+
             var paddle = 0f;
             if (keyboard.wKey.isPressed) paddle += 1f;
             if (keyboard.sKey.isPressed) paddle -= 1f;
@@ -38,7 +67,7 @@ namespace ChasseGalerie.Gameplay
             _controls.Paddle(paddle * _config.DesktopThrottle);
             _controls.Steer(turn * _config.DesktopTurn);
 
-            var scroll = Mouse.current != null ? Mouse.current.scroll.ReadValue().y : 0f;
+            var scroll = mouse != null ? mouse.scroll.ReadValue().y : 0f;
             var roll = 0f;
 
             if (scroll != 0f)
@@ -53,6 +82,18 @@ namespace ChasseGalerie.Gameplay
 
             _controls.Pitch(_pitchTrim);
             _controls.Roll(roll);
+        }
+
+        private static void LockCursor()
+        {
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+        }
+
+        private static void UnlockCursor()
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
         }
     }
 }

@@ -8,6 +8,8 @@ namespace ChasseGalerie.Gameplay
         private Camera _headCamera;
         private PlayerConfig _config;
         private bool _headingAligned;
+        private float _lookPitch;
+        private Quaternion _headRestRotation;
 
         public Transform Head => _headCamera.transform;
 
@@ -20,6 +22,7 @@ namespace ChasseGalerie.Gameplay
         private void Awake()
         {
             _headCamera = GetComponentInChildren<Camera>();
+            _headRestRotation = _headCamera.transform.localRotation;
         }
 
         private void LateUpdate()
@@ -53,6 +56,14 @@ namespace ChasseGalerie.Gameplay
             var delta = Mathf.DeltaAngle(headYaw, boatYaw);
 
             transform.rotation = Quaternion.Euler(0f, delta, 0f) * transform.rotation;
+        }
+
+        public void Look(float yawDegrees, float pitchDegrees)
+        {
+            transform.Rotate(0f, yawDegrees, 0f, Space.Self);
+
+            _lookPitch = Mathf.Clamp(_lookPitch - pitchDegrees, -_config.MaxLookPitch, _config.MaxLookPitch);
+            Head.localRotation = _headRestRotation * Quaternion.Euler(_lookPitch, 0f, 0f);
         }
     }
 }

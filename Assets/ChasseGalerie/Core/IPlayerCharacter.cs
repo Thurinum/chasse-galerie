@@ -6,5 +6,6 @@ namespace ChasseGalerie
     {
         Transform Head { get; }
         void Recenter();
+        void Look(float yawDegrees, float pitchDegrees);
     }
 }
