@@ -66,6 +66,7 @@ Shader "ChasseGalerie/Gameplay/StylizedSky"
             #pragma multi_compile_instancing
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Assets/ChasseGalerie/Rendering/Runtime/Resources/GradientFog.hlsl"
             #include "Assets/ChasseGalerie/Rendering/Runtime/Resources/WeatherSkyFog.hlsl"
 
             struct Attributes
@@ -164,10 +165,8 @@ Shader "ChasseGalerie/Gameplay/StylizedSky"
                 float3 moonDir = normalize(_MoonDirection.xyz);
 
                 float up = saturate(viewDir.y);
-                float2 azimuth = normalize(float2(_SunAzimuth.x, _SunAzimuth.y) + 1e-5);
-                float2 viewAzimuth = viewDir.xz / max(length(viewDir.xz), 1e-4);
-                float sunSide = saturate(dot(viewAzimuth, azimuth) * 0.5 + 0.5);
-                float3 horizonColor = lerp(_HorizonOppositeColor.rgb, _HorizonColor.rgb, sunSide);
+                float sunSide = GradientSunSide(viewDir);
+                float3 horizonColor = GradientHorizonColor(viewDir);
                 float gradientPower = lerp(_GradientPower * 2.5, _GradientPower, sunSide);
                 float3 sky = lerp(horizonColor, _ZenithColor.rgb, pow(up, gradientPower));
                 float groundBlend = smoothstep(0.0, _GroundBlend, -viewDir.y);

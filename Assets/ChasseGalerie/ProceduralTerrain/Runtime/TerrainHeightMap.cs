@@ -1,3 +1,4 @@
+using ChasseGalerie.Terrain;
 using UnityEngine;
 
 namespace ChasseGalerie.ProceduralTerrain
@@ -17,7 +18,7 @@ namespace ChasseGalerie.ProceduralTerrain
         public float MaxHeight { get; private set; }
         public Texture2D Texture => _texture;
 
-        public static TerrainHeightMap Build(TerrainHeightField field, Vector2Int coordinate, float tileSize, int segments)
+        public static TerrainHeightMap Build(ITerrainHeightSource field, Vector2Int coordinate, float tileSize, int segments)
         {
             segments = Mathf.Clamp(segments, 8, 256);
             var map = new TerrainHeightMap();

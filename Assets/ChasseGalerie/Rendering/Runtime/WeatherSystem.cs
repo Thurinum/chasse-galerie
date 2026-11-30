@@ -41,16 +41,11 @@ namespace ChasseGalerie.Rendering
         PrecipitationState _state;
         Camera _camera;
         Light _sun;
-        Color _fogColor;
+        Color _fogColor = Color.white;
         float _fogDensity;
         float _nightFactor;
         float _skyFog;
         float _sunRetryTime;
-        bool _fogApplied;
-        bool _baselineFog;
-        FogMode _baselineFogMode;
-        Color _baselineFogColor;
-        float _baselineFogDensity;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -82,14 +77,6 @@ namespace ChasseGalerie.Rendering
             }
 
             _instance = this;
-
-            _baselineFog = RenderSettings.fog;
-            _baselineFogMode = RenderSettings.fogMode;
-            _baselineFogColor = RenderSettings.fogColor;
-            _baselineFogDensity = RenderSettings.fogDensity;
-
-            _fogColor = _baselineFogColor;
-            _fogDensity = _baselineFogDensity;
 
             _precipitation = new PrecipitationRenderer(particleCapacity);
         }
@@ -141,8 +128,8 @@ namespace ChasseGalerie.Rendering
             _state = PrecipitationState.Lerp(_state, precipitationTarget, smoothing);
 
             var hasFog = fogWeight > 1e-4f;
-            var fogColorTarget = hasFog ? fogColor / fogWeight : _baselineFogColor;
-            var fogDensityTarget = hasFog ? fogDensity / fogWeight : _baselineFogDensity;
+            var fogColorTarget = hasFog ? fogColor / fogWeight : _fogColor;
+            var fogDensityTarget = hasFog ? fogDensity / fogWeight : 0f;
             fogColorTarget.a = 1f;
 
             _fogColor = Color.Lerp(_fogColor, fogColorTarget, smoothing);
@@ -151,7 +138,7 @@ namespace ChasseGalerie.Rendering
             _nightFactor = Mathf.Lerp(_nightFactor, nightFactor, smoothing);
             _skyFog = Mathf.Lerp(_skyFog, hasFog ? Mathf.Clamp01(_fogDensity * 10f) : 0f, smoothing);
 
-            ApplyFog(hasFog);
+            GradientFog.SetWeather(_fogColor, 1f + _skyFog * 6f, _skyFog);
 
             Shader.SetGlobalColor(SkyFogColorId, _fogColor);
             Shader.SetGlobalFloat(SkyFogId, _skyFog);
@@ -209,40 +196,13 @@ namespace ChasseGalerie.Rendering
             return _sun;
         }
 
-        void ApplyFog(bool active)
-        {
-            if (active) _fogApplied = true;
-            if (!_fogApplied) return;
-
-            RenderSettings.fog = true;
-            RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogColor = _fogColor;
-            RenderSettings.fogDensity = _fogDensity;
-
-            if (active) return;
-            if (Mathf.Abs(_fogDensity - _baselineFogDensity) > 1e-5f) return;
-            if (Mathf.Abs(_fogColor.r - _baselineFogColor.r) > 1e-3f) return;
-            if (Mathf.Abs(_fogColor.g - _baselineFogColor.g) > 1e-3f) return;
-            if (Mathf.Abs(_fogColor.b - _baselineFogColor.b) > 1e-3f) return;
-
-            RenderSettings.fog = _baselineFog;
-            RenderSettings.fogMode = _baselineFogMode;
-            RenderSettings.fogColor = _baselineFogColor;
-            RenderSettings.fogDensity = _baselineFogDensity;
-            _fogApplied = false;
-        }
-
         void OnDestroy()
         {
-            RenderSettings.fog = _baselineFog;
-            RenderSettings.fogMode = _baselineFogMode;
-            RenderSettings.fogColor = _baselineFogColor;
-            RenderSettings.fogDensity = _baselineFogDensity;
-
             _precipitation?.Dispose();
             _precipitation = null;
 
             Shader.SetGlobalFloat(SkyFogId, 0f);
+            GradientFog.ClearWeather();
 
             if (_instance == this) _instance = null;
         }

@@ -9,12 +9,6 @@ namespace ChasseGalerie.ProceduralTerrain
     [DefaultExecutionOrder(100)]
     public sealed class ProceduralTerrainWorld : MonoBehaviour
     {
-        const string TileRootName = "Procedural Terrain Tiles";
-
-        [Header("Editor")]
-        [Tooltip("Stream the terrain live in the editor around the play mode camera, using the same generation as runtime.")]
-        public bool streamInEditor;
-
         [Header("Viewer")]
         public Transform viewer;
 
@@ -87,17 +81,12 @@ namespace ChasseGalerie.ProceduralTerrain
         TerrainOcclusionCuller _occlusionCuller;
         TerrainPointGenerator _pointGenerator;
         TerrainTile[] _slots;
-        GameObject _tileRoot;
         int _diameter;
         int _centerX;
         int _centerZ;
         bool _hasCenter;
         bool _initialized;
-        bool _pendingReinitialize;
-        bool _hasEditorViewer;
-        int _initializedSignature;
         Camera _camera;
-        Vector3 _editorViewerPosition;
         float _nextOcclusionUpdate;
         float _pointCellSize;
 
@@ -115,19 +104,7 @@ namespace ChasseGalerie.ProceduralTerrain
 
         void OnEnable()
         {
-            if (Application.isPlaying)
-            {
-                Initialize();
-                return;
-            }
-
-            _pendingReinitialize = true;
-        }
-
-        void OnValidate()
-        {
-            if (!Application.isPlaying)
-                _pendingReinitialize = true;
+            Initialize();
         }
 
         void OnDisable()
@@ -144,10 +121,6 @@ namespace ChasseGalerie.ProceduralTerrain
         {
             if (_initialized)
                 return;
-
-            _activeTiles.Clear();
-            _pendingCoordinates.Clear();
-            PointCount = 0;
 
             tileSize = Mathf.Max(8f, tileSize);
             ringRadius = Mathf.Max(1, ringRadius);
@@ -199,63 +172,7 @@ namespace ChasseGalerie.ProceduralTerrain
 
             ResolveCamera();
             _pointCellSize = Mathf.Max(8f, tileSize * 0.25f);
-            CleanupTileObjects();
-            _tileRoot = new GameObject(TileRootName) { hideFlags = HideFlags.DontSave };
-            _tileRoot.transform.SetParent(transform, false);
-            _initializedSignature = ComputeSignature();
             _initialized = true;
-        }
-
-        void CleanupTileObjects()
-        {
-            for (var i = transform.childCount - 1; i >= 0; i--)
-            {
-                var child = transform.GetChild(i);
-                if (child == null)
-                    continue;
-
-                if (child.name == TileRootName || child.name.StartsWith("Terrain Tile"))
-                    DestroyObjectNow(child.gameObject);
-            }
-        }
-
-        static void DestroyObjectNow(Object obj)
-        {
-            if (obj == null)
-                return;
-
-            if (Application.isPlaying)
-                Object.Destroy(obj);
-            else
-                Object.DestroyImmediate(obj);
-        }
-
-        int ComputeSignature()
-        {
-            unchecked
-            {
-                var hash = 17;
-                hash = hash * 31 + seed;
-                hash = hash * 31 + tileSize.GetHashCode();
-                hash = hash * 31 + ringRadius;
-                hash = hash * 31 + heightFrequency.GetHashCode();
-                hash = hash * 31 + heightAmplitude.GetHashCode();
-                hash = hash * 31 + baseHeight.GetHashCode();
-                hash = hash * 31 + heightOctaves;
-                hash = hash * 31 + heightLacunarity.GetHashCode();
-                hash = hash * 31 + heightPersistence.GetHashCode();
-                hash = hash * 31 + ridgeStrength.GetHashCode();
-                hash = hash * 31 + warpStrength.GetHashCode();
-                hash = hash * 31 + heightMapSegments;
-                hash = hash * 31 + farHeightMapSegments;
-                hash = hash * 31 + farMeshResolution;
-                hash = hash * 31 + pointsPerTile;
-                hash = hash * 31 + pointGenerationRadius;
-                hash = hash * 31 + (clearTreesAroundBuildings ? 1 : 0);
-                hash = hash * 31 + (palette != null ? palette.GetInstanceID() : 0);
-                hash = hash * 31 + (tessellator != null ? tessellator.GetInstanceID() : 0);
-                return hash;
-            }
         }
 
         void Shutdown()
@@ -272,11 +189,6 @@ namespace ChasseGalerie.ProceduralTerrain
             _activeTiles.Clear();
             _pendingCoordinates.Clear();
             _slots = null;
-
-            if (_tileRoot != null)
-                DestroyObjectNow(_tileRoot);
-
-            _tileRoot = null;
 
             _meshBuilder?.Dispose();
             _meshBuilder = null;
@@ -307,52 +219,15 @@ namespace ChasseGalerie.ProceduralTerrain
 
         void LateUpdate()
         {
-            if (!Application.isPlaying)
-            {
-                if (!streamInEditor)
-                {
-                    _pendingReinitialize = false;
-                    Shutdown();
-                    return;
-                }
-
-                if (_pendingReinitialize || !_initialized)
-                {
-                    _pendingReinitialize = false;
-
-                    if (_initialized && _initializedSignature != ComputeSignature())
-                        Shutdown();
-
-                    Initialize();
-                }
-            }
-            else if (!_initialized)
-            {
-                Initialize();
-            }
-
-            if (_initialized && _slots == null)
-            {
-                _initialized = false;
-                Initialize();
-            }
-
             if (!_initialized)
                 return;
 
             ResolveCamera();
-
-            var hasEditorViewer = !Application.isPlaying && _hasEditorViewer;
-            if (_camera == null && !hasEditorViewer)
+            if (_camera == null)
                 return;
 
-            var cameraTransform = _camera != null ? _camera.transform : null;
-            var viewerPosition = hasEditorViewer
-                ? _editorViewerPosition
-                : viewer != null
-                    ? viewer.position
-                    : cameraTransform.position;
-            var samplingPosition = hasEditorViewer ? _editorViewerPosition : cameraTransform.position;
+            var cameraTransform = _camera.transform;
+            var viewerPosition = viewer != null ? viewer.position : cameraTransform.position;
             var centerX = Mathf.FloorToInt(viewerPosition.x / tileSize);
             var centerZ = Mathf.FloorToInt(viewerPosition.z / tileSize);
 
@@ -364,29 +239,24 @@ namespace ChasseGalerie.ProceduralTerrain
                 RebuildRing();
             }
 
-            ProcessPendingTiles(samplingPosition);
-            UpdateHeightMapUpgrades(samplingPosition);
-            UpdatePointCoverage(samplingPosition);
-            UpdateLodRequests(samplingPosition);
+            ProcessPendingTiles(cameraTransform.position);
+            UpdateHeightMapUpgrades(cameraTransform.position);
+            UpdatePointCoverage(cameraTransform.position);
+            UpdateLodRequests(cameraTransform.position);
+            _meshBuilder.Update();
 
-            if (Application.isPlaying)
+            GeometryUtility.CalculateFrustumPlanes(_camera, _frustumPlanes);
+
+            if (occlusionCulling && Time.unscaledTime >= _nextOcclusionUpdate)
             {
-                _meshBuilder.Update();
-                GeometryUtility.CalculateFrustumPlanes(_camera, _frustumPlanes);
-
-                if (occlusionCulling && Time.unscaledTime >= _nextOcclusionUpdate)
-                {
-                    _occlusionCuller.NearDistance = occlusionNearDistance;
-                    _occlusionCuller.Bias = occlusionBias;
-                    _occlusionCuller.Update(_activeTiles, _frustumPlanes, cameraTransform.position);
-                    _nextOcclusionUpdate = Time.unscaledTime + Mathf.Max(0.02f, occlusionUpdateInterval);
-                }
+                _occlusionCuller.NearDistance = occlusionNearDistance;
+                _occlusionCuller.Bias = occlusionBias;
+                _occlusionCuller.Update(_activeTiles, _frustumPlanes, cameraTransform.position);
+                _nextOcclusionUpdate = Time.unscaledTime + Mathf.Max(0.02f, occlusionUpdateInterval);
             }
 
             UpdateVisibility();
-
-            if (Application.isPlaying)
-                _pointRenderer.Render(_camera, _frustumPlanes, _activeTiles, pointMeshDistance);
+            _pointRenderer.Render(_camera, _frustumPlanes, _activeTiles, pointMeshDistance);
         }
 
         void ResolveCamera()
@@ -465,20 +335,16 @@ namespace ChasseGalerie.ProceduralTerrain
 
                 _slots[slot] = tile;
                 _activeTiles.Add(tile);
-                RequestTileMesh(tile);
+                _meshBuilder.Request(tile);
                 created++;
             }
 
             _creationStopwatch.Stop();
         }
 
-        TerrainTile CreateTile(Vector2Int coordinate, Vector3 cameraPosition)
+        TerrainTile CreateTile(Vector2Int coordinate, Vector3 cameraPosition, Material material = null)
         {
-            var tile = TerrainTile.Create(
-                coordinate,
-                tileSize,
-                _tileRoot != null ? _tileRoot.transform : transform,
-                terrainMaterial);
+            var tile = TerrainTile.Create(coordinate, tileSize, transform, material != null ? material : terrainMaterial);
             tile.GameObject.layer = gameObject.layer;
 
             var distance = HorizontalDistanceToTile(
@@ -496,6 +362,71 @@ namespace ChasseGalerie.ProceduralTerrain
                 GeneratePointsForTile(tile);
 
             return tile;
+        }
+
+        public List<TerrainTile> BuildEditorPreview(Transform previewCamera, Material material = null)
+        {
+            var previewTiles = new List<TerrainTile>();
+
+            if (previewCamera == null || Application.isPlaying)
+                return previewTiles;
+
+            if (tessellator == null)
+                tessellator = Resources.Load<ComputeShader>("TerrainTessellator");
+
+            Initialize();
+
+            try
+            {
+                var cameraPosition = previewCamera.position;
+                _centerX = Mathf.FloorToInt(cameraPosition.x / tileSize);
+                _centerZ = Mathf.FloorToInt(cameraPosition.z / tileSize);
+                _hasCenter = true;
+
+                for (var i = 0; i < _ringOffsets.Count; i++)
+                {
+                    var offset = _ringOffsets[i];
+                    var coordinate = new Vector2Int(_centerX + offset.x, _centerZ + offset.y);
+                    var tile = CreateTile(coordinate, cameraPosition, material);
+                    if (tile == null)
+                        continue;
+
+                    var resolution = Mathf.Clamp(
+                        tile.DesiredMeshResolution,
+                        4,
+                        tile.HeightMap != null ? tile.HeightMap.Segments : 4);
+
+                    var mesh = _meshBuilder != null
+                        ? _meshBuilder.BuildSynchronous(tile, resolution)
+                        : null;
+
+                    if (mesh != null)
+                    {
+                        tile.AssignMesh(mesh, resolution);
+                        tile.SetVisible(true);
+                        tile.SetShadowCasting(HorizontalDistanceToTile(cameraPosition, tile) <= shadowDistance);
+                    }
+
+                    previewTiles.Add(tile);
+                }
+            }
+            catch (System.Exception exception)
+            {
+                for (var i = 0; i < previewTiles.Count; i++)
+                {
+                    if (previewTiles[i] != null)
+                        previewTiles[i].Dispose();
+                }
+
+                previewTiles.Clear();
+                UnityEngine.Debug.LogException(exception);
+            }
+            finally
+            {
+                Shutdown();
+            }
+
+            return previewTiles;
         }
 
         void GeneratePointsForTile(TerrainTile tile)
@@ -648,25 +579,8 @@ namespace ChasseGalerie.ProceduralTerrain
 
                 tile.DesiredMeshResolution = resolution;
                 if (tile.BuildState == TerrainTileBuildState.Idle)
-                    RequestTileMesh(tile);
+                    _meshBuilder.Request(tile);
             }
-        }
-
-        void RequestTileMesh(TerrainTile tile)
-        {
-            if (Application.isPlaying)
-            {
-                _meshBuilder.Request(tile);
-                return;
-            }
-
-            if (_meshBuilder == null || tile == null || tile.HeightMap == null)
-                return;
-
-            var resolution = Mathf.Clamp(tile.DesiredMeshResolution, 4, tile.HeightMap.Segments);
-            var mesh = _meshBuilder.BuildSynchronous(tile, resolution);
-            if (mesh != null)
-                tile.AssignMesh(mesh, resolution);
         }
 
         int GetResolutionForDistance(float distance)
@@ -692,19 +606,6 @@ namespace ChasseGalerie.ProceduralTerrain
                 var tile = _activeTiles[i];
                 if (tile == null || tile.IsDisposed)
                     continue;
-
-                if (!Application.isPlaying)
-                {
-                    tile.FrustumVisible = true;
-                    tile.Occluded = false;
-                    var editCells = tile.PointGrid.Cells;
-                    for (var c = 0; c < editCells.Count; c++)
-                        editCells[c].Occluded = false;
-
-                    tile.SetVisible(true);
-                    VisibleTileCount++;
-                    continue;
-                }
 
                 tile.FrustumVisible = GeometryUtility.TestPlanesAABB(_frustumPlanes, tile.WorldBounds);
                 var occluded = occlusionCulling && tile.Occluded;
@@ -936,25 +837,6 @@ namespace ChasseGalerie.ProceduralTerrain
             var localX = worldX - tile.Origin.x;
             var localZ = worldZ - tile.Origin.z;
             return localX >= 0f && localX <= tileSize && localZ >= 0f && localZ <= tileSize;
-        }
-
-        public void TickEditorStreaming(Vector3 viewerPosition)
-        {
-            if (Application.isPlaying)
-                return;
-
-            _editorViewerPosition = viewerPosition;
-            _hasEditorViewer = true;
-            LateUpdate();
-        }
-
-        public void RenderEditorPoints(Camera camera)
-        {
-            if (Application.isPlaying || !streamInEditor || !_initialized || _pointRenderer == null || camera == null)
-                return;
-
-            GeometryUtility.CalculateFrustumPlanes(camera, _frustumPlanes);
-            _pointRenderer.Render(camera, _frustumPlanes, _activeTiles, pointMeshDistance);
         }
 
         public void SetViewer(Transform newViewer)

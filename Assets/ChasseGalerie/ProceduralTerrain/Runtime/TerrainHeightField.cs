@@ -1,8 +1,9 @@
+using ChasseGalerie.Terrain;
 using UnityEngine;
 
 namespace ChasseGalerie.ProceduralTerrain
 {
-    public sealed class TerrainHeightField
+    public sealed class TerrainHeightField : ITerrainHeightSource
     {
         static readonly float[] GradientsX = { 1f, -1f, 0f, 0f, 0.7071068f, -0.7071068f, 0.7071068f, -0.7071068f };
         static readonly float[] GradientsZ = { 0f, 0f, 1f, -1f, 0.7071068f, 0.7071068f, -0.7071068f, -0.7071068f };
