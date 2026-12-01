@@ -46,12 +46,6 @@ namespace ChasseGalerie.Gameplay
         [SerializeField] private float moonDiscIntensity = 0.9f;
         [SerializeField] private float maxStarIntensity = 1f;
 
-        [Header("Fog")]
-        [SerializeField] private bool driveFog = true;
-        [SerializeField] private float fogDensity = 0.0015f;
-        [SerializeField] private float fogBaseHeight;
-        [SerializeField] private float fogHeightFalloff = 0.012f;
-
         [Header("Clouds")]
         [SerializeField] private Color nightCloudShadow = new(0.02f, 0.025f, 0.04f);
         [SerializeField] private Color nightCloudLit = new(0.16f, 0.19f, 0.3f);
@@ -102,6 +96,13 @@ namespace ChasseGalerie.Gameplay
         private void Awake()
         {
             _cloudPhase = timeOfDay;
+        }
+
+        private void OnEnable()
+        {
+            if (skyMaterial == null || sunLight == null || moonLight == null)
+                return;
+
             Apply(timeOfDay);
         }
 
@@ -229,13 +230,7 @@ namespace ChasseGalerie.Gameplay
             RenderSettings.reflectionIntensity = 0f;
             RenderSettings.fog = false;
 
-            GradientFog.SetSky(
-                horizon,
-                horizonOpposite,
-                new Vector2(sunAzimuthDirection.x, sunAzimuthDirection.y),
-                driveFog ? fogDensity : 0f,
-                fogBaseHeight,
-                fogHeightFalloff);
+            GradientFog.SetSky(horizon, horizonOpposite, sunDirection);
         }
     }
 }

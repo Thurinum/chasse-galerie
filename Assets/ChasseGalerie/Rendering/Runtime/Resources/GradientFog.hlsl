@@ -4,12 +4,27 @@
 float4 _GradientFogSunColor;
 float4 _GradientFogOppositeColor;
 float4 _GradientFogWeatherColor;
+float4 _GradientFogSunDirection;
 float4 _GradientFogSunAzimuth;
+float4 _GradientFogScatterTint;
 float _GradientFogDensity;
 float _GradientFogWeatherDensity;
 float _GradientFogHeightFalloff;
 float _GradientFogBaseHeight;
 float _GradientFogWeatherWeight;
+float _GradientFogScatterStrength;
+float _GradientFogScatterPower;
+float _GradientFogDistanceStart;
+float _GradientFogDistanceEnd;
+
+float GradientDistanceFade(float viewDepth)
+{
+    if (_GradientFogDistanceEnd <= 0.0)
+        return 0.0;
+
+    float span = max(_GradientFogDistanceEnd - _GradientFogDistanceStart, 1e-3);
+    return saturate((viewDepth - _GradientFogDistanceStart) / span);
+}
 
 float GradientSunSide(float3 viewDirection)
 {
@@ -23,19 +38,48 @@ float3 GradientHorizonColor(float3 viewDirection)
     return lerp(_GradientFogOppositeColor.rgb, _GradientFogSunColor.rgb, GradientSunSide(viewDirection));
 }
 
-float3 GradientFogColor(float3 directionToCamera)
+float3 GradientInscatter(float3 viewDirection)
 {
-    float3 color = GradientHorizonColor(-directionToCamera);
+    float3 sunDirection = normalize(_GradientFogSunDirection.xyz);
+    float cosAngle = saturate(dot(viewDirection, sunDirection) * 0.5 + 0.5);
+    float forward = pow(cosAngle, _GradientFogScatterPower);
+    float grazing = 1.0 - saturate(viewDirection.y);
+    float sunAboveHorizon = saturate(sunDirection.y * 6.0 + 0.15);
+    return _GradientFogScatterTint.rgb * _GradientFogSunColor.rgb
+        * (forward * grazing * sunAboveHorizon * _GradientFogScatterStrength);
+}
+
+float3 GradientFogColor(float3 viewDirection)
+{
+    float3 color = GradientHorizonColor(viewDirection) + GradientInscatter(viewDirection);
     return lerp(color, _GradientFogWeatherColor.rgb, _GradientFogWeatherWeight);
+}
+
+float GradientFogOpticalDepth(float viewDistance, float3 viewDirection)
+{
+    float falloff = max(_GradientFogHeightFalloff, 1e-4);
+    float height = max(GetCameraPositionWS().y - _GradientFogBaseHeight, 0.0);
+    float extinction = _GradientFogDensity * _GradientFogWeatherDensity * exp(-height * falloff);
+
+    float slope = falloff * viewDirection.y;
+    float integral = abs(slope) < 1e-4
+        ? viewDistance
+        : (1.0 - exp(-slope * viewDistance)) / slope;
+
+    return extinction * max(integral, 0.0);
 }
 
 float3 ApplyGradientFog(float3 color, float3 worldPosition, float3 viewDirection, float viewDepth)
 {
-    float height = max(worldPosition.y - _GradientFogBaseHeight, 0.0);
-    float density = _GradientFogDensity * _GradientFogWeatherDensity * exp(-height * _GradientFogHeightFalloff);
-    float opacity = saturate(1.0 - exp(-density * viewDepth));
-
+    float distance = max(viewDepth, 0.0);
+    float opacity = saturate(1.0 - exp(-GradientFogOpticalDepth(distance, viewDirection)));
     return lerp(color, GradientFogColor(viewDirection), opacity);
+}
+
+float3 ApplyGradientFogDistance(float3 color, float3 worldPosition, float3 viewDirection, float viewDepth)
+{
+    color = ApplyGradientFog(color, worldPosition, viewDirection, viewDepth);
+    return lerp(color, GradientFogColor(viewDirection), GradientDistanceFade(viewDepth));
 }
 
 #endif

@@ -22355,6 +22355,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1610533369}
   - component: {fileID: 1610533370}
+  - component: {fileID: 1610533371}
   m_Layer: 0
   m_Name: Time of Day
   m_TagString: Untagged
@@ -22414,10 +22415,6 @@ MonoBehaviour:
   sunDiscIntensity: 1.3
   moonDiscIntensity: 0.9
   maxStarIntensity: 1
-  driveFog: 1
-  fogDensity: 0.0022
-  fogBaseHeight: 0
-  fogHeightFalloff: 0.012
   nightCloudShadow: {r: 0.02, g: 0.025, b: 0.04, a: 1}
   nightCloudLit: {r: 0.16, g: 0.19, b: 0.3, a: 1}
   dayCloudShadow: {r: 0.42, g: 0.46, b: 0.54, a: 1}
@@ -22432,6 +22429,24 @@ MonoBehaviour:
   timeOfDay: 3.76
   previewInEditor: 0
   previewHoursPerSecond: 0.5
+--- !u!114 &1610533371
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1610533368}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 32e1d0f81298403da01646fac2e675ec, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ChasseGalerie.Rendering::ChasseGalerie.Rendering.GradientFogSettings
+  density: 0.0022
+  baseHeight: 0
+  heightFalloff: 0.012
+  scatterStrength: 0.45
+  scatterPower: 6
+  scatterTint: {r: 1, g: 0.92, b: 0.8, a: 1}
 --- !u!1 &1615950801
 GameObject:
   m_ObjectHideFlags: 0
