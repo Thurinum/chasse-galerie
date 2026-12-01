@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ChasseGalerie.Terrain;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -19,9 +20,6 @@ namespace ChasseGalerie.ProceduralTerrain
         public TerrainHeightMap HeightMap;
         public List<TerrainPoint> Points = new List<TerrainPoint>();
         public TerrainPointSpatialGrid PointGrid = new TerrainPointSpatialGrid();
-        public GameObject GameObject;
-        public MeshFilter MeshFilter;
-        public MeshRenderer MeshRenderer;
         public Mesh Mesh;
         public Bounds LocalBounds;
         public Bounds WorldBounds;
@@ -39,31 +37,22 @@ namespace ChasseGalerie.ProceduralTerrain
         public bool IsVisible;
         public bool CastsShadows = true;
         public int Version;
+        public Mesh WaterMesh;
+        public TerrainWaterTile Water;
 
         public bool HasMesh => Mesh != null;
+        public bool HasWater => WaterMesh != null;
         public bool PointsGenerated;
+        public TerrainChunkMesh Chunk;
 
-        public static TerrainTile Create(Vector2Int coordinate, float tileSize, Transform parent, Material material)
+        public static TerrainTile Create(Vector2Int coordinate, float tileSize)
         {
-            var tile = new TerrainTile
+            return new TerrainTile
             {
                 Coordinate = coordinate,
                 Origin = new Vector3(coordinate.x * tileSize, 0f, coordinate.y * tileSize),
                 TileSize = tileSize
             };
-
-            tile.GameObject = new GameObject($"Terrain Tile {coordinate.x},{coordinate.y}");
-            tile.GameObject.transform.SetParent(parent, false);
-            tile.GameObject.transform.position = tile.Origin;
-            tile.MeshFilter = tile.GameObject.AddComponent<MeshFilter>();
-            tile.MeshRenderer = tile.GameObject.AddComponent<MeshRenderer>();
-            tile.MeshRenderer.sharedMaterial = material;
-            tile.MeshRenderer.shadowCastingMode = ShadowCastingMode.On;
-            tile.MeshRenderer.receiveShadows = true;
-            tile.MeshRenderer.lightProbeUsage = LightProbeUsage.Off;
-            tile.MeshRenderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
-            tile.MeshRenderer.enabled = false;
-            return tile;
         }
 
         public void SetHeightMap(TerrainHeightMap heightMap, float tileSize, float skirtDepth)
@@ -99,11 +88,23 @@ namespace ChasseGalerie.ProceduralTerrain
             Mesh = mesh;
             MeshResolution = resolution;
             MeshEdgeResolutions = edgeResolutions;
-            MeshFilter.sharedMesh = mesh;
-            MeshRenderer.enabled = IsVisible;
 
             if (previous != null)
                 DestroyObject(previous);
+
+            Chunk?.MarkDirty();
+        }
+
+        public void AssignWater(TerrainWaterTile water, Mesh mesh)
+        {
+            var previous = WaterMesh;
+            Water = water;
+            WaterMesh = mesh;
+
+            if (previous != null)
+                DestroyObject(previous);
+
+            Chunk?.MarkDirty();
         }
 
         public void SetVisible(bool visible)
@@ -112,8 +113,6 @@ namespace ChasseGalerie.ProceduralTerrain
                 return;
 
             IsVisible = visible;
-            if (MeshRenderer != null)
-                MeshRenderer.enabled = visible && Mesh != null;
         }
 
         public void SetShadowCasting(bool castsShadows)
@@ -122,10 +121,6 @@ namespace ChasseGalerie.ProceduralTerrain
                 return;
 
             CastsShadows = castsShadows;
-            if (MeshRenderer != null)
-                MeshRenderer.shadowCastingMode = castsShadows
-                    ? ShadowCastingMode.On
-                    : ShadowCastingMode.Off;
         }
 
         public void Dispose()
@@ -135,19 +130,16 @@ namespace ChasseGalerie.ProceduralTerrain
             Points.Clear();
             PointGrid.Clear();
 
-            if (MeshFilter != null)
-                MeshFilter.sharedMesh = null;
-
             if (Mesh != null)
             {
                 DestroyObject(Mesh);
                 Mesh = null;
             }
 
-            if (GameObject != null)
+            if (WaterMesh != null)
             {
-                DestroyObject(GameObject);
-                GameObject = null;
+                DestroyObject(WaterMesh);
+                WaterMesh = null;
             }
 
             if (HeightMap != null)
@@ -156,8 +148,7 @@ namespace ChasseGalerie.ProceduralTerrain
                 HeightMap = null;
             }
 
-            MeshFilter = null;
-            MeshRenderer = null;
+            Chunk = null;
         }
 
         static void DestroyObject(Object obj)

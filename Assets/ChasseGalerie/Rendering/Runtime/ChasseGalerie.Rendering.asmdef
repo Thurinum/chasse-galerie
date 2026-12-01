@@ -1,7 +1,9 @@
 {
     "name": "ChasseGalerie.Rendering",
     "rootNamespace": "ChasseGalerie.Rendering",
-    "references": [],
+    "references": [
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

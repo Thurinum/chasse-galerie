@@ -19,6 +19,8 @@ namespace ChasseGalerie.Rendering
         static readonly int WeatherWeightId = Shader.PropertyToID("_GradientFogWeatherWeight");
         static readonly int DistanceStartId = Shader.PropertyToID("_GradientFogDistanceStart");
         static readonly int DistanceEndId = Shader.PropertyToID("_GradientFogDistanceEnd");
+        static readonly int ZenithColorId = Shader.PropertyToID("_GradientFogZenithColor");
+        static readonly int GradientPowerId = Shader.PropertyToID("_GradientFogGradientPower");
 
         static GradientFog()
         {
@@ -37,6 +39,8 @@ namespace ChasseGalerie.Rendering
             Shader.SetGlobalFloat(WeatherWeightId, 0f);
             Shader.SetGlobalFloat(DistanceStartId, 0f);
             Shader.SetGlobalFloat(DistanceEndId, 0f);
+            Shader.SetGlobalColor(ZenithColorId, Color.white);
+            Shader.SetGlobalFloat(GradientPowerId, 1000f);
         }
 
         public static Color SkyColor { get; private set; } = Color.white;
@@ -60,6 +64,14 @@ namespace ChasseGalerie.Rendering
             Shader.SetGlobalColor(OppositeColorId, ToShaderColor(oppositeSide));
             Shader.SetGlobalVector(SunAzimuthId, new Vector4(azimuth.x, azimuth.y, 0f, 0f));
             Shader.SetGlobalVector(SunDirectionId, direction);
+            Shader.SetGlobalColor(ZenithColorId, ToShaderColor(sunSide));
+            Shader.SetGlobalFloat(GradientPowerId, 1000f);
+        }
+
+        public static void SetSkyGradient(Color zenith, float gradientPower)
+        {
+            Shader.SetGlobalColor(ZenithColorId, ToShaderColor(zenith));
+            Shader.SetGlobalFloat(GradientPowerId, Mathf.Clamp(gradientPower, 0.05f, 32f));
         }
 
         public static void SetFog(float density, float baseHeight, float heightFalloff, float scatterStrength,

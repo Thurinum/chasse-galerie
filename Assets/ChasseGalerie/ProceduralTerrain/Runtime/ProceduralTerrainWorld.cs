@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using UnityEngine;
 using UnityEngine.Rendering;
+using ChasseGalerie.Rendering;
 using ChasseGalerie.Terrain;
 
 namespace ChasseGalerie.ProceduralTerrain
@@ -22,6 +23,9 @@ namespace ChasseGalerie.ProceduralTerrain
         [Header("Height Source")]
         public TerrainHeightSourceAsset heightmapSource;
 
+        [Header("Forest")]
+        public TerrainForestPack forest;
+
         [Header("Assets")]
         public TerrainPointPalette palette;
         public Material terrainMaterial;
@@ -34,6 +38,22 @@ namespace ChasseGalerie.ProceduralTerrain
         [Min(1)] public int maxTileCreationsPerFrame = 8;
         [Min(0f)] public float tileCreationBudgetMs = 2f;
         [Range(1, 8)] public int maxMeshBuildsInFlight = 3;
+
+        [Header("Streaming Prediction")]
+        [Tooltip("Seconds of viewer velocity to lead the ring centre by. 0 disables prediction.")]
+        [Min(0f)] public float streamLeadSeconds = 1.5f;
+        [Tooltip("Clamp on how far ahead the ring centre may be pushed, in metres.")]
+        [Min(0f)] public float streamLeadMaxMetres = 256f;
+        [Tooltip("Extra tile-creation budget granted at full streaming speed, as a multiple of the base budget.")]
+        [Range(1f, 4f)] public float streamBudgetBoost = 2.5f;
+
+        [Header("Chunks")]
+        [Tooltip("Tiles per chunk edge. Chunk meshes are merged and drawn without GameObjects.")]
+        [Min(1)] public int chunkTiles = 4;
+        [Tooltip("Merged chunk meshes rebuilt per tick at most.")]
+        [Min(1)] public int maxChunkRebuildsPerTick = 3;
+        [Tooltip("Soft per-tick budget for chunk mesh merges, in milliseconds.")]
+        [Min(0f)] public float chunkRebuildBudgetMs = 2f;
 
         [Header("Terrain Shape")]
         public float heightFrequency = 0.011f;
@@ -62,11 +82,18 @@ namespace ChasseGalerie.ProceduralTerrain
         [Tooltip("Tiles farther than this stop casting shadows. Defaults to the mid LOD edge.")]
         public float shadowDistance = 150f;
 
+        [Header("Water")]
+        public bool renderWater = true;
+        [Tooltip("Lifts the baked water surface above the DTM so it is not coplanar with the lake bed.")]
+        [Min(0f)] public float waterSurfaceOffset = 0.35f;
+        [Tooltip("Optional material override. Leave empty to use the built-in ice water shader.")]
+        public Material waterMaterial;
+
         [Header("Points")]
         [Range(0, 200)] public int pointsPerTile = 52;
         public bool clearTreesAroundBuildings = true;
         public float pointMeshDistance = 110f;
-        [Min(0)] public int pointGenerationRadius = 6;
+        [Min(0)] [Tooltip("Fallback point radius in tiles when horizon fog is not driving the draw distance.")] public int pointGenerationRadius = 6;
         [Min(1)] public int maxPointGenerationsPerFrame = 2;
 
         [Header("Point Lights")]
@@ -85,11 +112,20 @@ namespace ChasseGalerie.ProceduralTerrain
         [Tooltip("Tiles farther than this are never occlusion-culled. 0 means no limit.")]
         [Min(0f)] public float occlusionMaxDistance = 440f;
 
+        [Header("Horizon Fog")]
+        [Tooltip("Drive the distance fog so it is fully opaque just inside the ring of finished tiles.")]
+        public bool driveHorizonFog = true;
+        [Tooltip("Fog starts at this fraction of the ring radius.")]
+        [Range(0.1f, 0.95f)] public float fogStartRatio = 0.55f;
+        [Tooltip("Fog is fully opaque at this fraction of the nominal ring radius. Keep it below 1.")]
+        [Range(0.3f, 1f)] public float fogEndRatio = 0.92f;
+
         readonly List<TerrainTile> _activeTiles = new List<TerrainTile>();
         readonly List<Vector2Int> _pendingCoordinates = new List<Vector2Int>();
         readonly List<Vector2Int> _ringOffsets = new List<Vector2Int>();
         readonly Plane[] _frustumPlanes = new Plane[6];
         readonly Stopwatch _creationStopwatch = new Stopwatch();
+        readonly Dictionary<Vector2Int, TerrainChunkMesh> _chunks = new Dictionary<Vector2Int, TerrainChunkMesh>();
 
         ITerrainHeightSource _heightField;
         TerrainMeshBuilder _meshBuilder;
@@ -97,6 +133,9 @@ namespace ChasseGalerie.ProceduralTerrain
         TerrainOcclusionCuller _occlusionCuller;
         TerrainPointGenerator _pointGenerator;
         TerrainTile[] _slots;
+        TerrainWaterTiles _waterTiles;
+        Material _waterMaterialInstance;
+        bool _ownsWaterMaterial;
         int _diameter;
         int _centerX;
         int _centerZ;
@@ -105,6 +144,13 @@ namespace ChasseGalerie.ProceduralTerrain
         Camera _camera;
         float _nextOcclusionUpdate;
         float _pointCellSize;
+
+        Vector3 _viewerVelocity;
+        Vector3 _lastViewerPosition;
+        bool _hasViewerPosition;
+        float _lastTickTime;
+        float _fogStart;
+        float _fogEnd;
 
         public Transform Viewer => viewer;
 
@@ -175,11 +221,15 @@ namespace ChasseGalerie.ProceduralTerrain
                 ridgeStrength,
                 warpStrength);
 
+            if (forest == null)
+                forest = Resources.Load<TerrainForestPack>("ChasseGalerie Forest");
+
             Shader.SetGlobalVector("_TerrainHeightRange", new Vector4(_heightField.MinHeight, _heightField.MaxHeight, 0f, 0f));
 
             _meshBuilder = new TerrainMeshBuilder(tessellator, maxMeshBuildsInFlight);
             _pointGenerator = new TerrainPointGenerator(
                 palette,
+                forest,
                 pointsPerTile,
                 tileSize,
                 seed,
@@ -201,6 +251,38 @@ namespace ChasseGalerie.ProceduralTerrain
 
             ResolveCamera();
             _pointCellSize = Mathf.Max(8f, tileSize * 0.25f);
+            RenderSettings.fog = false;
+
+            var staleWater = transform.Find("Terrain Water");
+            if (staleWater != null)
+                DestroyEditorObject(staleWater.gameObject);
+
+            var packSource = heightmapSource as TerrainPack;
+            _waterTiles = packSource?.WaterTiles;
+            if (_waterTiles != null && Mathf.Abs(_waterTiles.TileSize - tileSize) > 0.01f)
+            {
+                UnityEngine.Debug.LogWarning(
+                    $"Terrain water tiles are baked at {_waterTiles.TileSize} m but the terrain tile size is {tileSize} m; water disabled.",
+                    this);
+                _waterTiles = null;
+            }
+
+            if (_waterTiles != null && packSource != null)
+            {
+                var packOrigin = packSource.Origin;
+                if (Mathf.Abs(_waterTiles.OriginX - packOrigin.x) > 0.01f ||
+                    Mathf.Abs(_waterTiles.OriginZ - packOrigin.y) > 0.01f)
+                {
+                    UnityEngine.Debug.LogWarning(
+                        $"Terrain water tiles were baked at origin ({_waterTiles.OriginX}, {_waterTiles.OriginZ}) but the pack origin is {packOrigin}; water disabled.",
+                        this);
+                    _waterTiles = null;
+                }
+            }
+
+            if (renderWater && _waterTiles != null)
+                CreateWaterMaterial();
+
             _initialized = true;
         }
 
@@ -211,6 +293,8 @@ namespace ChasseGalerie.ProceduralTerrain
                            _pointRenderer != null ||
                            (_activeTiles != null && _activeTiles.Count > 0) ||
                            _slots != null;
+
+            DestroyWaterMaterial();
 
             if (_activeTiles != null)
             {
@@ -229,15 +313,23 @@ namespace ChasseGalerie.ProceduralTerrain
             _meshBuilder?.Dispose();
             _meshBuilder = null;
 
+            ReleaseChunks();
+
             _pointRenderer?.Dispose();
             _pointRenderer = null;
 
             _occlusionCuller = null;
             _pointGenerator = null;
             _heightField = null;
+            _waterTiles = null;
             _camera = null;
 
             _initialized = false;
+            _hasViewerPosition = false;
+            _viewerVelocity = Vector3.zero;
+            _fogStart = 0f;
+            _fogEnd = 0f;
+            GradientFog.SetDistance(0f, 0f);
 
             if (hadState || (gameObject && transform.childCount > 0))
                 DestroyOrphanedObjects();
@@ -251,7 +343,7 @@ namespace ChasseGalerie.ProceduralTerrain
             for (var i = transform.childCount - 1; i >= 0; i--)
             {
                 var child = transform.GetChild(i);
-                if (child != null && child.name.StartsWith("Terrain Tile "))
+                if (child != null && (child.name.StartsWith("Terrain Tile ") || child.name == "Terrain Water"))
                     DestroyEditorObject(child.gameObject);
             }
 
@@ -272,6 +364,65 @@ namespace ChasseGalerie.ProceduralTerrain
                 Object.Destroy(target);
             else
                 Object.DestroyImmediate(target);
+        }
+
+        void CreateWaterMaterial()
+        {
+            if (_waterMaterialInstance != null)
+                return;
+
+            if (waterMaterial != null)
+            {
+                _waterMaterialInstance = waterMaterial;
+                _ownsWaterMaterial = false;
+                return;
+            }
+
+            var shader = Resources.Load<Shader>("IceWater");
+            if (shader == null)
+                return;
+
+            _waterMaterialInstance = new Material(shader) { name = "Terrain Water (Runtime)" };
+            _ownsWaterMaterial = true;
+        }
+
+        void DestroyWaterMaterial()
+        {
+            if (_ownsWaterMaterial && _waterMaterialInstance != null)
+                DestroyEditorObject(_waterMaterialInstance);
+
+            _waterMaterialInstance = null;
+            _ownsWaterMaterial = false;
+        }
+
+        Mesh BuildTileWaterMesh(TerrainWaterTile water)
+        {
+            var y00 = water.H00 + waterSurfaceOffset;
+            var y10 = water.H10 + waterSurfaceOffset;
+            var y01 = water.H01 + waterSurfaceOffset;
+            var y11 = water.H11 + waterSurfaceOffset;
+
+            var minY = Mathf.Min(Mathf.Min(y00, y10), Mathf.Min(y01, y11));
+            var maxY = Mathf.Max(Mathf.Max(y00, y10), Mathf.Max(y01, y11));
+
+            var mesh = new Mesh
+            {
+                name = "Terrain Water Tile",
+                hideFlags = HideFlags.DontSave
+            };
+            mesh.vertices = new[]
+            {
+                new Vector3(0f, y00, 0f),
+                new Vector3(tileSize, y10, 0f),
+                new Vector3(tileSize, y11, tileSize),
+                new Vector3(0f, y01, tileSize)
+            };
+            mesh.normals = new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up };
+            mesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };
+            mesh.bounds = new Bounds(
+                new Vector3(tileSize * 0.5f, (minY + maxY) * 0.5f, tileSize * 0.5f),
+                new Vector3(tileSize, Mathf.Max(0.1f, maxY - minY), tileSize));
+            return mesh;
         }
 
         void BuildRingOffsets()
@@ -327,9 +478,28 @@ namespace ChasseGalerie.ProceduralTerrain
                 _camera = cameraTransform.GetComponent<Camera>();
             }
 
-            var viewerPosition = transform.InverseTransformPoint(Application.isPlaying && viewer != null ? viewer.position : cameraTransform.position);
-            var centerX = Mathf.FloorToInt(viewerPosition.x / tileSize);
-            var centerZ = Mathf.FloorToInt(viewerPosition.z / tileSize);
+            var viewerWorld = Application.isPlaying && viewer != null ? viewer.position : cameraTransform.position;
+            var viewerPosition = transform.InverseTransformPoint(viewerWorld);
+            var tickTime = Time.realtimeSinceStartup;
+            var tickDelta = _lastTickTime > 0f ? Mathf.Clamp(tickTime - _lastTickTime, 0.001f, 0.25f) : 0.05f;
+            _lastTickTime = tickTime;
+
+            if (!_hasViewerPosition)
+            {
+                _lastViewerPosition = viewerPosition;
+                _hasViewerPosition = true;
+            }
+
+            var instantVelocity = (viewerPosition - _lastViewerPosition) / tickDelta;
+            _lastViewerPosition = viewerPosition;
+            _viewerVelocity = Vector3.Lerp(_viewerVelocity, instantVelocity, 1f - Mathf.Exp(-8f * tickDelta));
+
+            var lead = streamLeadSeconds > 0f
+                ? Vector3.ClampMagnitude(_viewerVelocity * streamLeadSeconds, Mathf.Max(0f, streamLeadMaxMetres))
+                : Vector3.zero;
+            var predicted = viewerPosition + lead;
+            var centerX = Mathf.FloorToInt(predicted.x / tileSize);
+            var centerZ = Mathf.FloorToInt(predicted.z / tileSize);
 
             if (!_hasCenter || centerX != _centerX || centerZ != _centerZ)
             {
@@ -339,11 +509,16 @@ namespace ChasseGalerie.ProceduralTerrain
                 RebuildRing();
             }
 
-            ProcessPendingTiles(cameraTransform.position);
+            var speed01 = Mathf.Clamp01(_viewerVelocity.magnitude / Mathf.Max(1f, tileSize * 4f));
+            var creationBudget = tileCreationBudgetMs * Mathf.Lerp(1f, Mathf.Max(1f, streamBudgetBoost), speed01);
+            var creationLimit = Mathf.RoundToInt(maxTileCreationsPerFrame * Mathf.Lerp(1f, Mathf.Max(1f, streamBudgetBoost), speed01));
+
+            ProcessPendingTiles(cameraTransform.position, creationBudget, creationLimit);
             UpdateHeightMapUpgrades(cameraTransform.position);
             UpdatePointCoverage(cameraTransform.position);
             UpdateLodRequests(cameraTransform.position);
             _meshBuilder.Update();
+            UpdateHorizonFog();
 
             if (_camera != null)
                 GeometryUtility.CalculateFrustumPlanes(_camera, _frustumPlanes);
@@ -368,18 +543,73 @@ namespace ChasseGalerie.ProceduralTerrain
             }
 
             UpdateVisibility();
+            UpdateChunks();
 
             if (Application.isPlaying)
-                _pointRenderer.Render(_camera, _frustumPlanes, _activeTiles, pointMeshDistance);
+                RenderCamera(_camera);
+        }
+
+        public void RenderCamera(Camera camera)
+        {
+            if (camera == null || !IsRuntimeReady())
+                return;
+
+            GeometryUtility.CalculateFrustumPlanes(camera, _frustumPlanes);
+            DrawChunkMeshes(camera);
+            _pointRenderer.Render(camera, _frustumPlanes, _activeTiles, pointMeshDistance);
         }
 
         public void RenderEditorPoints(Camera camera)
         {
-            if (Application.isPlaying || camera == null || !IsRuntimeReady())
+            if (Application.isPlaying)
                 return;
 
-            GeometryUtility.CalculateFrustumPlanes(camera, _frustumPlanes);
-            _pointRenderer.Render(camera, _frustumPlanes, _activeTiles, pointMeshDistance);
+            RenderCamera(camera);
+        }
+
+        void DrawChunkMeshes(Camera camera)
+        {
+            var material = terrainMaterial;
+            if (material == null)
+                return;
+
+            var layer = gameObject.layer;
+            var toWorld = transform.localToWorldMatrix;
+
+            foreach (var chunk in _chunks.Values)
+            {
+                if (!chunk.Visible || !chunk.HasGeometry || chunk.Mesh == null)
+                    continue;
+
+                Graphics.DrawMesh(
+                    chunk.Mesh,
+                    toWorld * chunk.Matrix,
+                    material,
+                    layer,
+                    camera,
+                    0,
+                    null,
+                    chunk.CastsShadows ? ShadowCastingMode.On : ShadowCastingMode.Off,
+                    true,
+                    null,
+                    LightProbeUsage.Off);
+
+                if (chunk.WaterMesh != null && _waterMaterialInstance != null)
+                {
+                    Graphics.DrawMesh(
+                        chunk.WaterMesh,
+                        toWorld * chunk.Matrix,
+                        _waterMaterialInstance,
+                        layer,
+                        camera,
+                        0,
+                        null,
+                        ShadowCastingMode.Off,
+                        false,
+                        null,
+                        LightProbeUsage.Off);
+                }
+            }
         }
 
         void ResolveCamera()
@@ -430,15 +660,15 @@ namespace ChasseGalerie.ProceduralTerrain
             TileRevision++;
         }
 
-        void ProcessPendingTiles(Vector3 cameraPosition)
+        void ProcessPendingTiles(Vector3 cameraPosition, float budgetMs, int limit)
         {
             _creationStopwatch.Reset();
             _creationStopwatch.Start();
             var created = 0;
 
-            while (created < maxTileCreationsPerFrame &&
+            while (created < limit &&
                    _pendingCoordinates.Count > 0 &&
-                   (created == 0 || _creationStopwatch.Elapsed.TotalMilliseconds < tileCreationBudgetMs))
+                   (created == 0 || _creationStopwatch.Elapsed.TotalMilliseconds < budgetMs))
             {
                 var coordinate = _pendingCoordinates[0];
                 _pendingCoordinates.RemoveAt(0);
@@ -463,6 +693,7 @@ namespace ChasseGalerie.ProceduralTerrain
 
                 _slots[slot] = tile;
                 _activeTiles.Add(tile);
+                RegisterTile(tile);
                 tile.EdgeResolutions = GetEdgeResolutions(coordinate);
                 _meshBuilder.Request(tile);
                 created++;
@@ -472,10 +703,9 @@ namespace ChasseGalerie.ProceduralTerrain
             _creationStopwatch.Stop();
         }
 
-        TerrainTile CreateTile(Vector2Int coordinate, Vector3 cameraPosition, Material material = null)
+        TerrainTile CreateTile(Vector2Int coordinate, Vector3 cameraPosition)
         {
-            var tile = TerrainTile.Create(coordinate, tileSize, transform, material != null ? material : terrainMaterial);
-            tile.GameObject.layer = gameObject.layer;
+            var tile = TerrainTile.Create(coordinate, tileSize);
 
             var distance = HorizontalDistanceToTile(
                 cameraPosition,
@@ -487,6 +717,15 @@ namespace ChasseGalerie.ProceduralTerrain
             tile.SetHeightMap(heightMap, tileSize, skirtDepth);
             tile.SetVisuals(TerrainTileVisuals.Create(coordinate, seed));
             tile.DesiredMeshResolution = GetResolutionForDistance(distance);
+
+            if (renderWater &&
+                _waterTiles != null &&
+                _waterMaterialInstance != null &&
+                _waterTiles.TryGet(coordinate, out var water) &&
+                water.MaxLevel + waterSurfaceOffset > heightMap.MinHeight)
+            {
+                tile.AssignWater(water, BuildTileWaterMesh(water));
+            }
 
             if (ShouldGeneratePoints(distance))
                 GeneratePointsForTile(tile);
@@ -508,6 +747,20 @@ namespace ChasseGalerie.ProceduralTerrain
                 {
                     var position = points[i].Position;
                     if (!_heightField.HasData(position.x, position.z))
+                        points.RemoveAt(i);
+                }
+            }
+
+            if (renderWater && tile.HasWater)
+            {
+                for (var i = points.Count - 1; i >= 0; i--)
+                {
+                    var point = points[i];
+                    var position = point.Position;
+                    var fx = Mathf.Clamp01((position.x - tile.Origin.x) / tileSize);
+                    var fz = Mathf.Clamp01((position.z - tile.Origin.z) / tileSize);
+                    var waterLevel = tile.Water.Sample(fx, fz) + waterSurfaceOffset;
+                    if (point.GetWorldBounds().min.y <= waterLevel + 0.5f)
                         points.RemoveAt(i);
                 }
             }
@@ -564,13 +817,30 @@ namespace ChasseGalerie.ProceduralTerrain
                 GeneratePointsForTile(tile);
         }
 
+        float PointRenderDistance
+        {
+            get
+            {
+                if (driveHorizonFog)
+                {
+                    var fogEnd = Mathf.Max(1, ringRadius) * tileSize * Mathf.Clamp(fogEndRatio, 0.3f, 1f);
+                    if (fogEnd > 0f)
+                        return fogEnd;
+                }
+
+                return Mathf.Max(1, pointGenerationRadius) * tileSize;
+            }
+        }
+
         void UpdatePointCoverage(Vector3 cameraPosition)
         {
-            if (pointGenerationRadius <= 0)
+            var generationDistance = PointRenderDistance;
+            if (generationDistance <= 0f)
                 return;
 
-            var generationDistance = pointGenerationRadius * tileSize;
-            var removalDistance = (pointGenerationRadius + 1f) * tileSize;
+            var removalDistance = generationDistance + tileSize * 0.5f;
+            var speed01 = Mathf.Clamp01(_viewerVelocity.magnitude / Mathf.Max(1f, tileSize * 4f));
+            var budget = Mathf.Max(1, Mathf.RoundToInt(maxPointGenerationsPerFrame * Mathf.Lerp(1f, Mathf.Max(1f, streamBudgetBoost), speed01)));
             var generated = 0;
 
             for (var i = 0; i < _activeTiles.Count; i++)
@@ -587,7 +857,7 @@ namespace ChasseGalerie.ProceduralTerrain
                     continue;
                 }
 
-                if (distance > generationDistance || generated >= maxPointGenerationsPerFrame)
+                if (distance > generationDistance || generated >= budget)
                     continue;
 
                 GeneratePointsForTile(tile);
@@ -597,7 +867,7 @@ namespace ChasseGalerie.ProceduralTerrain
 
         bool ShouldGeneratePoints(float distance)
         {
-            return pointGenerationRadius > 0 && distance <= pointGenerationRadius * tileSize;
+            return distance <= PointRenderDistance;
         }
 
         int GetHeightMapSegmentsForDistance(float distance)
@@ -631,6 +901,7 @@ namespace ChasseGalerie.ProceduralTerrain
             if (_slots != null && slot >= 0 && slot < _slots.Length && _slots[slot] == tile)
                 _slots[slot] = null;
 
+            UnregisterTile(tile);
             tile.Dispose();
             TileRevision++;
         }
@@ -746,6 +1017,107 @@ namespace ChasseGalerie.ProceduralTerrain
         {
             return Mathf.Abs(coordinate.x - _centerX) <= ringRadius &&
                    Mathf.Abs(coordinate.y - _centerZ) <= ringRadius;
+        }
+
+        void UpdateChunks()
+        {
+            var budget = Mathf.Max(1, maxChunkRebuildsPerTick);
+            var rebuildBudgetMs = Mathf.Max(0f, chunkRebuildBudgetMs);
+            var rebuilt = 0;
+            var stopwatch = Stopwatch.StartNew();
+
+            foreach (var chunk in _chunks.Values)
+            {
+                chunk.RefreshState();
+
+                if (!chunk.Dirty || !chunk.Visible || rebuilt >= budget)
+                    continue;
+
+                chunk.Rebuild();
+                rebuilt++;
+
+                if (rebuildBudgetMs > 0f && stopwatch.Elapsed.TotalMilliseconds >= rebuildBudgetMs)
+                    return;
+            }
+
+            foreach (var chunk in _chunks.Values)
+            {
+                if (!chunk.Dirty || rebuilt >= budget * 2)
+                    continue;
+
+                chunk.Rebuild();
+                rebuilt++;
+
+                if (rebuildBudgetMs > 0f && stopwatch.Elapsed.TotalMilliseconds >= rebuildBudgetMs)
+                    return;
+            }
+        }
+
+        void RegisterTile(TerrainTile tile)
+        {
+            var coordinate = ChunkCoordinate(tile.Coordinate);
+
+            if (!_chunks.TryGetValue(coordinate, out var chunk))
+            {
+                chunk = new TerrainChunkMesh(coordinate, chunkTiles, tileSize);
+                _chunks.Add(coordinate, chunk);
+            }
+
+            chunk.Add(tile);
+        }
+
+        void UnregisterTile(TerrainTile tile)
+        {
+            if (tile == null)
+                return;
+
+            var coordinate = ChunkCoordinate(tile.Coordinate);
+            if (!_chunks.TryGetValue(coordinate, out var chunk))
+                return;
+
+            chunk.Remove(tile);
+
+            if (!chunk.IsEmpty)
+                return;
+
+            chunk.ReleaseMesh();
+            _chunks.Remove(coordinate);
+        }
+
+        void ReleaseChunks()
+        {
+            foreach (var chunk in _chunks.Values)
+                chunk.ReleaseMesh();
+
+            _chunks.Clear();
+        }
+
+        Vector2Int ChunkCoordinate(Vector2Int tile)
+        {
+            var size = Mathf.Max(1, chunkTiles);
+            return new Vector2Int(FloorDiv(tile.x, size), FloorDiv(tile.y, size));
+        }
+
+        static int FloorDiv(int value, int divisor)
+        {
+            return value >= 0 ? value / divisor : (value + 1) / divisor - 1;
+        }
+
+        void UpdateHorizonFog()
+        {
+            if (!driveHorizonFog)
+                return;
+
+            var nominal = Mathf.Max(1, ringRadius) * tileSize;
+            var end = nominal * Mathf.Clamp(fogEndRatio, 0.3f, 1f);
+            var start = end * Mathf.Clamp01(fogStartRatio);
+
+            if (Mathf.Approximately(end, _fogEnd) && Mathf.Approximately(start, _fogStart))
+                return;
+
+            _fogStart = start;
+            _fogEnd = end;
+            GradientFog.SetDistance(_fogStart, _fogEnd);
         }
 
         public void QueryPoints(Bounds bounds, List<TerrainPointHit> results)

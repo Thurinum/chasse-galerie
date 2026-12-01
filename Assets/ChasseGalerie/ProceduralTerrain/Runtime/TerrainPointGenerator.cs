@@ -14,12 +14,15 @@ namespace ChasseGalerie.ProceduralTerrain
         };
 
         readonly TerrainPointPalette _palette;
+        readonly TerrainForestPack _forest;
         readonly int _pointsPerTile;
         readonly float _tileSize;
         readonly int _seed;
         readonly bool _clearTreesAroundBuildings;
         readonly float _pointMargin;
         readonly List<TerrainPointDefinition> _definitions = new List<TerrainPointDefinition>();
+        readonly Dictionary<TerrainTreeSpecies, TerrainPointDefinition> _treeDefinitions =
+            new Dictionary<TerrainTreeSpecies, TerrainPointDefinition>();
         readonly float[] _baseProbabilities = new float[Types.Length];
         readonly TerrainPointTypeRule[] _rules = new TerrainPointTypeRule[Types.Length];
         readonly int[] _typeCounts = new int[Types.Length];
@@ -28,6 +31,7 @@ namespace ChasseGalerie.ProceduralTerrain
 
         public TerrainPointGenerator(
             TerrainPointPalette palette,
+            TerrainForestPack forest,
             int pointsPerTile,
             float tileSize,
             int seed,
@@ -35,6 +39,7 @@ namespace ChasseGalerie.ProceduralTerrain
             float pointMargin)
         {
             _palette = palette;
+            _forest = forest;
             _pointsPerTile = Mathf.Max(0, pointsPerTile);
             _tileSize = tileSize;
             _seed = seed;
@@ -67,6 +72,17 @@ namespace ChasseGalerie.ProceduralTerrain
 
             for (var i = 0; i < _baseProbabilities.Length; i++)
                 _baseProbabilities[i] /= total;
+
+            _treeDefinitions.Clear();
+            for (var i = 0; i < _palette.DefinitionCount; i++)
+            {
+                var definition = _palette.GetDefinition(i);
+                if (definition == null || definition.Type != TerrainPointType.Tree || definition.Species == TerrainTreeSpecies.None)
+                    continue;
+
+                if (!_treeDefinitions.ContainsKey(definition.Species))
+                    _treeDefinitions.Add(definition.Species, definition);
+            }
         }
 
         public List<TerrainPoint> Generate(Vector2Int coordinate, TerrainHeightMap heightMap, float skirtDepth)
@@ -175,9 +191,6 @@ namespace ChasseGalerie.ProceduralTerrain
             out TerrainPoint point)
         {
             point = default;
-            if (!TryGetDefinition(type, ref random, out var definition))
-                return false;
-
             var rule = _rules[IndexOf(type)];
             var attempts = 8;
             var localX = 0f;
@@ -211,10 +224,52 @@ namespace ChasseGalerie.ProceduralTerrain
             localX = Mathf.Clamp(localX, _pointMargin, _tileSize - _pointMargin);
             localZ = Mathf.Clamp(localZ, _pointMargin, _tileSize - _pointMargin);
 
+            TerrainPointDefinition definition;
+            var species = TerrainTreeSpecies.None;
+            var standHeight = 0f;
+
+            if (type == TerrainPointType.Tree && _forest != null)
+            {
+                if (!_forest.Sample(origin.x + localX, origin.z + localZ, out var forest))
+                    return false;
+
+                if (forest.Density <= 0f || random.NextFloat() > forest.Density)
+                    return false;
+
+                species = forest.PickSpecies(random.NextFloat());
+                standHeight = forest.Height;
+
+                if (species == TerrainTreeSpecies.None || !_treeDefinitions.TryGetValue(species, out definition))
+                {
+                    if (!TryGetDefinition(type, ref random, out definition))
+                        return false;
+                }
+            }
+            else if (!TryGetDefinition(type, ref random, out definition))
+            {
+                return false;
+            }
+
             var height = heightMap.SampleLocalHeight(localX, localZ) - skirtDepth * 0.02f;
             var rotation = Quaternion.Euler(0f, random.Range(0f, 360f), 0f);
             var scale = definition.PickScale(random);
-            point = new TerrainPoint(definition, origin + new Vector3(localX, height, localZ), rotation, scale);
+
+            if (species != TerrainTreeSpecies.None)
+            {
+                var info = TerrainTreeSpeciesCatalog.Get(species);
+                var stand = standHeight > 0.1f
+                    ? standHeight
+                    : Mathf.Lerp(info.MinHeight, info.MaxHeight, random.NextFloat());
+                var targetHeight = Mathf.Clamp(stand * random.Range(0.85f, 1.15f), info.MinHeight, info.MaxHeight);
+                var vertical = targetHeight / Mathf.Max(0.1f, definition.MeshHeight);
+                var width = targetHeight * Mathf.Max(0.05f, info.CrownRatio);
+                var horizontal = width / Mathf.Max(0.1f, definition.NativeWidth);
+                var jitter = random.Range(0.9f, 1.1f);
+                scale = new Vector3(horizontal * jitter, vertical, horizontal * jitter);
+            }
+
+            var position = origin + new Vector3(localX, height + definition.GroundOffset * scale.y, localZ);
+            point = new TerrainPoint(definition, position, rotation, scale);
             return true;
         }
 

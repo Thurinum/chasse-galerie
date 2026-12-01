@@ -13,7 +13,6 @@ MonoBehaviour:
   m_Name: TerrainPointPalette
   m_EditorClassIdentifier: ChasseGalerie.ProceduralTerrain::ChasseGalerie.ProceduralTerrain.TerrainPointPalette
   definitions:
-  - {fileID: 11400000, guid: 5059177abdf12d840a879d00285a727b, type: 2}
   - {fileID: 11400000, guid: 9e700c1af41437d4393d4bf21c2afdef, type: 2}
   - {fileID: 11400000, guid: f4abb488111b13048b0e9aa248118d11, type: 2}
   - {fileID: 11400000, guid: 74c9f5331e3211b4782595d098e81410, type: 2}
@@ -26,6 +25,23 @@ MonoBehaviour:
   - {fileID: 11400000, guid: be50676576157f842813a583be38661a, type: 2}
   - {fileID: 11400000, guid: 9923bc82c76c0324e8b128e657e47654, type: 2}
   - {fileID: 11400000, guid: f8f5faa9ae0bec24d902dcb404dfb373, type: 2}
+  - {fileID: 11400000, guid: 97c08e6372644d8499c0c6fb38655dee, type: 2}
+  - {fileID: 11400000, guid: 1a614101229479245825561bdeab4fe5, type: 2}
+  - {fileID: 11400000, guid: 791c2bbd4f3fd0d4a9b1b9e944da0ab4, type: 2}
+  - {fileID: 11400000, guid: 5fec093e63bc1de44a851d7e4dfcad98, type: 2}
+  - {fileID: 11400000, guid: 2bbb999319f70dd4094c3f822b89ffa9, type: 2}
+  - {fileID: 11400000, guid: 40056330789f6c445a373312842226a1, type: 2}
+  - {fileID: 11400000, guid: 6f2e9eb182956674da89f6c934d787e5, type: 2}
+  - {fileID: 11400000, guid: 7049006753eb42b4eb75bb20805a9668, type: 2}
+  - {fileID: 11400000, guid: 1a0ee2ad67478ed4995ec1168e2e4b33, type: 2}
+  - {fileID: 11400000, guid: 15ed74beca7d8f64e9071aabcad11fbe, type: 2}
+  - {fileID: 11400000, guid: 8ef521cf2e0dbb44aa12a271e283f2a7, type: 2}
+  - {fileID: 11400000, guid: deae48a71103d0e4c9032b244e20e9c1, type: 2}
+  - {fileID: 11400000, guid: fcab2b4e5e9b31247b1bd517f615ac8a, type: 2}
+  - {fileID: 11400000, guid: 41d3df3309b22554d96fb998acc93bf4, type: 2}
+  - {fileID: 11400000, guid: 4ad67ad27f23ca54e9f38bf16f33100a, type: 2}
+  - {fileID: 11400000, guid: dd2b98a11340bd3459bfdfcb8ec77ee2, type: 2}
+  - {fileID: 11400000, guid: 7bb5adc5b86c63947ba17b29f4c430a8, type: 2}
   typeRules:
   - type: 0
     baseProbability: 0.9254644

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: ChasseGalerie Pack
   m_EditorClassIdentifier: ChasseGalerie.Terrain.Runtime::ChasseGalerie.Terrain.TerrainPack
   pack: {fileID: 4900000, guid: 8b8954c124733ff4a96c3b9348bcfc1a, type: 3}
+  waterTileData: {fileID: 4900000, guid: fab0c194c0b67534394d13051382d53c, type: 3}
   origin: {x: -2048, y: -2048}
   elevationOffset: 0
   fallbackHeight: -5

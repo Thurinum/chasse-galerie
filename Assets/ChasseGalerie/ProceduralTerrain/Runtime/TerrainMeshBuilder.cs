@@ -217,15 +217,32 @@ namespace ChasseGalerie.ProceduralTerrain
                 hideFlags = HideFlags.DontSave
             };
 
-            mesh.SetVertexBufferParams(job.VertexCount, VertexLayout);
-            mesh.SetVertexBufferData(job.Vertices, 0, 0, job.VertexCount, 0, MeshUpdateFlags.DontRecalculateBounds);
-            mesh.SetIndexBufferParams(job.IndexCount, IndexFormat.UInt32);
-            mesh.SetIndexBufferData(job.Indices, 0, 0, job.IndexCount, MeshUpdateFlags.DontRecalculateBounds);
-            mesh.subMeshCount = 1;
-            mesh.SetSubMesh(0, new SubMeshDescriptor(0, job.IndexCount, MeshTopology.Triangles), MeshUpdateFlags.DontRecalculateBounds);
+            var count = job.VertexCount;
+            var positions = new Vector3[count];
+            var normals = new Vector3[count];
+            var tangents = new Vector4[count];
+            var uvs = new Vector2[count];
 
+            for (var i = 0; i < count; i++)
+            {
+                var vertex = job.Vertices[i];
+                positions[i] = vertex.Position;
+                normals[i] = vertex.Normal;
+                tangents[i] = vertex.Tangent;
+                uvs[i] = vertex.Uv;
+            }
+
+            mesh.SetVertices(positions, 0, count);
+            mesh.SetNormals(normals, 0, count);
+            mesh.SetTangents(tangents, 0, count);
+            mesh.SetUVs(0, uvs);
+
+            var indices = new int[job.IndexCount];
+            for (var i = 0; i < job.IndexCount; i++)
+                indices[i] = (int)job.Indices[i];
+
+            mesh.SetIndices(indices, MeshTopology.Triangles, 0, false);
             mesh.bounds = tile.LocalBounds;
-            mesh.UploadMeshData(true);
             return mesh;
         }
 

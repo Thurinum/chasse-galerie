@@ -10,6 +10,9 @@ namespace ChasseGalerie.Terrain
         [Tooltip("Pack asset produced by the geotiff importer.")]
         [SerializeField] TextAsset pack;
 
+        [Tooltip("Per-tile water levels baked from the LiDAR DTM.")]
+        [SerializeField] TextAsset waterTileData;
+
         [Tooltip("Offset of the pack origin inside the terrain root frame, in metres.")]
         [SerializeField] Vector2 origin;
 
@@ -31,6 +34,8 @@ namespace ChasseGalerie.Terrain
 
         TerrainPackReader _reader;
         MemoryStream _stream;
+        TerrainWaterTiles _waterTiles;
+        bool _waterTilesLoaded;
         float _minHeight;
         float _maxHeight;
 
@@ -53,6 +58,20 @@ namespace ChasseGalerie.Terrain
                 if (_reader == null) return 0f;
                 var total = _reader.ChunksX * _reader.ChunksZ;
                 return total <= 0 ? 0f : (float)_reader.ChunkCount / total;
+            }
+        }
+
+        public TerrainWaterTiles WaterTiles
+        {
+            get
+            {
+                if (_waterTilesLoaded)
+                    return _waterTiles;
+
+                _waterTilesLoaded = true;
+                if (waterTileData != null)
+                    _waterTiles = TerrainWaterTiles.Parse(waterTileData.bytes);
+                return _waterTiles;
             }
         }
 
@@ -175,6 +194,8 @@ namespace ChasseGalerie.Terrain
             _stream = null;
             _resident.Clear();
             _loadOrder.Clear();
+            _waterTiles = null;
+            _waterTilesLoaded = false;
         }
 
         void OnValidate()

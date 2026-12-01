@@ -11,7 +11,7 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
 
         public static Texture2D BakeAndSave(TerrainPointDefinition definition)
         {
-            if (definition == null || definition.Mesh == null)
+            if (definition == null || definition.BaseMesh == null)
                 return null;
 
             var texture = Bake(definition);
@@ -48,7 +48,7 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
                 emissionAsset = AssetDatabase.LoadAssetAtPath<Texture2D>(emissionPath);
             }
 
-            var meshBounds = definition.Mesh.bounds;
+            var meshBounds = definition.BaseMesh.bounds;
             var extent = Mathf.Max(meshBounds.size.x, meshBounds.size.y, meshBounds.size.z);
             var canvasSize = Mathf.Max(0.1f, extent * 1.12f);
             definition.SetImpostor(impostor, new Vector2(canvasSize, canvasSize));
@@ -60,7 +60,7 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
 
         public static Texture2D Bake(TerrainPointDefinition definition)
         {
-            var mesh = definition.Mesh;
+            var mesh = definition.BaseMesh;
             if (mesh == null)
                 return null;
 
@@ -94,8 +94,8 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
             else if (maskMaterial.HasProperty("_Color"))
                 maskMaterial.SetColor("_Color", Color.white);
 
-            var colorPixels = RenderPixels(mesh, colorMaterial, BackgroundColor, true);
-            var maskPixels = RenderPixels(mesh, maskMaterial, Color.black, false);
+            var colorPixels = RenderPixels(mesh, BuildColorMaterials(definition, mesh, colorMaterial), BackgroundColor, true);
+            var maskPixels = RenderPixels(mesh, BuildMaskMaterials(mesh, maskMaterial), Color.black, false);
 
             Object.DestroyImmediate(colorMaterial);
             Object.DestroyImmediate(maskMaterial);
@@ -106,10 +106,26 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
             return Composite(definition, colorPixels, maskPixels);
         }
 
-        static Color32[] RenderPixels(Mesh mesh, Material material, Color background, bool useLighting)
+        static Material[] BuildColorMaterials(TerrainPointDefinition definition, Mesh mesh, Material fallback)
+        {
+            var materials = new Material[Mathf.Max(1, mesh.subMeshCount)];
+            for (var i = 0; i < materials.Length; i++)
+                materials[i] = definition.GetMaterial(i) != null ? definition.GetMaterial(i) : fallback;
+            return materials;
+        }
+
+        static Material[] BuildMaskMaterials(Mesh mesh, Material mask)
+        {
+            var materials = new Material[Mathf.Max(1, mesh.subMeshCount)];
+            for (var i = 0; i < materials.Length; i++)
+                materials[i] = mask;
+            return materials;
+        }
+
+        static Color32[] RenderPixels(Mesh mesh, Material[] materials, Color background, bool useLighting)
         {
             var util = new PreviewRenderUtility(false);
-            var pixels = RenderPixels(util, mesh, material, background, useLighting);
+            var pixels = RenderPixels(util, mesh, materials, background, useLighting);
             util.Cleanup();
             return pixels;
         }
@@ -117,7 +133,7 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
         static Color32[] RenderPixels(
             PreviewRenderUtility util,
             Mesh mesh,
-            Material material,
+            Material[] materials,
             Color background,
             bool useLighting)
         {
@@ -132,7 +148,9 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
             }
 
             util.BeginStaticPreview(new Rect(0f, 0f, Resolution, Resolution));
-            util.DrawMesh(mesh, Matrix4x4.identity, material, 0);
+            var subMeshCount = Mathf.Min(mesh.subMeshCount, materials.Length);
+            for (var i = 0; i < subMeshCount; i++)
+                util.DrawMesh(mesh, Matrix4x4.identity, materials[i], i);
             util.Render(true, true);
             var preview = util.EndStaticPreview();
             if (preview == null)
@@ -162,11 +180,11 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
 
         static Texture2D BuildEmission(TerrainPointDefinition definition)
         {
-            if (definition == null || definition.Mesh == null || definition.LightAttachments.Count == 0)
+            if (definition == null || definition.BaseMesh == null || definition.LightAttachments.Count == 0)
                 return null;
 
             var util = new PreviewRenderUtility(false);
-            ConfigureCamera(util, definition.Mesh, Color.black);
+            ConfigureCamera(util, definition.BaseMesh, Color.black);
             var viewProjection = util.camera.projectionMatrix * util.camera.worldToCameraMatrix;
             util.Cleanup();
 

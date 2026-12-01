@@ -33,6 +33,7 @@ Shader "ChasseGalerie/Procedural/Terrain Impostor"
             #pragma vertex ImpostorVertex
             #pragma fragment ImpostorFragment
             #pragma multi_compile_instancing
+            #pragma multi_compile_fragment _ _LIGHT_COOKIES
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -105,6 +106,9 @@ Shader "ChasseGalerie/Procedural/Terrain Impostor"
 
                 half3 normalWS = normalize(GetWorldSpaceNormalizeViewDir(input.positionWS) + float3(0, 0.35, 0));
                 Light mainLight = GetMainLight();
+                #if defined(_LIGHT_COOKIES)
+                    mainLight.color *= SampleMainLightCookie(input.positionWS);
+                #endif
                 half3 ambient = SampleSH(normalWS) * 0.65;
                 half3 direct = mainLight.color * saturate(dot(normalWS, mainLight.direction));
                 half3 color = sample.rgb * (ambient + direct) * _LightingScale;

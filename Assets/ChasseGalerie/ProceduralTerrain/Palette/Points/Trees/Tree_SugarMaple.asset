@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4663d24b4348dcd488d88e082ea71b5c, type: 3}
+  m_Name: Tree_SugarMaple
+  m_EditorClassIdentifier: ChasseGalerie.ProceduralTerrain::ChasseGalerie.ProceduralTerrain.TerrainPointDefinition
+  type: 0
+  mesh: {fileID: 2494185979427425891, guid: e0bff2d9c0f08754d9b2a30ad8755643, type: 3}
+  material: {fileID: 2100000, guid: 86bba548d2128044c8511e38caeeab6e, type: 2}
+  lodMeshes:
+  - {fileID: 2494185979427425891, guid: e0bff2d9c0f08754d9b2a30ad8755643, type: 3}
+  - {fileID: 7560277172612512602, guid: 771bf23c1a6d1f34f8a963a80fd5390b, type: 3}
+  - {fileID: 7560277172612512602, guid: 9789bb92fb5487b43b0508d44bf0c67f, type: 3}
+  lodDistances:
+  - 80
+  - 160
+  - 300
+  materials:
+  - {fileID: 2100000, guid: 49ff7b71d1ef8204a91be18fbecdb44c, type: 2}
+  - {fileID: 2100000, guid: 86bba548d2128044c8511e38caeeab6e, type: 2}
+  lod1Materials:
+  - {fileID: 2100000, guid: 86bba548d2128044c8511e38caeeab6e, type: 2}
+  - {fileID: 2100000, guid: 49ff7b71d1ef8204a91be18fbecdb44c, type: 2}
+  lod2Materials:
+  - {fileID: 2100000, guid: 86bba548d2128044c8511e38caeeab6e, type: 2}
+  - {fileID: 2100000, guid: 49ff7b71d1ef8204a91be18fbecdb44c, type: 2}
+  species: 1
+  minHeight: 18
+  maxHeight: 28
+  crownRatio: 0.45
+  minUniformScale: 0.85
+  maxUniformScale: 1.15
+  axisScaleMigrated: 1
+  minScale: {x: 1, y: 1, z: 1}
+  maxScale: {x: 1, y: 1, z: 1}
+  spawnWeight: 1
+  randomSpawn: 1
+  lightAttachments: []
+  impostorTexture: {fileID: 2800000, guid: 235c7562351b7c3448049eecc701e1e2, type: 3}
+  impostorEmissionTexture: {fileID: 0}
+  impostorSize: {x: 7.24749, y: 7.24749}
