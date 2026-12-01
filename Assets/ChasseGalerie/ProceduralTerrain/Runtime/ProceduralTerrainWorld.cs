@@ -145,12 +145,15 @@ namespace ChasseGalerie.ProceduralTerrain
         float _nextOcclusionUpdate;
         float _pointCellSize;
 
+        static readonly int SkyHorizonDropId = Shader.PropertyToID("_SkyHorizonDrop");
+
         Vector3 _viewerVelocity;
         Vector3 _lastViewerPosition;
         bool _hasViewerPosition;
         float _lastTickTime;
         float _fogStart;
         float _fogEnd;
+        float _skyHorizonDrop;
 
         public Transform Viewer => viewer;
 
@@ -519,6 +522,7 @@ namespace ChasseGalerie.ProceduralTerrain
             UpdateLodRequests(cameraTransform.position);
             _meshBuilder.Update();
             UpdateHorizonFog();
+            UpdateSkyHorizonDrop(viewerPosition, cameraTransform.position);
 
             if (_camera != null)
                 GeometryUtility.CalculateFrustumPlanes(_camera, _frustumPlanes);
@@ -1118,6 +1122,26 @@ namespace ChasseGalerie.ProceduralTerrain
             _fogStart = start;
             _fogEnd = end;
             GradientFog.SetDistance(_fogStart, _fogEnd);
+        }
+
+        void UpdateSkyHorizonDrop(Vector3 viewerPosition, Vector3 cameraWorldPosition)
+        {
+            var drop = 0f;
+
+            if (driveHorizonFog && _heightField != null)
+            {
+                var groundHeight = SampleHeight(cameraWorldPosition.x, cameraWorldPosition.z);
+                var heightAboveGround = Mathf.Max(0f, viewerPosition.y - groundHeight);
+                var horizonDistance = Mathf.Max(1f, Mathf.Max(1, ringRadius) * tileSize * Mathf.Clamp(fogEndRatio, 0.3f, 1f));
+                horizonDistance *= 1.4142f;
+                drop = Mathf.Clamp(Mathf.Atan2(heightAboveGround, horizonDistance), 0f, 1.2f);
+            }
+
+            if (Mathf.Abs(drop - _skyHorizonDrop) < 0.0005f)
+                return;
+
+            _skyHorizonDrop = drop;
+            Shader.SetGlobalFloat(SkyHorizonDropId, drop);
         }
 
         public void QueryPoints(Bounds bounds, List<TerrainPointHit> results)

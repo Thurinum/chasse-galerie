@@ -109,6 +109,7 @@ Shader "ChasseGalerie/Gameplay/StylizedSky"
             float _GradientPower;
             float _HorizonGlow;
             float _HorizonFogBand;
+            float _SkyHorizonDrop;
             float _GroundBlend;
             float _Exposure;
 
@@ -166,15 +167,16 @@ Shader "ChasseGalerie/Gameplay/StylizedSky"
                 float3 sunDir = normalize(_SunDirection.xyz);
                 float3 moonDir = normalize(_MoonDirection.xyz);
 
-                float up = saturate(viewDir.y);
+                float horizonElevation = viewDir.y + _SkyHorizonDrop;
+                float up = saturate(horizonElevation);
                 float sunSide = GradientSunSide(viewDir);
                 float3 horizonColor = GradientHorizonColor(viewDir);
                 float gradientPower = max(lerp(_GradientPower * 2.5, _GradientPower, sunSide), 0.9);
                 float3 sky = lerp(horizonColor, _ZenithColor.rgb, pow(up, gradientPower));
 
-                float groundBlend = smoothstep(0.0, _GroundBlend, -viewDir.y);
+                float groundBlend = smoothstep(0.0, _GroundBlend, -horizonElevation);
                 float groundStart = max(_GroundBlend, 0.6);
-                float belowDepth = saturate((-viewDir.y - groundStart) / max(1.0 - groundStart, 1e-4));
+                float belowDepth = saturate((-horizonElevation - groundStart) / max(1.0 - groundStart, 1e-4));
                 float3 groundColor = lerp(GradientFogColor(-viewDir), _GroundColor.rgb,
                                           smoothstep(0.0, 1.0, belowDepth));
                 sky = lerp(sky, groundColor, groundBlend);
@@ -260,7 +262,7 @@ Shader "ChasseGalerie/Gameplay/StylizedSky"
 
                 float3 finalSky = sky * _Exposure;
                 float3 fogBandColor = GradientFogColor(-viewDir);
-                float fogBand = saturate(1.0 - smoothstep(-0.02, _HorizonFogBand, viewDir.y));
+                float fogBand = saturate(1.0 - smoothstep(0.0, _HorizonFogBand, horizonElevation));
                 finalSky = lerp(finalSky, fogBandColor, fogBand);
 
                 return half4(ApplyWeatherSkyFog(finalSky, viewDir), 1.0);
