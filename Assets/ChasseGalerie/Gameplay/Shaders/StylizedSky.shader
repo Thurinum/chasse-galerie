@@ -39,7 +39,7 @@ Shader "ChasseGalerie/Gameplay/StylizedSky"
         _CloudNormalScale ("Cloud Normal Scale", Range(1, 32)) = 3
         _CloudScatter ("Cloud Scatter", Range(0, 2)) = 1
         _CloudSilverLining ("Cloud Silver Lining", Range(0, 2)) = 0.5
-        _CloudHorizonFade ("Cloud Horizon Fade", Range(0.001, 0.4)) = 0.02
+        _CloudHorizonFade ("Cloud Horizon Fade", Range(0.001, 0.4)) = 0.12
         _CloudLightDirection ("Cloud Light Direction", Vector) = (0, 1, 0, 0)
         _CloudLitColor ("Cloud Lit Color", Color) = (1, 0.96, 0.88, 1)
         _CloudShadowColor ("Cloud Shadow Color", Color) = (0.35, 0.4, 0.5, 1)
@@ -169,8 +169,13 @@ Shader "ChasseGalerie/Gameplay/StylizedSky"
                 float3 horizonColor = GradientHorizonColor(viewDir);
                 float gradientPower = lerp(_GradientPower * 2.5, _GradientPower, sunSide);
                 float3 sky = lerp(horizonColor, _ZenithColor.rgb, pow(up, gradientPower));
+
                 float groundBlend = smoothstep(0.0, _GroundBlend, -viewDir.y);
-                sky = lerp(sky, _GroundColor.rgb, groundBlend);
+                float groundStart = max(_GroundBlend, 0.6);
+                float belowDepth = saturate((-viewDir.y - groundStart) / max(1.0 - groundStart, 1e-4));
+                float3 groundColor = lerp(GradientFogColor(viewDir), _GroundColor.rgb,
+                                          smoothstep(0.0, 1.0, belowDepth));
+                sky = lerp(sky, groundColor, groundBlend);
 
                 float sunCos = dot(viewDir, sunDir);
                 float sunAboveHorizon = saturate(sunDir.y * 8.0 + 0.4);

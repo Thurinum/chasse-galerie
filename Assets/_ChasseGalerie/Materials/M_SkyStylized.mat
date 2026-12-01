@@ -34,7 +34,7 @@ Material:
     - _CloudCoverage: 0.7
     - _CloudDensity: 2
     - _CloudErosion: 0.35
-    - _CloudHorizonFade: 0.02
+    - _CloudHorizonFade: 0.12
     - _CloudNormalScale: 1
     - _CloudOpacity: 1
     - _CloudParallax: 1.13
