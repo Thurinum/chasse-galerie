@@ -32,7 +32,7 @@ float GradientSunSide(float3 viewDirection)
 {
     float2 azimuth = normalize(_GradientFogSunAzimuth.xy + 1e-5);
     float sunSide = dot(viewDirection.xz, azimuth) * 0.5 + 0.5;
-    return smoothstep(0.0, 0.5, sunSide);
+    return smoothstep(-0.5, 1.5, sunSide);
 }
 
 float3 GradientHorizonColor(float3 viewDirection)

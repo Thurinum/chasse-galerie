@@ -23,6 +23,7 @@ Shader "ChasseGalerie/Gameplay/StylizedSky"
         _MoonSize ("Moon Size", Range(0.002, 0.1)) = 0.02
         _GradientPower ("Gradient Power", Range(0.1, 2)) = 0.45
         _HorizonGlow ("Horizon Glow", Range(0, 2)) = 0.55
+        _HorizonFogBand ("Horizon Fog Band", Range(0, 0.5)) = 0.06
         _GroundBlend ("Ground Blend", Range(0.02, 1)) = 0.35
         _Exposure ("Exposure", Float) = 1
 
@@ -107,6 +108,7 @@ Shader "ChasseGalerie/Gameplay/StylizedSky"
             float _MoonSize;
             float _GradientPower;
             float _HorizonGlow;
+            float _HorizonFogBand;
             float _GroundBlend;
             float _Exposure;
 
@@ -167,13 +169,13 @@ Shader "ChasseGalerie/Gameplay/StylizedSky"
                 float up = saturate(viewDir.y);
                 float sunSide = GradientSunSide(viewDir);
                 float3 horizonColor = GradientHorizonColor(viewDir);
-                float gradientPower = lerp(_GradientPower * 2.5, _GradientPower, sunSide);
+                float gradientPower = max(lerp(_GradientPower * 2.5, _GradientPower, sunSide), 0.9);
                 float3 sky = lerp(horizonColor, _ZenithColor.rgb, pow(up, gradientPower));
 
                 float groundBlend = smoothstep(0.0, _GroundBlend, -viewDir.y);
                 float groundStart = max(_GroundBlend, 0.6);
                 float belowDepth = saturate((-viewDir.y - groundStart) / max(1.0 - groundStart, 1e-4));
-                float3 groundColor = lerp(GradientFogColor(viewDir), _GroundColor.rgb,
+                float3 groundColor = lerp(GradientFogColor(-viewDir), _GroundColor.rgb,
                                           smoothstep(0.0, 1.0, belowDepth));
                 sky = lerp(sky, groundColor, groundBlend);
 
@@ -248,15 +250,20 @@ Shader "ChasseGalerie/Gameplay/StylizedSky"
 
                     float3 cloudColor = lerp(_CloudShadowColor.rgb, _CloudLitColor.rgb, lit);
                     cloudColor += _CloudLitColor.rgb * forward;
-                    cloudColor = lerp(cloudColor, horizonColor, haze * 0.6);
+                    cloudColor = lerp(cloudColor, horizonColor, haze * 0.25);
 
                     float horizonFade = smoothstep(0.0, _CloudHorizonFade, viewDir.y);
-                    cloudColor = lerp(horizonColor, cloudColor, horizonFade);
+                    cloudColor = lerp(cloudColor, horizonColor, (1.0 - horizonFade) * 0.6);
 
                     sky = lerp(sky, cloudColor, saturate(density * _CloudOpacity) * horizonFade);
                 }
 
-                return half4(ApplyWeatherSkyFog(sky * _Exposure, viewDir), 1.0);
+                float3 finalSky = sky * _Exposure;
+                float3 fogBandColor = GradientFogColor(-viewDir);
+                float fogBand = saturate(1.0 - smoothstep(-0.02, _HorizonFogBand, viewDir.y));
+                finalSky = lerp(finalSky, fogBandColor, fogBand);
+
+                return half4(ApplyWeatherSkyFog(finalSky, viewDir), 1.0);
             }
             ENDHLSL
         }
