@@ -146,7 +146,7 @@ Shader "ChasseGalerie/Lit"
                 inputData.normalWS = normalWS;
                 inputData.viewDirectionWS = GetWorldSpaceNormalizeViewDir(input.positionWS);
                 inputData.vertexLighting = half3(0.0h, 0.0h, 0.0h);
-                inputData.bakedGI = SampleSH(normalWS);
+                inputData.bakedGI = GradientSkyAmbient(normalWS);
                 inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);
 
                 #if defined(MAIN_LIGHT_CALCULATE_SHADOWS)

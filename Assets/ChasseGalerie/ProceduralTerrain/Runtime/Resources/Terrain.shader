@@ -190,7 +190,7 @@ Shader "ChasseGalerie/Procedural/Terrain"
                 inputData.viewDirectionWS = GetWorldSpaceNormalizeViewDir(input.positionWS);
                 inputData.fogCoord = input.fogFactor;
                 inputData.vertexLighting = 0;
-                inputData.bakedGI = SampleSH(finalNormalWS);
+                inputData.bakedGI = GradientSkyAmbient(finalNormalWS);
                 inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);
 
                 #if defined(MAIN_LIGHT_CALCULATE_SHADOWS)

@@ -20,9 +20,9 @@ RenderSettings:
   m_FogDensity: 0.0022
   m_LinearFogStart: 259.07202
   m_LinearFogEnd: 471.04
-  m_AmbientSkyColor: {r: 0.13710588, g: 0.09326239, b: 0.20434268, a: 1}
-  m_AmbientEquatorColor: {r: 0.98, g: 0.42, b: 0.16, a: 1}
-  m_AmbientGroundColor: {r: 0.6898044, g: 0.29779056, b: 0.11754086, a: 1}
+  m_AmbientSkyColor: {r: 0.119108245, g: 0.08176564, b: 0.18034507, a: 1}
+  m_AmbientEquatorColor: {r: 0.848239, g: 0.36798906, b: 0.14959781, a: 1}
+  m_AmbientGroundColor: {r: 0.5973673, g: 0.26119235, b: 0.11011846, a: 1}
   m_AmbientIntensity: 1
   m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
@@ -860,8 +860,8 @@ Transform:
   m_GameObject: {fileID: 329044201}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -130.7402, y: 6412, z: -131.13066}
-  m_LocalScale: {x: 4.328621, y: 1, z: 4.328621}
+  m_LocalPosition: {x: -7.2108727, y: 6412, z: -147.40216}
+  m_LocalScale: {x: 4.3264356, y: 1, z: 4.3264356}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1558261365}
@@ -882,10 +882,10 @@ MonoBehaviour:
   scale: 62765
   thickness: 0.68
   depthStrength: 4.05
-  edgeSoftness: 0.474
+  edgeSoftness: 1
   fadeNear: 120
   fadeFar: 400
-  horizonFade: 0.223
+  horizonFade: 0.5
   driftScale: 0.05
   travelScale: 1
   opacityMultiplier: 0.79
@@ -1859,7 +1859,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 811487632}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.0046443525, y: -0.4617423, z: -0.002417697, w: 0.8869987}
+  m_LocalRotation: {x: -0.008461463, y: 0.88686186, z: 0.01625432, w: 0.4616711}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -2408,7 +2408,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1148522521}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.002417697, y: 0.8869987, z: -0.0046443525, w: 0.4617423}
+  m_LocalRotation: {x: 0.01625432, y: -0.46167114, z: 0.008461463, w: 0.8868619}
   m_LocalPosition: {x: 0, y: 10, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -2426,7 +2426,7 @@ Light:
   serializedVersion: 12
   m_Type: 1
   m_Color: {r: 0.55, g: 0.65, b: 0.95, a: 1}
-  m_Intensity: 0.009424597
+  m_Intensity: 0.032979146
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -3457,11 +3457,12 @@ MonoBehaviour:
   sunsetCloudShadow: {r: 0.28, g: 0.16, b: 0.2, a: 1}
   sunsetCloudLit: {r: 1, g: 0.55, b: 0.32, a: 1}
   cloudCoverage: 0.7
+  skyAmbientStrength: 1
   cloudScatter: 1
   windDirection: {x: 1, y: 0.35}
   windSpeedPerHour: 0.01
   windRotationDegreesPerHour: 1
-  timeOfDay: 5.96
+  timeOfDay: 18.14
   previewInEditor: 0
   previewHoursPerSecond: 0.5
 --- !u!114 &1610533371
@@ -3476,9 +3477,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 32e1d0f81298403da01646fac2e675ec, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ChasseGalerie.Rendering::ChasseGalerie.Rendering.GradientFogSettings
-  density: 0.01
+  density: 0.003
   baseHeight: 0
-  heightFalloff: 0.07
+  heightFalloff: 0
   scatterStrength: 0.45
   scatterPower: 6
   scatterTint: {r: 1, g: 0.92, b: 0.8, a: 1}
@@ -3689,8 +3690,8 @@ Transform:
   m_GameObject: {fileID: 2078172398}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -130.7402, y: 4929.5, z: -131.13066}
-  m_LocalScale: {x: 3.2908707, y: 1, z: 3.2908707}
+  m_LocalPosition: {x: -7.2108727, y: 4929.5, z: -147.40216}
+  m_LocalScale: {x: 3.2886856, y: 1, z: 3.2886856}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1558261365}
@@ -3711,10 +3712,10 @@ MonoBehaviour:
   scale: 21015
   thickness: 0.68
   depthStrength: 4.05
-  edgeSoftness: 0.474
+  edgeSoftness: 1
   fadeNear: 120
   fadeFar: 400
-  horizonFade: 0.16
+  horizonFade: 0.5
   driftScale: 0.05
   travelScale: 1
   opacityMultiplier: 1

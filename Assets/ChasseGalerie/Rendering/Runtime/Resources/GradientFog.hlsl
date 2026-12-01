@@ -18,6 +18,9 @@ float _GradientFogDistanceStart;
 float _GradientFogDistanceEnd;
 float4 _GradientFogZenithColor;
 float _GradientFogGradientPower;
+float _GradientSkyAmbientIntensity;
+float3 _GradientGroundBounceColor;
+float _GradientGroundBounceStrength;
 
 float GradientDistanceFade(float viewDepth)
 {
@@ -65,6 +68,14 @@ float3 GradientFogColor(float3 viewDirection)
     float3 direction = -viewDirection;
     float3 color = GradientSkyColor(direction) + GradientInscatter(direction);
     return lerp(color, _GradientFogWeatherColor.rgb, _GradientFogWeatherWeight);
+}
+
+float3 GradientSkyAmbient(float3 normalWS)
+{
+    float3 sky = GradientSkyColor(normalWS);
+    float3 ground = _GradientGroundBounceColor * _GradientGroundBounceStrength;
+    float blend = saturate(normalWS.y * 0.5 + 0.5);
+    return lerp(ground, sky, blend) * _GradientSkyAmbientIntensity;
 }
 
 float GradientFogOpticalDepth(float viewDistance, float3 viewDirection)

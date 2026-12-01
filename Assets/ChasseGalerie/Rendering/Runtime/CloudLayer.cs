@@ -38,6 +38,7 @@ namespace ChasseGalerie.Rendering
         static readonly int FadeFarId = Shader.PropertyToID("_FadeFar");
         static readonly int EdgeFadeStartId = Shader.PropertyToID("_EdgeFadeStart");
         static readonly int EdgeFadeEndId = Shader.PropertyToID("_EdgeFadeEnd");
+        static readonly int EdgeJitterId = Shader.PropertyToID("_EdgeJitter");
 
         public float Height
         {
@@ -125,6 +126,7 @@ namespace ChasseGalerie.Rendering
             _block.SetFloat(FadeFarId, fadeFar);
             _block.SetFloat(EdgeFadeStartId, halfSize * 0.6f);
             _block.SetFloat(EdgeFadeEndId, halfSize * 0.95f);
+            _block.SetFloat(EdgeJitterId, halfSize * 0.12f);
             _block.SetVector("_CloudDrift", new Vector4(drift.x, drift.y, secondary.x, secondary.y));
             _block.SetVector("_CloudRotation", new Vector4(Mathf.Cos(rotation), Mathf.Sin(rotation), 0f, 0f));
 

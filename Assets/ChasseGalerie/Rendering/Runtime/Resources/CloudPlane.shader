@@ -22,6 +22,7 @@ Shader "ChasseGalerie/CloudPlane"
         _FadeFar ("Enter Fade End", Float) = 120
         _EdgeFadeStart ("Plane Edge Fade Start", Float) = 12000
         _EdgeFadeEnd ("Plane Edge Fade End", Float) = 19000
+        _EdgeJitter ("Plane Edge Jitter", Float) = 4000
     }
 
     SubShader
@@ -77,6 +78,7 @@ Shader "ChasseGalerie/CloudPlane"
                 float _FadeFar;
                 float _EdgeFadeStart;
                 float _EdgeFadeEnd;
+                float _EdgeJitter;
                 float4 _CloudDrift;
                 float4 _CloudRotation;
             CBUFFER_END
@@ -167,7 +169,9 @@ Shader "ChasseGalerie/CloudPlane"
                 alpha *= smoothstep(0.0, 0.05, altitudeFade);
 
                 float radialDistance = length(input.positionWS.xz - cameraPosition.xz);
-                alpha *= 1.0 - smoothstep(_EdgeFadeStart, _EdgeFadeEnd, radialDistance);
+                float edgeJitter = (noise.a - 0.5) * _EdgeJitter;
+                float edgeFade = 1.0 - smoothstep(_EdgeFadeStart + edgeJitter, _EdgeFadeEnd + edgeJitter, radialDistance);
+                alpha *= saturate(edgeFade * 1.6 - noise.a * 0.6);
 
                 return half4(color, alpha);
             }

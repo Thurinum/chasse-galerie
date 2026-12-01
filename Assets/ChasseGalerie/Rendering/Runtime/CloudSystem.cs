@@ -71,6 +71,8 @@ namespace ChasseGalerie.Rendering
 
         void OnDisable()
         {
+            CloudShadows.Disable();
+
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.update -= EditorTick;
 #endif

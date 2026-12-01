@@ -55,6 +55,11 @@ namespace ChasseGalerie.Gameplay
         [SerializeField] private Color sunsetCloudLit = new(1f, 0.55f, 0.32f);
         [Range(0f, 1f)]
         [SerializeField] private float cloudCoverage = 0.7f;
+        [SerializeField] private float skyAmbientStrength = 1f;
+        [Range(0f, 2f)] [SerializeField] private float groundBounceStrength = 0.35f;
+        [Range(0f, 1f)] [SerializeField] private float sunShadowStrength = 0.85f;
+        [Range(0f, 1f)] [SerializeField] private float sunShadowStrengthLow = 0.45f;
+        [Range(0f, 1f)] [SerializeField] private float moonShadowStrength = 0.4f;
         [Range(0f, 2f)]
         [SerializeField] private float cloudScatter = 1f;
         [SerializeField] private Vector2 windDirection = new(1f, 0.35f);
@@ -234,6 +239,9 @@ namespace ChasseGalerie.Gameplay
             if (Application.isPlaying)
                 moonLight.enabled = moonLight.intensity > 0.002f;
 
+            sunLight.shadowStrength = Mathf.Lerp(sunShadowStrengthLow, sunShadowStrength, Mathf.Clamp01(altitude * 5f));
+            moonLight.shadowStrength = moonShadowStrength;
+
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = zenith;
             RenderSettings.ambientEquatorColor = horizon;
@@ -242,6 +250,8 @@ namespace ChasseGalerie.Gameplay
 
             GradientFog.SetSky(horizon, horizonOpposite, sunDirection);
             GradientFog.SetSkyGradient(zenith, skyMaterial.GetFloat("_GradientPower"));
+            GradientFog.SetSkyAmbient(skyMaterial.GetFloat("_Exposure") * skyAmbientStrength * RenderSettings.ambientIntensity);
+            GradientFog.SetGroundBounce(ground, groundBounceStrength);
         }
     }
 }
