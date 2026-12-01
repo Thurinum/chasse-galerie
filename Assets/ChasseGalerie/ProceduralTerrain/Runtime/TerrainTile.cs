@@ -35,6 +35,7 @@ namespace ChasseGalerie.ProceduralTerrain
         public bool IsDisposed;
         public bool FrustumVisible;
         public bool Occluded;
+        public float OcclusionStableSince;
         public bool IsVisible;
         public bool CastsShadows = true;
         public int Version;

@@ -80,6 +80,10 @@ namespace ChasseGalerie.ProceduralTerrain
         public float occlusionUpdateInterval = 0.12f;
         public float occlusionNearDistance = 96f;
         public float occlusionBias = 1.4f;
+        [Tooltip("Deadband in metres around a tile's visibility threshold, so small camera moves do not flip it.")]
+        [Min(0f)] public float occlusionHysteresis = 8f;
+        [Tooltip("Tiles farther than this are never occlusion-culled. 0 means no limit.")]
+        [Min(0f)] public float occlusionMaxDistance = 440f;
 
         readonly List<TerrainTile> _activeTiles = new List<TerrainTile>();
         readonly List<Vector2Int> _pendingCoordinates = new List<Vector2Int>();
@@ -348,6 +352,8 @@ namespace ChasseGalerie.ProceduralTerrain
             {
                 _occlusionCuller.NearDistance = occlusionNearDistance;
                 _occlusionCuller.Bias = occlusionBias;
+                _occlusionCuller.Hysteresis = occlusionHysteresis;
+                _occlusionCuller.MaxDistance = occlusionMaxDistance;
                 _occlusionCuller.Mode = occlusionMode;
 
                 if (occlusionMode == TerrainOcclusionMode.Precomputed)

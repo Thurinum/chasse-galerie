@@ -9,6 +9,9 @@ namespace ChasseGalerie.ProceduralTerrain
 
         public float NearDistance = 96f;
         public float Bias = 1.4f;
+        public float Hysteresis = 8f;
+        public float StateDebounce = 0.15f;
+        public float MaxDistance = 440f;
         public float Step = 6f;
         public int MaxSteps = 96;
         public float MaskStep = 16f;
@@ -52,7 +55,9 @@ namespace ChasseGalerie.ProceduralTerrain
 
             var cameraY = local.y;
             var nearSquared = NearDistance * NearDistance;
+            var maxSquared = MaxDistance > 0f ? MaxDistance * MaxDistance : float.PositiveInfinity;
             var size = radius * 2 + 1;
+            var now = Time.realtimeSinceStartup;
 
             for (var i = 0; i < tiles.Count; i++)
             {
@@ -65,6 +70,7 @@ namespace ChasseGalerie.ProceduralTerrain
                 if (!GeometryUtility.TestPlanesAABB(planes, tile.WorldBounds))
                 {
                     tile.Occluded = false;
+                    tile.OcclusionStableSince = now;
                     ResetCells(cells, false);
                     continue;
                 }
@@ -72,26 +78,41 @@ namespace ChasseGalerie.ProceduralTerrain
                 var bounds = tile.WorldBounds;
                 var dx = bounds.center.x - local.x;
                 var dz = bounds.center.z - local.z;
-                if (dx * dx + dz * dz <= nearSquared)
-                {
-                    tile.Occluded = false;
-                    ResetCells(cells, false);
-                    continue;
-                }
+                var distanceSquared = dx * dx + dz * dz;
 
-                var offsetX = tile.Coordinate.x - centerX;
-                var offsetZ = tile.Coordinate.y - centerZ;
                 var occluded = false;
-
-                if (_mask != null &&
-                    offsetX >= -radius && offsetX <= radius &&
-                    offsetZ >= -radius && offsetZ <= radius)
+                if (distanceSquared > nearSquared && distanceSquared <= maxSquared)
                 {
-                    var threshold = _mask[(offsetZ + radius) * size + (offsetX + radius)];
-                    occluded = cameraY < threshold;
+                    var offsetX = tile.Coordinate.x - centerX;
+                    var offsetZ = tile.Coordinate.y - centerZ;
+
+                    if (_mask != null &&
+                        offsetX >= -radius && offsetX <= radius &&
+                        offsetZ >= -radius && offsetZ <= radius)
+                    {
+                        var threshold = _mask[(offsetZ + radius) * size + (offsetX + radius)];
+                        var margin = tile.Occluded ? Hysteresis : -Hysteresis;
+                        occluded = cameraY < threshold + margin;
+                    }
                 }
 
-                tile.Occluded = occluded;
+                if (occluded != tile.Occluded)
+                {
+                    if (now - tile.OcclusionStableSince >= StateDebounce)
+                    {
+                        tile.Occluded = occluded;
+                        tile.OcclusionStableSince = now;
+                    }
+                    else
+                    {
+                        occluded = tile.Occluded;
+                    }
+                }
+                else
+                {
+                    tile.OcclusionStableSince = now;
+                }
+
                 ResetCells(cells, occluded);
             }
         }
