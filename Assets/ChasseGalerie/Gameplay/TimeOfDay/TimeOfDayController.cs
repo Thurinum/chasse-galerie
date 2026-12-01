@@ -61,17 +61,6 @@ namespace ChasseGalerie.Gameplay
         [SerializeField] private float windSpeedPerHour = 0.6f;
         [SerializeField] private float windRotationDegreesPerHour = 6f;
 
-        [Header("Cloud Shadows")]
-        [SerializeField] private bool cloudShadows = true;
-        [Range(0f, 1f)]
-        [SerializeField] private float cloudShadowStrength = 0.5f;
-        [Range(0f, 1f)]
-        [SerializeField] private float cloudShadowCoverage = 0.5f;
-        [Range(0.001f, 0.5f)]
-        [SerializeField] private float cloudShadowSoftness = 0.16f;
-        [Min(1f)]
-        [SerializeField] private float cloudShadowWorldSize = 600f;
-
         [SerializeField] private float timeOfDay;
 
         [Header("Editor Preview")]
@@ -99,7 +88,6 @@ namespace ChasseGalerie.Gameplay
         private static readonly int CloudScatterId = Shader.PropertyToID("_CloudScatter");
         private static readonly int CloudDriftId = Shader.PropertyToID("_CloudDrift");
         private static readonly int CloudRotationId = Shader.PropertyToID("_CloudRotation");
-        private static readonly int CloudNoiseId = Shader.PropertyToID("_CloudNoise");
 
         private float _cloudPhase;
 
@@ -221,7 +209,16 @@ namespace ChasseGalerie.Gameplay
             skyMaterial.SetVector(CloudDriftId, new Vector4(driftA.x, driftA.y, driftB.x, driftB.y));
             skyMaterial.SetVector(CloudRotationId, new Vector4(Mathf.Cos(spin), Mathf.Sin(spin), 0f, 0f));
 
-            ApplyCloudShadows(driftA);
+            CloudState.Set(
+                cloudLit,
+                cloudShadow,
+                cloudCoverage,
+                skyMaterial.GetFloat("_CloudDensity"),
+                skyMaterial.GetFloat("_CloudOpacity"),
+                altitude > 0f ? sunDirection : moonDirection,
+                driftA,
+                driftB,
+                spin * Mathf.Rad2Deg);
 
             sunLight.transform.rotation = Quaternion.LookRotation(-sunDirection, Vector3.up);
             sunLight.color = sunColor;
@@ -245,19 +242,6 @@ namespace ChasseGalerie.Gameplay
 
             GradientFog.SetSky(horizon, horizonOpposite, sunDirection);
             GradientFog.SetSkyGradient(zenith, skyMaterial.GetFloat("_GradientPower"));
-        }
-
-        private void ApplyCloudShadows(Vector2 cloudDrift)
-        {
-            var cookie = cloudShadows
-                ? CloudShadowCookie.Resolve(skyMaterial.GetTexture(CloudNoiseId), cloudShadowCoverage,
-                    cloudShadowSoftness, cloudShadowStrength)
-                : null;
-
-            var drift = new Vector3(-cloudDrift.x, 0f, -cloudDrift.y) * cloudShadowWorldSize;
-
-            CloudShadowCookie.Apply(sunLight, cookie, cloudShadowWorldSize, drift);
-            CloudShadowCookie.Apply(moonLight, cookie, cloudShadowWorldSize, drift);
         }
     }
 }

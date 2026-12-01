@@ -24,6 +24,7 @@ Shader "ChasseGalerie/Gameplay/StylizedSky"
         _GradientPower ("Gradient Power", Range(0.1, 2)) = 0.45
         _HorizonGlow ("Horizon Glow", Range(0, 2)) = 0.55
         _HorizonFogBand ("Horizon Fog Band", Range(0, 0.5)) = 0.06
+        [Toggle] _SkyClouds ("Sky Clouds (legacy)", Float) = 0
         _GroundBlend ("Ground Blend", Range(0.02, 1)) = 0.35
         _Exposure ("Exposure", Float) = 1
 
@@ -110,6 +111,7 @@ Shader "ChasseGalerie/Gameplay/StylizedSky"
             float _HorizonGlow;
             float _HorizonFogBand;
             float _SkyHorizonDrop;
+            float _SkyClouds;
             float _GroundBlend;
             float _Exposure;
 
@@ -208,7 +210,7 @@ Shader "ChasseGalerie/Gameplay/StylizedSky"
                 sky += star * poleMask;
                 sky += _NorthStarColor.rgb * northStar;
 
-                if (viewDir.y > 0.0)
+                if (_SkyClouds > 0.5 && viewDir.y > 0.0)
                 {
                     float elevation = max(viewDir.y, 0.0025);
                     float2 planeUv = viewDir.xz / elevation * _CloudScale;

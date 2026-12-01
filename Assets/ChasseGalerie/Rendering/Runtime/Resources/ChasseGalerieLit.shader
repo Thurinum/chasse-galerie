@@ -54,6 +54,7 @@ Shader "ChasseGalerie/Lit"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Assets/ChasseGalerie/Rendering/Runtime/Resources/GradientFog.hlsl"
+            #include "Assets/ChasseGalerie/Rendering/Runtime/Resources/CloudShadows.hlsl"
 
             TEXTURE2D(_BaseMap);
             SAMPLER(sampler_BaseMap);
@@ -155,6 +156,7 @@ Shader "ChasseGalerie/Lit"
                 #endif
 
                 half4 color = UniversalFragmentPBR(inputData, surfaceData);
+                color.rgb *= CloudShadowAttenuation(input.positionWS);
                 float viewDepth = -TransformWorldToView(input.positionWS).z;
                 color.rgb = ApplyGradientFogDistance(color.rgb, input.positionWS, inputData.viewDirectionWS, viewDepth);
                 color.a = 1.0h;

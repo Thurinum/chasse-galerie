@@ -51,12 +51,12 @@ Shader "ChasseGalerie/Procedural/IceWater"
             #pragma target 3.5
             #pragma vertex WaterVertex
             #pragma fragment WaterFragment
-            #pragma multi_compile_fragment _ _LIGHT_COOKIES
 
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Assets/ChasseGalerie/Rendering/Runtime/Resources/GradientFog.hlsl"
+            #include "Assets/ChasseGalerie/Rendering/Runtime/Resources/CloudShadows.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _IceColor;
@@ -207,9 +207,6 @@ Shader "ChasseGalerie/Procedural/IceWater"
                 float specularPower = lerp(8.0, _SpecularPower, _Smoothness);
 
                 Light mainLight = GetMainLight();
-                #if defined(_LIGHT_COOKIES)
-                    mainLight.color *= SampleMainLightCookie(input.positionWS);
-                #endif
                 half3 ambient = SampleSH(normalWS);
                 float diffuseTerm = saturate(dot(normalWS, mainLight.direction));
                 half3 diffuse = albedo * (ambient + mainLight.color * diffuseTerm);
@@ -221,6 +218,7 @@ Shader "ChasseGalerie/Procedural/IceWater"
                 half3 color = diffuse + mainLight.color * specular;
                 color += _FresnelColor.rgb * (fresnel * _FresnelStrength);
 
+                color *= CloudShadowAttenuation(input.positionWS);
                 float viewDepth = -TransformWorldToView(input.positionWS).z;
                 color = ApplyGradientFogDistance(color, input.positionWS, viewDirectionWS, viewDepth);
                 return half4(color, 1.0);

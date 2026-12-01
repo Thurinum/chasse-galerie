@@ -20,9 +20,9 @@ RenderSettings:
   m_FogDensity: 0.0022
   m_LinearFogStart: 259.07202
   m_LinearFogEnd: 471.04
-  m_AmbientSkyColor: {r: 0.13717076, g: 0.09342319, b: 0.20470588, a: 1}
+  m_AmbientSkyColor: {r: 0.13710588, g: 0.09326239, b: 0.20434268, a: 1}
   m_AmbientEquatorColor: {r: 0.98, g: 0.42, b: 0.16, a: 1}
-  m_AmbientGroundColor: {r: 0.68992966, g: 0.29790735, b: 0.11762718, a: 1}
+  m_AmbientGroundColor: {r: 0.6898044, g: 0.29779056, b: 0.11754086, a: 1}
   m_AmbientIntensity: 1
   m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
@@ -832,6 +832,122 @@ MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 5978508542610901997, guid: 916cc1145e174ae4d966b99d8fe8d1f4, type: 3}
   m_PrefabInstance: {fileID: 325423695}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &329044201
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 329044202}
+  - component: {fileID: 329044205}
+  - component: {fileID: 329044204}
+  - component: {fileID: 329044203}
+  m_Layer: 0
+  m_Name: Clouds High
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &329044202
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 329044201}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -130.7402, y: 6412, z: -131.13066}
+  m_LocalScale: {x: 4.328621, y: 1, z: 4.328621}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1558261365}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &329044203
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 329044201}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba40311e172544d408b4335be9920899, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ChasseGalerie.Rendering::ChasseGalerie.Rendering.CloudLayer
+  height: 6412
+  scale: 62765
+  thickness: 0.68
+  depthStrength: 4.05
+  edgeSoftness: 0.474
+  fadeNear: 120
+  fadeFar: 400
+  horizonFade: 0.223
+  driftScale: 0.05
+  travelScale: 1
+  opacityMultiplier: 0.79
+  follow: {fileID: 0}
+  meshRenderer: {fileID: 329044204}
+--- !u!23 &329044204
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 329044201}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 8870b2905aebf054086690827b18f546, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &329044205
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 329044201}
+  m_Mesh: {fileID: 0}
 --- !u!1 &335499236
 GameObject:
   m_ObjectHideFlags: 0
@@ -1656,8 +1772,8 @@ MonoBehaviour:
   m_UsePipelineSettings: 1
   m_AdditionalLightsShadowResolutionTier: 2
   m_CustomShadowLayers: 0
-  m_LightCookieSize: {x: 600, y: 600}
-  m_LightCookieOffset: {x: 87.84018, y: -0.33061776}
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
   m_SoftShadowQuality: 0
   m_RenderingLayersMask:
     serializedVersion: 0
@@ -1681,7 +1797,7 @@ Light:
   serializedVersion: 12
   m_Type: 1
   m_Color: {r: 1, g: 0.52, b: 0.22, a: 1}
-  m_Intensity: 0.003882671
+  m_Intensity: 0
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -1743,7 +1859,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 811487632}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.001813299, y: 0.88700396, z: 0.0034833148, w: 0.4617451}
+  m_LocalRotation: {x: -0.0046443525, y: -0.4617423, z: -0.002417697, w: 0.8869987}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -2124,6 +2240,14 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: 50174.855
       objectReference: {fileID: 0}
+    - target: {fileID: 7917674758326848207, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
+      propertyPath: far clip plane
+      value: 120000
+      objectReference: {fileID: 0}
+    - target: {fileID: 7917674758326848207, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
+      propertyPath: near clip plane
+      value: 0.3
+      objectReference: {fileID: 0}
     - target: {fileID: 8421999418017479735, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_AimTargetObject
       value: 
@@ -2284,7 +2408,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1148522521}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.0034833148, y: -0.4617451, z: 0.001813299, w: 0.88700396}
+  m_LocalRotation: {x: 0.002417697, y: 0.8869987, z: -0.0046443525, w: 0.4617423}
   m_LocalPosition: {x: 0, y: 10, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -2302,7 +2426,7 @@ Light:
   serializedVersion: 12
   m_Type: 1
   m_Color: {r: 0.55, g: 0.65, b: 0.95, a: 1}
-  m_Intensity: 0.007068592
+  m_Intensity: 0.009424597
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -2371,8 +2495,8 @@ MonoBehaviour:
   m_UsePipelineSettings: 1
   m_AdditionalLightsShadowResolutionTier: 2
   m_CustomShadowLayers: 0
-  m_LightCookieSize: {x: 600, y: 600}
-  m_LightCookieOffset: {x: -87.840195, y: -0.33061776}
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
   m_SoftShadowQuality: 0
   m_RenderingLayersMask:
     serializedVersion: 0
@@ -2955,6 +3079,78 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3625951626518111153, guid: fe71df52a8671f044afbd825ad25f94c, type: 3}
   m_PrefabInstance: {fileID: 1326547383}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1558261363
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1558261365}
+  - component: {fileID: 1558261364}
+  m_Layer: 0
+  m_Name: Clouds
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1558261364
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1558261363}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d350e04205cdde34292831482ba9fb34, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ChasseGalerie.Rendering::ChasseGalerie.Rendering.CloudSystem
+  cloudMaterial: {fileID: 2100000, guid: 8870b2905aebf054086690827b18f546, type: 2}
+  castShadows: 1
+  shadowStrength: 0.5
+  layers:
+  - layerName: Clouds Low
+    height: 1200
+    scale: 500
+    opacity: 1
+    driftScale: 1
+    thickness: 0.16
+    depth: 2.2
+    softness: 0.4
+    fadeNear: 60
+    fadeFar: 260
+    horizonFade: 0.12
+  - layerName: Clouds High
+    height: 1800
+    scale: 900
+    opacity: 0.8
+    driftScale: 0.6
+    thickness: 0.32
+    depth: 1.4
+    softness: 0.5
+    fadeNear: 120
+    fadeFar: 400
+    horizonFade: 0.12
+--- !u!4 &1558261365
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1558261363}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 329044202}
+  - {fileID: 2078172399}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1569096446
 GameObject:
   m_ObjectHideFlags: 0
@@ -3234,7 +3430,7 @@ MonoBehaviour:
   sunLight: {fileID: 811487634}
   moonLight: {fileID: 1148522523}
   sunAzimuth: 35
-  starPoleElevation: 47
+  starPoleElevation: 40.7
   starPoleAzimuth: 0
   starRotationDegreesPerHour: 15
   nightZenith: {r: 0.008, g: 0.012, b: 0.035, a: 1}
@@ -3265,12 +3461,7 @@ MonoBehaviour:
   windDirection: {x: 1, y: 0.35}
   windSpeedPerHour: 0.01
   windRotationDegreesPerHour: 1
-  cloudShadows: 1
-  cloudShadowStrength: 0.5
-  cloudShadowCoverage: 0.5
-  cloudShadowSoftness: 0.16
-  cloudShadowWorldSize: 600
-  timeOfDay: 18.03
+  timeOfDay: 5.96
   previewInEditor: 0
   previewHoursPerSecond: 0.5
 --- !u!114 &1610533371
@@ -3470,6 +3661,122 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4808930728218325122, guid: 916cc1145e174ae4d966b99d8fe8d1f4, type: 3}
   m_PrefabInstance: {fileID: 325423695}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2078172398
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2078172399}
+  - component: {fileID: 2078172402}
+  - component: {fileID: 2078172401}
+  - component: {fileID: 2078172400}
+  m_Layer: 0
+  m_Name: Clouds Low
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2078172399
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2078172398}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -130.7402, y: 4929.5, z: -131.13066}
+  m_LocalScale: {x: 3.2908707, y: 1, z: 3.2908707}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1558261365}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2078172400
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2078172398}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba40311e172544d408b4335be9920899, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ChasseGalerie.Rendering::ChasseGalerie.Rendering.CloudLayer
+  height: 4929.5
+  scale: 21015
+  thickness: 0.68
+  depthStrength: 4.05
+  edgeSoftness: 0.474
+  fadeNear: 120
+  fadeFar: 400
+  horizonFade: 0.16
+  driftScale: 0.05
+  travelScale: 1
+  opacityMultiplier: 1
+  follow: {fileID: 0}
+  meshRenderer: {fileID: 2078172401}
+--- !u!23 &2078172401
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2078172398}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 8870b2905aebf054086690827b18f546, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &2078172402
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2078172398}
+  m_Mesh: {fileID: 0}
 --- !u!1 &2118795000
 GameObject:
   m_ObjectHideFlags: 0
@@ -3535,3 +3842,4 @@ SceneRoots:
   - {fileID: 750746952}
   - {fileID: 1617711648}
   - {fileID: 716342368}
+  - {fileID: 1558261365}

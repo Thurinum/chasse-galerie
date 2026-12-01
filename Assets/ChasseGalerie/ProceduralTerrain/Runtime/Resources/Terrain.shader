@@ -71,7 +71,6 @@ Shader "ChasseGalerie/Procedural/Terrain"
             #pragma fragment TerrainFragment
 
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
-            #pragma multi_compile_fragment _ _LIGHT_COOKIES
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
@@ -80,6 +79,7 @@ Shader "ChasseGalerie/Procedural/Terrain"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Assets/ChasseGalerie/Rendering/Runtime/Resources/GradientFog.hlsl"
+            #include "Assets/ChasseGalerie/Rendering/Runtime/Resources/CloudShadows.hlsl"
             #include "TerrainInput.hlsl"
 
             float4 _TerrainHeightRange;
@@ -208,6 +208,7 @@ Shader "ChasseGalerie/Procedural/Terrain"
                 surfaceData.alpha = 1;
 
                 half4 color = UniversalFragmentPBR(inputData, surfaceData);
+                color.rgb *= CloudShadowAttenuation(input.positionWS);
                 float viewDepth = -TransformWorldToView(input.positionWS).z;
                 color.rgb = ApplyGradientFogDistance(color.rgb, input.positionWS, inputData.viewDirectionWS, viewDepth);
                 color.a = 1;

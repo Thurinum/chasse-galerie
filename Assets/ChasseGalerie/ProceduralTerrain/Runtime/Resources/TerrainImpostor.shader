@@ -33,12 +33,12 @@ Shader "ChasseGalerie/Procedural/Terrain Impostor"
             #pragma vertex ImpostorVertex
             #pragma fragment ImpostorFragment
             #pragma multi_compile_instancing
-            #pragma multi_compile_fragment _ _LIGHT_COOKIES
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Assets/ChasseGalerie/Rendering/Runtime/Resources/GradientFog.hlsl"
+            #include "Assets/ChasseGalerie/Rendering/Runtime/Resources/CloudShadows.hlsl"
 
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             TEXTURE2D(_EmissionMap); SAMPLER(sampler_EmissionMap);
@@ -106,14 +106,12 @@ Shader "ChasseGalerie/Procedural/Terrain Impostor"
 
                 half3 normalWS = normalize(GetWorldSpaceNormalizeViewDir(input.positionWS) + float3(0, 0.35, 0));
                 Light mainLight = GetMainLight();
-                #if defined(_LIGHT_COOKIES)
-                    mainLight.color *= SampleMainLightCookie(input.positionWS);
-                #endif
                 half3 ambient = SampleSH(normalWS) * 0.65;
                 half3 direct = mainLight.color * saturate(dot(normalWS, mainLight.direction));
                 half3 color = sample.rgb * (ambient + direct) * _LightingScale;
                 half4 emission = SAMPLE_TEXTURE2D(_EmissionMap, sampler_EmissionMap, input.uv);
                 color += emission.rgb * emission.a;
+                color *= CloudShadowAttenuation(input.positionWS);
                 float viewDepth = -TransformWorldToView(input.positionWS).z;
                 color = ApplyGradientFogDistance(color, input.positionWS, GetWorldSpaceNormalizeViewDir(input.positionWS), viewDepth);
                 return half4(color, 1);
