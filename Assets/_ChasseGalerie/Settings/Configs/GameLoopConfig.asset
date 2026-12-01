@@ -18,8 +18,11 @@ MonoBehaviour:
   CrashAcceleration: 38
   CrashTurnStrength: 2.5
   CrashLookAhead: 90
-  CrashClearance: 1.5
   CrashTimeoutSeconds: 25
+  CrashRestitution: 0.18
+  CrashGroundFriction: 5
+  CrashAngularFriction: 4
+  CrashSettleSeconds: 1.5
   TeleportOffset: {x: 0, y: 1.5, z: 0}
   FadeOutSeconds: 1.4
   BlackHoldSeconds: 0.5

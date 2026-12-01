@@ -17,7 +17,12 @@ namespace ChasseGalerie.Gameplay
         private CanoeAttitude _attitude;
         private CanoeControlService _controls;
         private CanoeFlight _flight;
+        private TerrainCollisionProbe _probe;
+        private PlayerEjection _playerEjection;
+        private TerrainSurfaceSampler _sampler;
+        private bool _hasSampler;
         private bool _diving;
+        private bool _landing;
         private bool _running;
         private bool _finished;
         private float _startTime;
@@ -37,6 +42,8 @@ namespace ChasseGalerie.Gameplay
             _attitude = GetComponent<CanoeAttitude>();
             _controls = GetComponent<CanoeControlService>();
             _flight = GetComponent<CanoeFlight>();
+            _probe = GetComponent<TerrainCollisionProbe>();
+            _playerEjection = GetComponentInChildren<PlayerEjection>(true);
         }
 
         public void Begin()
@@ -59,6 +66,12 @@ namespace ChasseGalerie.Gameplay
             if (!_diving)
                 return;
 
+            if (_landing)
+            {
+                ResolveGround();
+                return;
+            }
+
             var position = body.position;
             var forward = body.transform.forward;
             var flat = new Vector3(forward.x, 0f, forward.z);
@@ -79,18 +92,109 @@ namespace ChasseGalerie.Gameplay
                 body.AddTorque(Vector3.Cross(forward, direction) * _config.CrashTurnStrength, ForceMode.Acceleration);
             }
 
-            var impact = position.y <= SampleGround(position) + _config.CrashClearance;
             var timedOut = Time.unscaledTime - _startTime >= _config.CrashTimeoutSeconds;
 
-            if (impact || timedOut)
-                StartCoroutine(CrashRoutine());
+            if (TryFindDeepestContact(out _, out _) || timedOut)
+                StartLanding();
+        }
+
+        private void StartLanding()
+        {
+            if (_landing)
+                return;
+
+            _landing = true;
+            body.useGravity = true;
+
+            if (_playerEjection != null)
+                _playerEjection.Eject(body.linearVelocity);
+
+            StartCoroutine(CrashRoutine());
+        }
+
+        private void ResolveGround()
+        {
+            if (!TryFindDeepestContact(out var penetration, out var normal))
+                return;
+
+            body.position += normal * penetration;
+
+            var velocity = body.linearVelocity;
+            var normalSpeed = Vector3.Dot(velocity, normal);
+
+            if (normalSpeed < 0f)
+                velocity -= normal * normalSpeed * (1f + _config.CrashRestitution);
+
+            var tangent = velocity - normal * Vector3.Dot(velocity, normal);
+            var slide = 1f - Mathf.Exp(-_config.CrashGroundFriction * Time.fixedDeltaTime);
+            body.linearVelocity = velocity - tangent * slide;
+            body.angularVelocity *= 1f - Mathf.Exp(-_config.CrashAngularFriction * Time.fixedDeltaTime);
+        }
+
+        private bool TryFindDeepestContact(out float penetration, out Vector3 normal)
+        {
+            penetration = 0f;
+            normal = Vector3.up;
+
+            var points = _probe != null ? _probe.localPoints : null;
+
+            if (points == null || points.Length == 0)
+                return TryGroundContact(body.position, out penetration, out normal);
+
+            var matrix = transform.localToWorldMatrix;
+
+            for (var i = 0; i < points.Length; i++)
+            {
+                var worldPoint = matrix.MultiplyPoint3x4(points[i]);
+
+                if (TryGroundContact(worldPoint, out var depth, out var surfaceNormal) && depth > penetration)
+                {
+                    penetration = depth;
+                    normal = surfaceNormal;
+                }
+            }
+
+            return penetration > 0f;
+        }
+
+        private bool TryGroundContact(Vector3 worldPoint, out float penetration, out Vector3 normal)
+        {
+            penetration = SampleGround(worldPoint) - worldPoint.y;
+            normal = Vector3.up;
+
+            if (penetration <= 0f)
+                return false;
+
+            normal = SampleNormal(worldPoint);
+            return true;
+        }
+
+        private Vector3 SampleNormal(Vector3 position)
+        {
+            if (terrain == null)
+                return Vector3.up;
+
+            if (!_hasSampler)
+            {
+                _sampler = terrain.CreateSurfaceSampler();
+                _hasSampler = true;
+            }
+
+            if (!_sampler.TrySampleSurface(position.x, position.z, out var surface) ||
+                surface.Normal.sqrMagnitude < 0.0001f)
+                return Vector3.up;
+
+            return surface.Normal;
         }
 
         private IEnumerator CrashRoutine()
         {
-            _diving = false;
+            yield return new WaitForSecondsRealtime(_config.CrashSettleSeconds);
+
             yield return _fader.FadeTo(1f, _config.FadeOutSeconds);
             Teleport();
+            _diving = false;
+            _landing = false;
 
             if (_config.BlackHoldSeconds > 0f)
                 yield return new WaitForSecondsRealtime(_config.BlackHoldSeconds);
@@ -106,6 +210,7 @@ namespace ChasseGalerie.Gameplay
             var destination = hell.position;
             var rotation = hell.rotation;
 
+            body.useGravity = false;
             body.linearVelocity = Vector3.zero;
             body.angularVelocity = Vector3.zero;
             body.position = destination + _config.TeleportOffset;

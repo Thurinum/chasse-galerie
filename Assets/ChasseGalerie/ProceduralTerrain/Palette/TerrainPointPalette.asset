@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: TerrainPointPalette
   m_EditorClassIdentifier: ChasseGalerie.ProceduralTerrain::ChasseGalerie.ProceduralTerrain.TerrainPointPalette
   definitions:
-  - {fileID: 11400000, guid: 5059177abdf12d840a879d00285a727b, type: 2}
+  - {fileID: 11400000, guid: cbd59362b6ade11459bad172be94ec33, type: 2}
   - {fileID: 11400000, guid: 9e700c1af41437d4393d4bf21c2afdef, type: 2}
   - {fileID: 11400000, guid: f4abb488111b13048b0e9aa248118d11, type: 2}
   - {fileID: 11400000, guid: 74c9f5331e3211b4782595d098e81410, type: 2}

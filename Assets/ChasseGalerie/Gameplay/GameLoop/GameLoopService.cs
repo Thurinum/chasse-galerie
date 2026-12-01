@@ -32,6 +32,17 @@ namespace ChasseGalerie.Gameplay
             _config = config;
         }
 
+        private void Awake()
+        {
+            timeOfDay.TimeSeeked += SeekToHour;
+        }
+
+        private void OnDestroy()
+        {
+            if (timeOfDay != null)
+                timeOfDay.TimeSeeked -= SeekToHour;
+        }
+
         private void Start()
         {
             _elapsed = 0f;
@@ -57,6 +68,30 @@ namespace ChasseGalerie.Gameplay
 
             var hour = Mathf.Lerp(_config.StartHour, _config.DeadlineHour, Progress);
             timeOfDay.SetTimeOfDay(hour);
+
+            ClockUpdated?.Invoke(Progress);
+
+            if (Progress >= 1f)
+                ResolveDeadline();
+        }
+
+        private void SeekToHour(float hour)
+        {
+            if (_state != GameLoopState.Running)
+                return;
+
+            var span = _config.DeadlineHour - _config.StartHour;
+
+            if (Mathf.Abs(span) < 0.0001f)
+                return;
+
+            Progress = Mathf.Clamp01((hour - _config.StartHour) / span);
+            _elapsed = Progress * Mathf.Max(0.1f, _config.ClockDurationSeconds);
+
+            var activeHour = Mathf.Lerp(_config.StartHour, _config.DeadlineHour, Progress);
+
+            if (!Mathf.Approximately(activeHour, hour))
+                timeOfDay.SetTimeOfDay(activeHour);
 
             ClockUpdated?.Invoke(Progress);
 

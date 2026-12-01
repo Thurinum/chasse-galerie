@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.Rendering;
 using ChasseGalerie.Rendering;
@@ -96,6 +97,8 @@ namespace ChasseGalerie.Gameplay
 
         private float _cloudPhase;
 
+        public event Action<float> TimeSeeked;
+
         private void Awake()
         {
             _cloudPhase = timeOfDay;
@@ -103,6 +106,17 @@ namespace ChasseGalerie.Gameplay
         }
 
         public void SetTimeOfDay(float hours)
+        {
+            ApplyHours(hours);
+        }
+
+        public void SetPreviewTime(float hours)
+        {
+            ApplyHours(hours);
+            TimeSeeked?.Invoke(timeOfDay);
+        }
+
+        private void ApplyHours(float hours)
         {
             var next = Mathf.Repeat(hours, 24f);
 

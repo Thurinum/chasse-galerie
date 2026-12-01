@@ -26,11 +26,21 @@ namespace ChasseGalerie.Gameplay
         [Tooltip("Distance ahead of the canoe used to pick the crash point on the landscape.")]
         [Min(1f)] public float CrashLookAhead = 90f;
 
-        [Tooltip("Height above the sampled terrain height that counts as an impact.")]
-        [Min(0f)] public float CrashClearance = 1.5f;
-
-        [Tooltip("Safety net: the impact is forced after this many seconds of diving.")]
+        [Tooltip("Safety net: the crash is forced after this many seconds of diving.")]
         [Min(0f)] public float CrashTimeoutSeconds = 25f;
+
+        [Header("Crash Landing")]
+        [Tooltip("Portion of the vertical impact speed kept when the hull hits the ground.")]
+        [Range(0f, 1f)] public float CrashRestitution = 0.18f;
+
+        [Tooltip("Rate at which the wreck stops sliding along the ground.")]
+        [Min(0f)] public float CrashGroundFriction = 5f;
+
+        [Tooltip("Rate at which the wreck's spin is damped on the ground.")]
+        [Min(0f)] public float CrashAngularFriction = 4f;
+
+        [Tooltip("Seconds the wreck and ejected player are shown before the game-over fade.")]
+        [Min(0f)] public float CrashSettleSeconds = 1.5f;
 
         [Header("Teleport")]
         public Vector3 TeleportOffset = new(0f, 1.5f, 0f);

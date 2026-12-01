@@ -21,8 +21,12 @@ namespace ChasseGalerie.Gameplay.EditorTools
         {
             serializedObject.Update();
 
+            var playing = Application.isPlaying;
+
             EditorGUILayout.HelpBox(
-                "Preview control. At runtime the GameLoopService drives the clock from StartHour to DeadlineHour.",
+                playing
+                    ? "Preview control. Dragging the slider seeks the game clock and it keeps running from there."
+                    : "Preview control. At runtime the GameLoopService drives the clock from StartHour to DeadlineHour.",
                 MessageType.Info);
 
             var timeProperty = serializedObject.FindProperty("timeOfDay");
@@ -50,11 +54,21 @@ namespace ChasseGalerie.Gameplay.EditorTools
             EditorGUILayout.Space();
             DrawPropertiesExcluding(serializedObject, "m_Script", "timeOfDay");
             serializedObject.ApplyModifiedProperties();
+
+            if (playing)
+                Repaint();
         }
 
         private void Apply(float hour)
         {
             var controller = (TimeOfDayController)target;
+
+            if (Application.isPlaying)
+            {
+                controller.SetPreviewTime(hour);
+                serializedObject.Update();
+                return;
+            }
 
             Undo.RecordObject(controller, "Set Time of Day");
             controller.SetTimeOfDay(hour);

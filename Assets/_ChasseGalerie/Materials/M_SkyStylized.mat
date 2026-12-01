@@ -52,26 +52,26 @@ Material:
     - _NorthStarIntensity: 1.5
     - _NorthStarSize: 0.006
     - _StarIntensity: 1
-    - _StarRotation: 0
+    - _StarRotation: 0.9843657
     - _SunDiscIntensity: 1.3
     - _SunSize: 0.014
     m_Colors:
     - _AerosolColor: {r: 0.6887753, g: 0.5255294, b: 0.5371871, a: 1}
-    - _CloudDrift: {r: 0, g: 0, b: -0, a: 0}
-    - _CloudLightDirection: {r: 0.000000035806274, g: 1, b: -0.00000002507182, a: 0}
+    - _CloudDrift: {r: 0.03548907, g: 0.012421175, b: -0.021115998, a: 0.060331423}
+    - _CloudLightDirection: {r: -0.6822892, g: 0.5533915, b: 0.47774398, a: 0}
     - _CloudLitColor: {r: 0.16, g: 0.19, b: 0.3, a: 1}
-    - _CloudRotation: {r: 1, g: 0, b: 0, a: 0}
+    - _CloudRotation: {r: 0.9978475, g: 0.06557728, b: 0, a: 0}
     - _CloudShadowColor: {r: 0.02, g: 0.025, b: 0.04, a: 1}
     - _GroundColor: {r: 0.0246, g: 0.0351, b: 0.064899996, a: 1}
     - _HorizonColor: {r: 0.03, g: 0.045, b: 0.085, a: 1}
     - _HorizonOppositeColor: {r: 0.03, g: 0.045, b: 0.085, a: 1}
     - _MoonColor: {r: 0.55, g: 0.65, b: 0.95, a: 1}
-    - _MoonDirection: {r: 0.000000035806274, g: 1, b: -0.00000002507182, a: 0}
+    - _MoonDirection: {r: -0.6822892, g: 0.5533915, b: 0.47774398, a: 0}
     - _NorthStarColor: {r: 1, g: 0.97999996, b: 0.92, a: 1}
     - _StarPoleDirection: {r: 0, g: 0.7313537, b: 0.6819984, a: 0}
-    - _SunAzimuth: {r: 0, g: 1, b: 0, a: 0}
+    - _SunAzimuth: {r: 0.81915206, g: -0.5735764, b: 0, a: 0}
     - _SunColor: {r: 1, g: 0.52, b: 0.22, a: 1}
-    - _SunDirection: {r: -0.000000035806274, g: -1, b: 0.00000002507182, a: 0}
+    - _SunDirection: {r: 0.6822892, g: -0.5533915, b: -0.47774398, a: 0}
     - _ZenithColor: {r: 0.008, g: 0.012, b: 0.035, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
