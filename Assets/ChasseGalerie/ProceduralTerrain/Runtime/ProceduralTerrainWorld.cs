@@ -75,6 +75,8 @@ namespace ChasseGalerie.ProceduralTerrain
 
         [Header("Culling")]
         public bool occlusionCulling = true;
+        [Tooltip("Precomputed builds per-tile visibility masks from the heightfield and culls with lookups. RayMarched is the legacy per-update ray march.")]
+        public TerrainOcclusionMode occlusionMode = TerrainOcclusionMode.Precomputed;
         public float occlusionUpdateInterval = 0.12f;
         public float occlusionNearDistance = 96f;
         public float occlusionBias = 1.4f;
@@ -342,12 +344,21 @@ namespace ChasseGalerie.ProceduralTerrain
             if (_camera != null)
                 GeometryUtility.CalculateFrustumPlanes(_camera, _frustumPlanes);
 
-            if (occlusionCulling && Time.unscaledTime >= _nextOcclusionUpdate)
+            if (occlusionCulling)
             {
                 _occlusionCuller.NearDistance = occlusionNearDistance;
                 _occlusionCuller.Bias = occlusionBias;
-                _occlusionCuller.Update(_activeTiles, _frustumPlanes, cameraTransform.position);
-                _nextOcclusionUpdate = Time.unscaledTime + Mathf.Max(0.02f, occlusionUpdateInterval);
+                _occlusionCuller.Mode = occlusionMode;
+
+                if (occlusionMode == TerrainOcclusionMode.Precomputed)
+                {
+                    _occlusionCuller.Update(_activeTiles, _frustumPlanes, cameraTransform.position);
+                }
+                else if (Time.unscaledTime >= _nextOcclusionUpdate)
+                {
+                    _occlusionCuller.Update(_activeTiles, _frustumPlanes, cameraTransform.position);
+                    _nextOcclusionUpdate = Time.unscaledTime + Mathf.Max(0.02f, occlusionUpdateInterval);
+                }
             }
 
             UpdateVisibility();
@@ -409,6 +420,8 @@ namespace ChasseGalerie.ProceduralTerrain
 
                 _pendingCoordinates.Add(coordinate);
             }
+
+            TileRevision++;
         }
 
         void ProcessPendingTiles(Vector3 cameraPosition)
@@ -447,6 +460,7 @@ namespace ChasseGalerie.ProceduralTerrain
                 tile.EdgeResolutions = GetEdgeResolutions(coordinate);
                 _meshBuilder.Request(tile);
                 created++;
+                TileRevision++;
             }
 
             _creationStopwatch.Stop();
@@ -612,6 +626,7 @@ namespace ChasseGalerie.ProceduralTerrain
                 _slots[slot] = null;
 
             tile.Dispose();
+            TileRevision++;
         }
 
         void UpdateLodRequests(Vector3 cameraPosition)
@@ -701,6 +716,24 @@ namespace ChasseGalerie.ProceduralTerrain
             var x = ((coordinate.x % _diameter) + _diameter) % _diameter;
             var z = ((coordinate.y % _diameter) + _diameter) % _diameter;
             return z * _diameter + x;
+        }
+
+        internal int TileRevision { get; private set; }
+
+        internal TerrainTile GetTile(Vector2Int coordinate)
+        {
+            if (_slots == null || _diameter <= 0)
+                return null;
+
+            var slot = SlotIndex(coordinate);
+            if (slot < 0 || slot >= _slots.Length)
+                return null;
+
+            var tile = _slots[slot];
+            if (tile == null || tile.IsDisposed || tile.Coordinate != coordinate)
+                return null;
+
+            return tile;
         }
 
         bool IsInsideRing(Vector2Int coordinate)

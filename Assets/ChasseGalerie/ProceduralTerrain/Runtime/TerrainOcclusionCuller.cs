@@ -5,28 +5,24 @@ namespace ChasseGalerie.ProceduralTerrain
 {
     public sealed class TerrainOcclusionCuller
     {
-        static readonly Vector3[] TileTargetOffsets =
-        {
-            new Vector3(0f, 0f, 0f),
-            new Vector3(-0.5f, 0f, -0.5f),
-            new Vector3(0.5f, 0f, -0.5f),
-            new Vector3(-0.5f, 0f, 0.5f),
-            new Vector3(0.5f, 0f, 0.5f)
-        };
-
-        static readonly Vector3[] CellTargetOffsets =
-        {
-            new Vector3(0f, 0f, 0f),
-            new Vector3(-0.5f, 0f, 0f),
-            new Vector3(0.5f, 0f, 0f)
-        };
-
         readonly ProceduralTerrainWorld _world;
 
         public float NearDistance = 96f;
         public float Bias = 1.4f;
         public float Step = 6f;
         public int MaxSteps = 96;
+        public float MaskStep = 16f;
+        public float MaskRebuildInterval = 0.35f;
+
+        float _lastMaskBuild;
+        public TerrainOcclusionMode Mode = TerrainOcclusionMode.Precomputed;
+
+        float[] _mask;
+        int _maskRadius;
+        int _maskCenterX;
+        int _maskCenterZ;
+        float _maskTileSize;
+        int _maskRevision = -1;
 
         public TerrainOcclusionCuller(ProceduralTerrainWorld world)
         {
@@ -34,6 +30,153 @@ namespace ChasseGalerie.ProceduralTerrain
         }
 
         public void Update(IReadOnlyList<TerrainTile> tiles, Plane[] planes, Vector3 cameraPosition)
+        {
+            if (Mode == TerrainOcclusionMode.RayMarched)
+                UpdateRayMarched(tiles, planes, cameraPosition);
+            else
+                UpdatePrecomputed(tiles, planes, cameraPosition);
+        }
+
+        void UpdatePrecomputed(IReadOnlyList<TerrainTile> tiles, Plane[] planes, Vector3 cameraPosition)
+        {
+            var world = _world;
+            if (world == null)
+                return;
+
+            var tileSize = Mathf.Max(8f, world.tileSize);
+            var local = world.transform.InverseTransformPoint(cameraPosition);
+            var centerX = Mathf.FloorToInt(local.x / tileSize);
+            var centerZ = Mathf.FloorToInt(local.z / tileSize);
+            var radius = Mathf.Max(1, world.ringRadius);
+            EnsureMask(centerX, centerZ, radius, tileSize);
+
+            var cameraY = local.y;
+            var nearSquared = NearDistance * NearDistance;
+            var size = radius * 2 + 1;
+
+            for (var i = 0; i < tiles.Count; i++)
+            {
+                var tile = tiles[i];
+                if (tile == null)
+                    continue;
+
+                var cells = tile.PointGrid.Cells;
+
+                if (!GeometryUtility.TestPlanesAABB(planes, tile.WorldBounds))
+                {
+                    tile.Occluded = false;
+                    ResetCells(cells, false);
+                    continue;
+                }
+
+                var bounds = tile.WorldBounds;
+                var dx = bounds.center.x - local.x;
+                var dz = bounds.center.z - local.z;
+                if (dx * dx + dz * dz <= nearSquared)
+                {
+                    tile.Occluded = false;
+                    ResetCells(cells, false);
+                    continue;
+                }
+
+                var offsetX = tile.Coordinate.x - centerX;
+                var offsetZ = tile.Coordinate.y - centerZ;
+                var occluded = false;
+
+                if (_mask != null &&
+                    offsetX >= -radius && offsetX <= radius &&
+                    offsetZ >= -radius && offsetZ <= radius)
+                {
+                    var threshold = _mask[(offsetZ + radius) * size + (offsetX + radius)];
+                    occluded = cameraY < threshold;
+                }
+
+                tile.Occluded = occluded;
+                ResetCells(cells, occluded);
+            }
+        }
+
+        void EnsureMask(int centerX, int centerZ, int radius, float tileSize)
+        {
+            var world = _world;
+            var revision = world.TileRevision;
+            var rebuild = _mask == null ||
+                          _maskRadius != radius ||
+                          _maskCenterX != centerX ||
+                          _maskCenterZ != centerZ ||
+                          !Mathf.Approximately(_maskTileSize, tileSize);
+
+            if (!rebuild && _maskRevision != revision)
+                rebuild = Time.realtimeSinceStartup - _lastMaskBuild >= MaskRebuildInterval;
+
+            if (!rebuild)
+                return;
+
+            _lastMaskBuild = Time.realtimeSinceStartup;
+
+            _maskRadius = radius;
+            _maskCenterX = centerX;
+            _maskCenterZ = centerZ;
+            _maskTileSize = tileSize;
+            _maskRevision = revision;
+
+            var size = radius * 2 + 1;
+            if (_mask == null || _mask.Length != size * size)
+                _mask = new float[size * size];
+
+            var originX = (centerX + 0.5f) * tileSize;
+            var originZ = (centerZ + 0.5f) * tileSize;
+
+            for (var offsetZ = -radius; offsetZ <= radius; offsetZ++)
+            {
+                for (var offsetX = -radius; offsetX <= radius; offsetX++)
+                {
+                    var index = (offsetZ + radius) * size + (offsetX + radius);
+                    _mask[index] = ThresholdFor(centerX + offsetX, centerZ + offsetZ, originX, originZ);
+                }
+            }
+        }
+
+        float ThresholdFor(int targetX, int targetZ, float originX, float originZ)
+        {
+            var target = _world.GetTile(new Vector2Int(targetX, targetZ));
+            if (target == null)
+                return float.NegativeInfinity;
+
+            var targetBounds = target.WorldBounds;
+            var rayX = targetBounds.center.x - originX;
+            var rayZ = targetBounds.center.z - originZ;
+            var rayLength = Mathf.Sqrt(rayX * rayX + rayZ * rayZ);
+            if (rayLength <= 0.01f)
+                return float.NegativeInfinity;
+
+            var targetTop = targetBounds.max.y;
+            var best = float.NegativeInfinity;
+            var steps = Mathf.Clamp(Mathf.CeilToInt(rayLength / Mathf.Max(4f, MaskStep)), 2, 128);
+
+            for (var step = 1; step < steps; step++)
+            {
+                var fraction = step / (float)steps;
+                if (fraction >= 0.98f)
+                    break;
+
+                var sampleX = originX + (targetBounds.center.x - originX) * fraction;
+                var sampleZ = originZ + (targetBounds.center.z - originZ) * fraction;
+                var world = _world.transform.TransformPoint(new Vector3(sampleX, 0f, sampleZ));
+
+                if (!_world.TrySampleHeight(world.x, world.z, out var height))
+                    continue;
+
+                var denominator = 1f - fraction;
+                var threshold = (height + Bias - fraction * targetTop) / denominator;
+                if (threshold > best)
+                    best = threshold;
+            }
+
+            return best;
+        }
+
+        void UpdateRayMarched(IReadOnlyList<TerrainTile> tiles, Plane[] planes, Vector3 cameraPosition)
         {
             for (var i = 0; i < tiles.Count; i++)
             {
@@ -74,6 +217,22 @@ namespace ChasseGalerie.ProceduralTerrain
                 }
             }
         }
+
+        static readonly Vector3[] TileTargetOffsets =
+        {
+            new Vector3(0f, 0f, 0f),
+            new Vector3(-0.5f, 0f, -0.5f),
+            new Vector3(0.5f, 0f, -0.5f),
+            new Vector3(-0.5f, 0f, 0.5f),
+            new Vector3(0.5f, 0f, 0.5f)
+        };
+
+        static readonly Vector3[] CellTargetOffsets =
+        {
+            new Vector3(0f, 0f, 0f),
+            new Vector3(-0.5f, 0f, 0f),
+            new Vector3(0.5f, 0f, 0f)
+        };
 
         static void ResetCells(IReadOnlyList<TerrainPointCell> cells, bool occluded)
         {
