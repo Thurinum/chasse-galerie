@@ -13,13 +13,10 @@ namespace ChasseGalerie.ProceduralTerrain
             public Material ImpostorMaterial;
             public bool OwnsNearMaterial;
             public readonly List<Matrix4x4> NearMatrices = new List<Matrix4x4>();
-            public readonly List<Matrix4x4> MidMatrices = new List<Matrix4x4>();
             public readonly List<Matrix4x4> ImpostorMatrices = new List<Matrix4x4>();
             public Bounds NearBounds;
-            public Bounds MidBounds;
             public Bounds ImpostorBounds;
             public bool HasNear;
-            public bool HasMid;
             public bool HasImpostor;
         }
 
@@ -55,7 +52,7 @@ namespace ChasseGalerie.ProceduralTerrain
             }
 
             ClearBatches();
-            var impostorDistanceSq = meshRenderDistance * meshRenderDistance;
+            var distanceSq = meshRenderDistance * meshRenderDistance;
             var cameraPosition = camera.transform.position;
 
             for (var tileIndex = 0; tileIndex < tiles.Count; tileIndex++)
@@ -64,6 +61,8 @@ namespace ChasseGalerie.ProceduralTerrain
                 if (tile == null || !tile.IsVisible || !tile.HasMesh || tile.Points.Count == 0)
                     continue;
 
+                var tileDistanceSq = (tile.WorldBounds.center - cameraPosition).sqrMagnitude;
+                var useImpostors = tileDistanceSq > distanceSq;
                 var cells = tile.PointGrid.Cells;
 
                 for (var cellIndex = 0; cellIndex < cells.Count; cellIndex++)
@@ -83,14 +82,7 @@ namespace ChasseGalerie.ProceduralTerrain
                             continue;
 
                         var batch = GetBatch(definition);
-                        var pointDistanceSq = (point.Position - cameraPosition).sqrMagnitude;
-                        var useImpostor = pointDistanceSq > impostorDistanceSq &&
-                                          definition.HasImpostor &&
-                                          _impostorShader != null;
-                        var midDistanceSq = definition.MidDistance * definition.MidDistance;
-                        var useMid = !useImpostor && definition.MidMesh != null && pointDistanceSq > midDistanceSq;
-
-                        if (useImpostor)
+                        if (useImpostors && definition.HasImpostor && _impostorShader != null)
                         {
                             batch.ImpostorMatrices.Add(point.GetMatrix());
                             var bounds = point.GetImpostorBounds();
@@ -102,20 +94,6 @@ namespace ChasseGalerie.ProceduralTerrain
                             else
                             {
                                 batch.ImpostorBounds.Encapsulate(bounds);
-                            }
-                        }
-                        else if (useMid)
-                        {
-                            batch.MidMatrices.Add(point.GetMatrix());
-                            var bounds = point.GetWorldBounds();
-                            if (!batch.HasMid)
-                            {
-                                batch.MidBounds = bounds;
-                                batch.HasMid = true;
-                            }
-                            else
-                            {
-                                batch.MidBounds.Encapsulate(bounds);
                             }
                         }
                         else
@@ -133,7 +111,7 @@ namespace ChasseGalerie.ProceduralTerrain
                             }
 
                             if (definition.LightAttachments.Count > 0 &&
-                                pointDistanceSq <= _pointLightDistanceSq)
+                                (point.Position - cameraPosition).sqrMagnitude <= _pointLightDistanceSq)
                             {
                                 _litPoints.Add(point);
                             }
@@ -166,29 +144,6 @@ namespace ChasseGalerie.ProceduralTerrain
                             0,
                             batch.NearMatrices,
                             batch.NearMatrices.Count,
-                            0);
-                    }
-                }
-
-                if (batch.HasMid && batch.MidMatrices.Count > 0)
-                {
-                    var material = batch.NearMaterial != null ? batch.NearMaterial : EnsureNearMaterial(batch);
-                    if (material != null)
-                    {
-                        var renderParams = new RenderParams(material)
-                        {
-                            camera = camera,
-                            worldBounds = batch.MidBounds,
-                            shadowCastingMode = ShadowCastingMode.On,
-                            receiveShadows = true,
-                            layer = _layer
-                        };
-                        Graphics.RenderMeshInstanced(
-                            renderParams,
-                            batch.Definition.MidMesh,
-                            0,
-                            batch.MidMatrices,
-                            batch.MidMatrices.Count,
                             0);
                     }
                 }
@@ -260,10 +215,8 @@ namespace ChasseGalerie.ProceduralTerrain
             {
                 var batch = _batchList[i];
                 batch.NearMatrices.Clear();
-                batch.MidMatrices.Clear();
                 batch.ImpostorMatrices.Clear();
                 batch.HasNear = false;
-                batch.HasMid = false;
                 batch.HasImpostor = false;
             }
         }

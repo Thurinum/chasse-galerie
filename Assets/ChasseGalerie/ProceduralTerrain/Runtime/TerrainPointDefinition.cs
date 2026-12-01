@@ -8,8 +8,6 @@ namespace ChasseGalerie.ProceduralTerrain
     {
         [SerializeField] TerrainPointType type;
         [SerializeField] Mesh mesh;
-        [SerializeField] Mesh midMesh;
-        [SerializeField, Min(0f)] float midDistance = 60f;
         [SerializeField] Material material;
         [SerializeField, HideInInspector] float minUniformScale = 0.85f;
         [SerializeField, HideInInspector] float maxUniformScale = 1.15f;
@@ -25,8 +23,6 @@ namespace ChasseGalerie.ProceduralTerrain
 
         public TerrainPointType Type => type;
         public Mesh Mesh => mesh;
-        public Mesh MidMesh => midMesh;
-        public float MidDistance => Mathf.Max(0f, midDistance);
         public Material Material => material;
         public Vector3 MinScale => minScale;
         public Vector3 MaxScale => maxScale;
