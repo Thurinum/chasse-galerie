@@ -34,6 +34,7 @@ namespace ChasseGalerie
                 -localVelocity.z * (Mathf.Abs(localVelocity.z) * _config.ForwardDrag + _config.ForwardLinearDrag));
 
             _body.AddForce(transform.TransformDirection(drag), ForceMode.Acceleration);
+            _body.AddForce(Vector3.down * _config.Gravity, ForceMode.Acceleration);
         }
     }
 }

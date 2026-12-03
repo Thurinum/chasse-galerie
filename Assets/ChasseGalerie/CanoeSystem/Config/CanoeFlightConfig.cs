@@ -17,5 +17,8 @@ namespace ChasseGalerie
 
         [Tooltip("Quadratic drag along the vertical axis.")]
         [Min(0f)] public float VerticalDrag = 0.12f;
+
+        [Tooltip("Constant downward acceleration (m/s²). Keep it low so the canoe sinks slowly.")]
+        [Min(0f)] public float Gravity = 0.3f;
     }
 }
