@@ -1278,6 +1278,12 @@ namespace ChasseGalerie.ProceduralTerrain
             return _heightField != null ? _heightField.SampleHeight(local.x, local.z) : 0f;
         }
 
+        public bool HasData(float worldX, float worldZ)
+        {
+            Vector3 local = transform.InverseTransformPoint(new Vector3(worldX, 0f, worldZ));
+            return _heightField != null && _heightField.HasData(local.x, local.z);
+        }
+
         public bool TrySampleHeight(float worldX, float worldZ, out float height)
         {
             var frame = transform.InverseTransformPoint(new Vector3(worldX, 0f, worldZ));

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9061e19022d663a419db5254d20330cc, type: 3}
+  m_Name: DestinationConfig
+  m_EditorClassIdentifier: CanoeSystem::ChasseGalerie.DestinationConfig
+  MinDistance: 1200
+  MaxDistance: 2500
+  ArrivalRadius: 40
+  ArrivalMaxHeight: 60
+  BeaconHeight: 400
+  BeaconRadius: 60
+  BeaconSegments: 32
+  LightColor: {r: 0.55, g: 1, b: 0.65, a: 1}
+  LightIntensity: 30
