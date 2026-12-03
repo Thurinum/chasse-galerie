@@ -22,5 +22,11 @@ namespace ChasseGalerie
 
         public Color LightColor = new Color(0.55f, 1f, 0.65f);
         [Min(0f)] public float LightIntensity = 30f;
+
+        [Tooltip("Radius around the destination where trees are removed, in metres.")]
+        [Min(0f)] public float TreeClearRadius = 64f;
+
+        [Tooltip("Radius around the destination where procedural buildings and obstacles are removed, in metres.")]
+        [Min(0f)] public float OtherClearRadius = 128f;
     }
 }

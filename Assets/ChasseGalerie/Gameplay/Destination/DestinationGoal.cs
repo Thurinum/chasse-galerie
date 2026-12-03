@@ -39,6 +39,7 @@ namespace ChasseGalerie.Gameplay
             }
 
             SpawnBeacon();
+            world.AddPointExclusion(_position, _config.TreeClearRadius, _config.OtherClearRadius);
         }
 
         private void Update()

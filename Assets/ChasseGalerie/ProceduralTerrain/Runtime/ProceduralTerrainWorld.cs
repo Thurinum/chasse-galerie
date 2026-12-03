@@ -130,6 +130,7 @@ namespace ChasseGalerie.ProceduralTerrain
         readonly Plane[] _frustumPlanes = new Plane[6];
         readonly Stopwatch _creationStopwatch = new Stopwatch();
         readonly Dictionary<Vector2Int, TerrainChunkMesh> _chunks = new Dictionary<Vector2Int, TerrainChunkMesh>();
+        readonly List<Vector4> _pointExclusions = new List<Vector4>();
 
         ITerrainHeightSource _heightField;
         TerrainMeshBuilder _meshBuilder;
@@ -861,7 +862,7 @@ namespace ChasseGalerie.ProceduralTerrain
                     }
                 }
             }
-
+            RemovePointsInExclusions(points);
             var grid = new TerrainPointSpatialGrid();
             grid.Build(points, tile.Origin, _pointCellSize);
 
@@ -1235,6 +1236,51 @@ namespace ChasseGalerie.ProceduralTerrain
 
             _skyHorizonDrop = drop;
             Shader.SetGlobalFloat(SkyHorizonDropId, drop);
+        }
+
+        public void AddPointExclusion(Vector3 worldPosition, float treeRadius, float buildingRadius)
+        {
+            Vector3 local = transform.InverseTransformPoint(worldPosition);
+            _pointExclusions.Add(new Vector4(local.x, local.z, treeRadius, buildingRadius));
+
+            // Tiles already generated must be regenerated for the zone to apply
+            float radius = Mathf.Max(treeRadius, buildingRadius);
+            Bounds zone = new Bounds(worldPosition, new Vector3(radius * 2f, 100000f, radius * 2f));
+            for (int i = 0; i < _activeTiles.Count; i++)
+            {
+                TerrainTile tile = _activeTiles[i];
+                if (tile != null && !tile.IsDisposed && tile.PointsGenerated && tile.WorldBounds.Intersects(zone))
+                {
+                    GeneratePointsForTile(tile);
+                }
+            }
+        }
+
+        void RemovePointsInExclusions(List<TerrainPoint> points)
+        {
+            for (int e = 0; e < _pointExclusions.Count; e++)
+            {
+                Vector4 zone = _pointExclusions[e];
+                int removed = 0;
+
+                for (int i = points.Count - 1; i >= 0; i--)
+                {
+                    // Everything that is not a tree or a rock uses the building radius
+                    float radius = points[i].Definition.Type == TerrainPointType.Tree || points[i].Definition.Type == TerrainPointType.Rock ? zone.z : zone.w;
+                    if (radius <= 0f)
+                    {
+                        continue;
+                    }
+
+                    float dx = points[i].Position.x - zone.x;
+                    float dz = points[i].Position.z - zone.y;
+                    if (dx * dx + dz * dz < radius * radius)
+                    {
+                        points.RemoveAt(i);
+                        removed++;
+                    }
+                }
+            }
         }
 
         public void QueryPoints(Bounds bounds, List<TerrainPointHit> results)
