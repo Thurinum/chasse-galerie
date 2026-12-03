@@ -11,8 +11,15 @@ Usage:
     --out Assets/ChasseGalerie/ProceduralTerrain/Heightmaps/ChasseGalerie.water.bytes
 
 The output is a TextAsset binary:
-  header: magic "WATR", version, headerSize, tileSize, originX, originZ, count
+  header: magic "WATR", version, headerSize, tileSize, originX, originZ, count,
+          maskOffset, maskOriginX, maskOriginZ, maskTexelSize, maskWidth,
+          maskHeight, maskStride
   entry:  int32 tileX, int32 tileZ, float h00, h10, h01, h11
+  mask:   bit-packed u8 rows, row 0 = south, bit set when the texel is water
+
+The per-tile planes alone make the shoreline follow the 64 m terrain tile grid.
+The bit mask keeps the baked 30 m shape so the runtime can trim the water and
+blend a soft shore.
 """
 
 import argparse
@@ -24,8 +31,8 @@ import tifffile
 from scipy import ndimage
 
 MAGIC = b"WATR"
-VERSION = 1
-HEADER_SIZE = 32
+VERSION = 2
+HEADER_SIZE = 48
 ENTRY_SIZE = 24
 
 
@@ -183,21 +190,28 @@ def main():
         minimum = tile_min_height(
             a, height, width, args.origin_x, args.origin_z,
             args.meter_per_texel, args.tile_size, tx, tz)
-        if minimum is None or minimum > max(h00, h10, h01, h11) + 0.01:
+        if minimum is None:
             continue
         entries.append((tx, tz, h00, h10, h01, h11))
 
     entries.sort(key=lambda e: (e[0], e[1]))
     print("water tiles", len(entries))
 
+    mask = np.packbits(water[::-1], axis=1, bitorder="little")
+    mask_offset = HEADER_SIZE + len(entries) * ENTRY_SIZE
+
     with open(args.out, "wb") as stream:
         stream.write(MAGIC)
         stream.write(struct.pack("<HH", VERSION, HEADER_SIZE))
         stream.write(struct.pack("<fff", args.tile_size, args.origin_x, args.origin_z))
         stream.write(struct.pack("<I", len(entries)))
-        stream.write(struct.pack("<II", 0, 0))
+        stream.write(struct.pack("<I", mask_offset))
+        stream.write(struct.pack("<fff", args.origin_x, args.origin_z, args.meter_per_texel))
+        stream.write(struct.pack("<HH", width, height))
+        stream.write(struct.pack("<I", mask.shape[1]))
         for tx, tz, h00, h10, h01, h11 in entries:
             stream.write(struct.pack("<iiffff", tx, tz, h00, h10, h01, h11))
+        stream.write(mask.tobytes())
 
     print("wrote", args.out)
 

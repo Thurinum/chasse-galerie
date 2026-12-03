@@ -30,16 +30,22 @@ namespace ChasseGalerie.Rendering
         [Min(1f)] [SerializeField] float viewDistance = 14f;
 
         [Header("Fog")]
+        [Tooltip("Adds an overcast layer on top of the sky atmosphere. The fog colour always comes from the sky, so this also changes the sky backdrop.")]
         [SerializeField] bool overrideFog = true;
+        [Tooltip("Haze tint multiplied into the sky colour. The object fog matches the tinted sky.")]
         [SerializeField] Color fogColor = new Color(0.66f, 0.7f, 0.76f, 1f);
         [SerializeField] Color fogNightColor = new Color(0.16f, 0.2f, 0.27f, 1f);
-        [Min(0f)] [SerializeField] float fogDensity = 0.09f;
+        [Tooltip("Extinction per metre added to the sky atmosphere's base fog density.")]
+        [Min(0f)] [SerializeField] float fogDensity = 0.006f;
+        [Tooltip("How strongly the weather greys out the sky and fog.")]
+        [Range(0f, 1f)] [SerializeField] float fogHaze = 0.45f;
 
         [SerializeField, HideInInspector] WeatherKind appliedKind = WeatherKind.Snow;
 
         public int Priority => priority;
         public bool OverridesFog => overrideFog;
         public float FogDensity => fogDensity;
+        public float FogHaze => fogHaze;
 
         void OnEnable()
         {

@@ -63,11 +63,27 @@ float3 GradientSkyColor(float3 viewDirection)
     return lerp(GradientHorizonColor(direction), _GradientFogZenithColor.rgb, pow(up, power));
 }
 
+float GradientWeatherHaze(float3 lookDirection)
+{
+    float horizon = saturate(1.0 - lookDirection.y * 1.6);
+    return saturate(_GradientFogWeatherWeight * lerp(0.55, 1.0, horizon));
+}
+
+float3 GradientApplyWeather(float3 color, float3 lookDirection)
+{
+    return lerp(color, _GradientFogWeatherColor.rgb, GradientWeatherHaze(lookDirection));
+}
+
 float3 GradientFogColor(float3 viewDirection)
 {
     float3 direction = -viewDirection;
-    float3 color = GradientSkyColor(direction) + GradientInscatter(direction);
-    return lerp(color, _GradientFogWeatherColor.rgb, _GradientFogWeatherWeight);
+    return GradientSkyColor(direction) + GradientInscatter(direction);
+}
+
+float3 GradientWeatherFogColor(float3 viewDirection)
+{
+    float3 direction = -viewDirection;
+    return GradientApplyWeather(GradientFogColor(viewDirection), direction);
 }
 
 float3 GradientSkyAmbient(float3 normalWS)
@@ -82,7 +98,7 @@ float GradientFogOpticalDepth(float viewDistance, float3 viewDirection)
 {
     float falloff = max(_GradientFogHeightFalloff, 1e-4);
     float height = max(GetCameraPositionWS().y - _GradientFogBaseHeight, 0.0);
-    float extinction = _GradientFogDensity * _GradientFogWeatherDensity * exp(-height * falloff);
+    float extinction = (_GradientFogDensity + _GradientFogWeatherDensity) * exp(-height * falloff);
 
     float slope = falloff * viewDirection.y;
     float integral = abs(slope) < 1e-4
@@ -96,13 +112,15 @@ float3 ApplyGradientFog(float3 color, float3 worldPosition, float3 viewDirection
 {
     float distance = max(viewDepth, 0.0);
     float opacity = saturate(1.0 - exp(-GradientFogOpticalDepth(distance, viewDirection)));
-    return lerp(color, GradientFogColor(viewDirection), opacity);
+    return lerp(color, GradientWeatherFogColor(viewDirection), opacity);
 }
 
 float3 ApplyGradientFogDistance(float3 color, float3 worldPosition, float3 viewDirection, float viewDepth)
 {
-    color = ApplyGradientFog(color, worldPosition, viewDirection, viewDepth);
-    return lerp(color, GradientFogColor(viewDirection), GradientDistanceFade(viewDepth));
+    float3 fogColor = GradientWeatherFogColor(viewDirection);
+    float opacity = saturate(1.0 - exp(-GradientFogOpticalDepth(max(viewDepth, 0.0), viewDirection)));
+    color = lerp(color, fogColor, opacity);
+    return lerp(color, fogColor, GradientDistanceFade(viewDepth));
 }
 
 #endif

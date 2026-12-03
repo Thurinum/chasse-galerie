@@ -14,8 +14,6 @@ namespace ChasseGalerie.Rendering
     public sealed class WeatherSystem : MonoBehaviour
     {
         static readonly List<WeatherVolume> Volumes = new List<WeatherVolume>();
-        static readonly int SkyFogColorId = Shader.PropertyToID("_WeatherSkyFogColor");
-        static readonly int SkyFogId = Shader.PropertyToID("_WeatherSkyFog");
         static WeatherSystem _instance;
 
         public static IWeatherNightSource NightSource { get; set; }
@@ -43,8 +41,8 @@ namespace ChasseGalerie.Rendering
         Light _sun;
         Color _fogColor = Color.white;
         float _fogDensity;
+        float _fogHaze;
         float _nightFactor;
-        float _skyFog;
         float _sunRetryTime;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -95,6 +93,7 @@ namespace ChasseGalerie.Rendering
             var fogWeight = 0f;
             var fogColor = Color.black;
             var fogDensity = 0f;
+            var fogHaze = 0f;
 
             for (var i = 0; i < Volumes.Count; i++)
             {
@@ -109,6 +108,7 @@ namespace ChasseGalerie.Rendering
                     fogWeight += weight;
                     fogColor += volume.EvaluateFogColor(nightFactor) * weight;
                     fogDensity += volume.FogDensity * weight;
+                    fogHaze += volume.FogHaze * weight;
                 }
 
                 if (dominant == null ||
@@ -130,20 +130,19 @@ namespace ChasseGalerie.Rendering
             var hasFog = fogWeight > 1e-4f;
             var fogColorTarget = hasFog ? fogColor / fogWeight : _fogColor;
             var fogDensityTarget = hasFog ? fogDensity / fogWeight : 0f;
+            var fogHazeTarget = hasFog ? fogHaze / fogWeight : 0f;
             fogColorTarget.a = 1f;
 
             _fogColor = Color.Lerp(_fogColor, fogColorTarget, smoothing);
             _fogColor.a = 1f;
             _fogDensity = Mathf.Lerp(_fogDensity, fogDensityTarget, smoothing);
+            _fogHaze = Mathf.Lerp(_fogHaze, fogHazeTarget, smoothing);
             _nightFactor = Mathf.Lerp(_nightFactor, nightFactor, smoothing);
-            _skyFog = Mathf.Lerp(_skyFog, hasFog ? Mathf.Clamp01(_fogDensity * 4f) : 0f, smoothing);
 
             var fogTint = Color.Lerp(GradientFog.SkyColor, GradientFog.SkyOppositeColor, 0.5f) * _fogColor;
             fogTint.a = 1f;
 
-            GradientFog.SetWeather(fogTint, 1f + _skyFog * 6f, _skyFog);
-            Shader.SetGlobalColor(SkyFogColorId, GradientFog.ToShaderColor(fogTint));
-            Shader.SetGlobalFloat(SkyFogId, _skyFog);
+            GradientFog.SetWeather(fogTint, _fogDensity, _fogHaze);
 
             _precipitation?.Render(_state, _nightFactor, cameraPosition);
         }
@@ -203,7 +202,6 @@ namespace ChasseGalerie.Rendering
             _precipitation?.Dispose();
             _precipitation = null;
 
-            Shader.SetGlobalFloat(SkyFogId, 0f);
             GradientFog.ClearWeather();
 
             if (_instance == this) _instance = null;

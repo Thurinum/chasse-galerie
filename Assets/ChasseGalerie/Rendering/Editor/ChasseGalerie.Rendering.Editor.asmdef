@@ -1,0 +1,20 @@
+{
+    "name": "ChasseGalerie.Rendering.Editor",
+    "rootNamespace": "ChasseGalerie.Rendering.Editor",
+    "references": [
+        "ChasseGalerie.Rendering",
+        "abzorba.artificetoolkit.runtime",
+        "abzorba.artificetoolkit.editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

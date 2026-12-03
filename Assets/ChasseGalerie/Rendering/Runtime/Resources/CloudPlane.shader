@@ -107,10 +107,14 @@ Shader "ChasseGalerie/CloudPlane"
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
 
                 output.positionWS = TransformObjectToWorld(input.positionOS.xyz);
-                output.positionCS = TransformWorldToHClip(output.positionWS);
+                float4 positionCS = TransformWorldToHClip(output.positionWS);
+                positionCS.z = positionCS.w * UNITY_RAW_FAR_CLIP_VALUE;
+                output.positionCS = positionCS;
                 output.uv = input.uv;
                 return output;
             }
+
+            static const int CloudSliceCount = 6;
 
             float SampleShape(float2 uv)
             {
@@ -137,14 +141,19 @@ Shader "ChasseGalerie/CloudPlane"
 
                 float2 parallax = viewDir.xz * _Thickness * 0.05;
                 float4 noise = SAMPLE_TEXTURE2D(_CloudNoise, sampler_CloudNoise, uv);
-                float shapeNear = SampleShape(uv - parallax * 0.35);
-                float shapeFar = SampleShape(uv - parallax * 0.75);
-                float shapeMid = saturate((noise.r - (1.0 - _Coverage)) * 2.4);
-                shapeMid = shapeMid * shapeMid * (3.0 - 2.0 * shapeMid);
+
+                float coverage = 0.0;
+                [unroll]
+                for (int slice = 0; slice < CloudSliceCount; slice++)
+                {
+                    float sliceDepth = (slice + 0.5) / (float)CloudSliceCount * 0.75;
+                    coverage += SampleShape(uv - parallax * sliceDepth);
+                }
+                coverage /= (float)CloudSliceCount;
 
                 float erosion = saturate(noise.g * 1.2) * saturate(noise.b * 1.2);
                 erosion = lerp(erosion, 1.0, _Erosion);
-                float density = saturate(max(max(shapeMid, shapeNear), shapeFar) * (_Density * 0.45)) * _Opacity;
+                float density = saturate(coverage * (_Density * 0.45)) * _Opacity;
 
                 float texel = _CloudNoise_TexelSize.x * _DetailScale;
                 float slopeX = SAMPLE_TEXTURE2D(_CloudNoise, sampler_CloudNoise, uv + float2(texel, 0.0)).r;

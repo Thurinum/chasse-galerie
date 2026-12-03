@@ -36,7 +36,7 @@ namespace ChasseGalerie.Rendering
             Shader.SetGlobalFloat(ScatterStrengthId, 0.45f);
             Shader.SetGlobalFloat(ScatterPowerId, 6f);
             Shader.SetGlobalFloat(DensityId, 0.0022f);
-            Shader.SetGlobalFloat(WeatherDensityId, 1f);
+            Shader.SetGlobalFloat(WeatherDensityId, 0f);
             Shader.SetGlobalFloat(HeightFalloffId, 0.012f);
             Shader.SetGlobalFloat(BaseHeightId, 0f);
             Shader.SetGlobalFloat(WeatherWeightId, 0f);
@@ -102,16 +102,16 @@ namespace ChasseGalerie.Rendering
             Shader.SetGlobalColor(ScatterTintId, ToShaderColor(scatterTint));
         }
 
-        public static void SetWeather(Color color, float densityScale, float weight)
+        public static void SetWeather(Color color, float addedDensity, float weight)
         {
             Shader.SetGlobalColor(WeatherColorId, ToShaderColor(color));
-            Shader.SetGlobalFloat(WeatherDensityId, Mathf.Max(0.01f, densityScale));
+            Shader.SetGlobalFloat(WeatherDensityId, Mathf.Max(0f, addedDensity));
             Shader.SetGlobalFloat(WeatherWeightId, Mathf.Clamp01(weight));
         }
 
         public static void ClearWeather()
         {
-            Shader.SetGlobalFloat(WeatherDensityId, 1f);
+            Shader.SetGlobalFloat(WeatherDensityId, 0f);
             Shader.SetGlobalFloat(WeatherWeightId, 0f);
         }
 

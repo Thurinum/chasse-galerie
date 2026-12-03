@@ -8,6 +8,13 @@ Shader "ChasseGalerie/Procedural/IceWater"
         _Tint ("Tint", Color) = (1, 1, 1, 1)
         _Smoothness ("Smoothness", Range(0, 1)) = 0.82
 
+        [Header(Shoreline)]
+        _ShallowColor ("Shallow Color", Color) = (0.62, 0.76, 0.83, 1)
+        _ShoreFade ("Shore Fade", Range(0.02, 1)) = 0.5
+        _ShoreFoamColor ("Shore Foam Color", Color) = (0.86, 0.92, 0.93, 1)
+        _ShoreFoam ("Shore Foam", Range(0, 1)) = 0.55
+        _ShoreFoamScale ("Shore Foam Scale", Float) = 0.35
+
         [Header(Cracks)]
         _CrackColor ("Crack Color", Color) = (0.28, 0.46, 0.57, 1)
         _CrackScale ("Crack Scale", Float) = 0.07
@@ -33,9 +40,9 @@ Shader "ChasseGalerie/Procedural/IceWater"
     {
         Tags
         {
-            "RenderType" = "Opaque"
+            "RenderType" = "Transparent"
             "RenderPipeline" = "UniversalPipeline"
-            "Queue" = "Geometry"
+            "Queue" = "Transparent"
         }
 
         Pass
@@ -43,6 +50,7 @@ Shader "ChasseGalerie/Procedural/IceWater"
             Name "ForwardLit"
             Tags { "LightMode" = "UniversalForward" }
 
+            Blend SrcAlpha OneMinusSrcAlpha
             ZWrite On
             ZTest LEqual
             Cull Off
@@ -63,6 +71,11 @@ Shader "ChasseGalerie/Procedural/IceWater"
                 float4 _DeepColor;
                 float4 _Tint;
                 float _Smoothness;
+                float4 _ShallowColor;
+                float _ShoreFade;
+                float4 _ShoreFoamColor;
+                float _ShoreFoam;
+                float _ShoreFoamScale;
                 float4 _CrackColor;
                 float _CrackScale;
                 float _CrackWidth;
@@ -82,6 +95,7 @@ Shader "ChasseGalerie/Procedural/IceWater"
             struct Attributes
             {
                 float4 positionOS : POSITION;
+                float4 color : COLOR;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -89,6 +103,7 @@ Shader "ChasseGalerie/Procedural/IceWater"
             {
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;
+                float4 color : COLOR;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
                 UNITY_VERTEX_OUTPUT_STEREO
             };
@@ -102,6 +117,7 @@ Shader "ChasseGalerie/Procedural/IceWater"
 
                 output.positionWS = TransformObjectToWorld(input.positionOS.xyz);
                 output.positionCS = TransformWorldToHClip(output.positionWS);
+                output.color = input.color;
                 return output;
             }
 
@@ -203,6 +219,15 @@ Shader "ChasseGalerie/Procedural/IceWater"
                 albedo = lerp(albedo, _SnowColor.rgb, snow);
                 albedo *= _Tint.rgb;
 
+                float shore = saturate(input.color.a);
+                float shoreBlend = smoothstep(0.0, _ShoreFade, shore);
+                albedo = lerp(_ShallowColor.rgb, albedo, shoreBlend);
+
+                float foamNoise = Fbm(world * _ShoreFoamScale + 11.3);
+                float foamBand = smoothstep(0.04, 0.3, shore) * (1.0 - smoothstep(0.3, 0.62, shore));
+                float foam = saturate(foamNoise * 1.6 - 0.4) * foamBand * _ShoreFoam;
+                albedo = lerp(albedo, _ShoreFoamColor.rgb, foam);
+
                 float fresnel = pow(1.0 - saturate(dot(normalWS, viewDirectionWS)), _FresnelPower);
                 float specularPower = lerp(8.0, _SpecularPower, _Smoothness);
 
@@ -213,15 +238,17 @@ Shader "ChasseGalerie/Procedural/IceWater"
 
                 float3 halfDirection = normalize(mainLight.direction + viewDirectionWS);
                 float specular = pow(saturate(dot(normalWS, halfDirection)), specularPower);
-                specular *= _SpecularStrength * saturate(1.0 - snow * 0.8);
+                specular *= _SpecularStrength * saturate(1.0 - snow * 0.8) * shoreBlend;
 
                 half3 color = diffuse + mainLight.color * specular;
-                color += _FresnelColor.rgb * (fresnel * _FresnelStrength);
+                color += _FresnelColor.rgb * (fresnel * _FresnelStrength) * lerp(0.2, 1.0, shoreBlend);
 
                 color *= CloudShadowAttenuation(input.positionWS);
                 float viewDepth = -TransformWorldToView(input.positionWS).z;
                 color = ApplyGradientFogDistance(color, input.positionWS, viewDirectionWS, viewDepth);
-                return half4(color, 1.0);
+
+                float alpha = saturate(max(smoothstep(0.01, 0.45, shore), foam));
+                return half4(color, alpha);
             }
             ENDHLSL
         }

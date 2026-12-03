@@ -8,13 +8,15 @@ Shader "ChasseGalerie/Lit"
         [Toggle(_ALPHATEST_ON)] _AlphaClip ("Alpha Clip", Float) = 0
         _Metallic ("Metallic", Range(0, 1)) = 0
         _Smoothness ("Smoothness", Range(0, 1)) = 0.5
-        [Toggle(_NORMALMAP)] _NormalMapToggle ("Normal Map", Float) = 0
+        [Toggle(_NORMALMAP)] _NormalMapToggle ("Use Normals", Float) = 0
         [Normal] _BumpMap ("Normal Map", 2D) = "bump" {}
         _BumpScale ("Normal Scale", Float) = 1
         [HDR] _EmissionColor ("Emission", Color) = (0, 0, 0, 1)
         _EmissionMap ("Emission Map", 2D) = "white" {}
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
     }
+
+    CustomEditor "ChasseGalerie.Rendering.Editor.ChasseGalerieLitShaderGUI"
 
     SubShader
     {
@@ -48,7 +50,7 @@ Shader "ChasseGalerie/Lit"
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
-            #pragma multi_compile _ _FORWARD_PLUS
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_instancing
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -180,6 +182,7 @@ Shader "ChasseGalerie/Lit"
             #pragma target 3.5
             #pragma vertex ShadowVertex
             #pragma fragment ShadowFragment
+            #pragma shader_feature_local_fragment _ALPHATEST_ON
             #pragma multi_compile_instancing
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -187,6 +190,20 @@ Shader "ChasseGalerie/Lit"
 
             float3 _LightDirection;
             float3 _LightPosition;
+
+            TEXTURE2D(_BaseMap);
+            SAMPLER(sampler_BaseMap);
+
+            CBUFFER_START(UnityPerMaterial)
+                float4 _BaseMap_ST;
+                half4 _BaseColor;
+                half _Cutoff;
+                half _Metallic;
+                half _Smoothness;
+                half _BumpScale;
+                half4 _EmissionColor;
+                half _Cull;
+            CBUFFER_END
 
             struct Attributes
             {
@@ -199,6 +216,7 @@ Shader "ChasseGalerie/Lit"
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
+                float2 uv : TEXCOORD0;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -225,12 +243,19 @@ Shader "ChasseGalerie/Lit"
                 #endif
 
                 output.positionCS = positionCS;
+                output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
                 return output;
             }
 
             half4 ShadowFragment(Varyings input) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(input);
+
+                #ifdef _ALPHATEST_ON
+                    half alpha = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).a * _BaseColor.a;
+                    clip(alpha - _Cutoff);
+                #endif
+
                 return 0;
             }
             ENDHLSL

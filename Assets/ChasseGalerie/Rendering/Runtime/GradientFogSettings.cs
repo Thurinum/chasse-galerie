@@ -8,7 +8,7 @@ namespace ChasseGalerie.Rendering
     public sealed class GradientFogSettings : MonoBehaviour
     {
         [Header("Height Fog")]
-        [Tooltip("Extinction per metre at the base height. The sky does not touch this.")]
+        [Tooltip("Extinction per metre at the base height. Weather volumes add to this, and the sky absorbs the same tint.")]
         [Min(0f)] [SerializeField] private float density = 0.0022f;
         [Tooltip("World height where the fog layer is thickest; it thins out above this.")]
         [SerializeField] private float baseHeight;

@@ -69,7 +69,6 @@ Shader "ChasseGalerie/Gameplay/StylizedSky"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Assets/ChasseGalerie/Rendering/Runtime/Resources/GradientFog.hlsl"
-            #include "Assets/ChasseGalerie/Rendering/Runtime/Resources/WeatherSkyFog.hlsl"
 
             struct Attributes
             {
@@ -267,7 +266,7 @@ Shader "ChasseGalerie/Gameplay/StylizedSky"
                 float fogBand = saturate(1.0 - smoothstep(0.0, _HorizonFogBand, horizonElevation));
                 finalSky = lerp(finalSky, fogBandColor, fogBand);
 
-                return half4(ApplyWeatherSkyFog(finalSky, viewDir), 1.0);
+                return half4(GradientApplyWeather(finalSky, viewDir), 1.0);
             }
             ENDHLSL
         }

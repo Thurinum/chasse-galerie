@@ -157,6 +157,16 @@ namespace ChasseGalerie.ProceduralTerrain
 
         public Transform Viewer => viewer;
 
+        public int ActiveTileCount => _activeTiles.Count;
+
+        public TerrainTile GetActiveTile(int index)
+        {
+            if (index < 0 || index >= _activeTiles.Count)
+                return null;
+
+            return _activeTiles[index];
+        }
+
         void OnEnable()
         {
             if (Application.isPlaying || streamInEditor) Initialize();
@@ -398,30 +408,76 @@ namespace ChasseGalerie.ProceduralTerrain
             _ownsWaterMaterial = false;
         }
 
-        Mesh BuildTileWaterMesh(TerrainWaterTile water)
+        Mesh BuildTileWaterMesh(TerrainWaterTile water, Vector2Int coordinate)
         {
-            var y00 = water.H00 + waterSurfaceOffset;
-            var y10 = water.H10 + waterSurfaceOffset;
-            var y01 = water.H01 + waterSurfaceOffset;
-            var y11 = water.H11 + waterSurfaceOffset;
+            const int segments = 16;
+            var stride = segments + 1;
+            var vertices = new Vector3[stride * stride];
+            var colors = new Color[stride * stride];
 
-            var minY = Mathf.Min(Mathf.Min(y00, y10), Mathf.Min(y01, y11));
-            var maxY = Mathf.Max(Mathf.Max(y00, y10), Mathf.Max(y01, y11));
+            var originX = coordinate.x * tileSize;
+            var originZ = coordinate.y * tileSize;
+            var minY = float.PositiveInfinity;
+            var maxY = float.NegativeInfinity;
+
+            for (var z = 0; z < stride; z++)
+            {
+                var v = (float)z / segments;
+                for (var x = 0; x < stride; x++)
+                {
+                    var u = (float)x / segments;
+                    var worldX = originX + u * tileSize;
+                    var worldZ = originZ + v * tileSize;
+                    var coverage = _waterTiles != null ? _waterTiles.SampleCoverage(worldX, worldZ) : 1f;
+                    var level = water.Sample(u, v) + waterSurfaceOffset;
+
+                    var index = z * stride + x;
+                    vertices[index] = new Vector3(u * tileSize, level, v * tileSize);
+                    colors[index] = new Color(1f, 1f, 1f, coverage);
+
+                    if (level < minY) minY = level;
+                    if (level > maxY) maxY = level;
+                }
+            }
+
+            var triangles = new List<int>(segments * segments * 6);
+            for (var z = 0; z < segments; z++)
+            {
+                for (var x = 0; x < segments; x++)
+                {
+                    var a = z * stride + x;
+                    var b = a + 1;
+                    var c = a + stride;
+                    var d = c + 1;
+
+                    var coverage = Mathf.Max(
+                        Mathf.Max(colors[a].a, colors[b].a),
+                        Mathf.Max(colors[c].a, colors[d].a));
+                    if (coverage <= 0.02f)
+                        continue;
+
+                    triangles.Add(a);
+                    triangles.Add(b);
+                    triangles.Add(d);
+                    triangles.Add(a);
+                    triangles.Add(d);
+                    triangles.Add(c);
+                }
+            }
 
             var mesh = new Mesh
             {
                 name = "Terrain Water Tile",
                 hideFlags = HideFlags.DontSave
             };
-            mesh.vertices = new[]
-            {
-                new Vector3(0f, y00, 0f),
-                new Vector3(tileSize, y10, 0f),
-                new Vector3(tileSize, y11, tileSize),
-                new Vector3(0f, y01, tileSize)
-            };
-            mesh.normals = new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up };
-            mesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };
+            var normals = new Vector3[vertices.Length];
+            for (var i = 0; i < normals.Length; i++)
+                normals[i] = Vector3.up;
+
+            mesh.SetVertices(vertices);
+            mesh.SetColors(colors);
+            mesh.SetNormals(normals);
+            mesh.SetTriangles(triangles, 0, true);
             mesh.bounds = new Bounds(
                 new Vector3(tileSize * 0.5f, (minY + maxY) * 0.5f, tileSize * 0.5f),
                 new Vector3(tileSize, Mathf.Max(0.1f, maxY - minY), tileSize));
@@ -725,10 +781,9 @@ namespace ChasseGalerie.ProceduralTerrain
             if (renderWater &&
                 _waterTiles != null &&
                 _waterMaterialInstance != null &&
-                _waterTiles.TryGet(coordinate, out var water) &&
-                water.MaxLevel + waterSurfaceOffset > heightMap.MinHeight)
+                _waterTiles.TryGet(coordinate, out var water))
             {
-                tile.AssignWater(water, BuildTileWaterMesh(water));
+                tile.AssignWater(water, BuildTileWaterMesh(water, coordinate));
             }
 
             if (ShouldGeneratePoints(distance))
@@ -761,6 +816,9 @@ namespace ChasseGalerie.ProceduralTerrain
                 {
                     var point = points[i];
                     var position = point.Position;
+                    if (_waterTiles != null && _waterTiles.SampleCoverage(position.x, position.z) <= 0.5f)
+                        continue;
+
                     var fx = Mathf.Clamp01((position.x - tile.Origin.x) / tileSize);
                     var fz = Mathf.Clamp01((position.z - tile.Origin.z) / tileSize);
                     var waterLevel = tile.Water.Sample(fx, fz) + waterSurfaceOffset;
