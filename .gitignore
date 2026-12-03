@@ -126,3 +126,5 @@ InitTestScene*.unity*
 /Assets/XR/Settings/OpenXRPackageSettings.asset
 /Assets/Plugins/Zenject/Source/Zenject.csproj.meta
 /.vsconfig
+/Assets/XR/Settings/OpenXRPackageSettings.asset
+/Assets/Plugins/Zenject/Source/Zenject.csproj.meta

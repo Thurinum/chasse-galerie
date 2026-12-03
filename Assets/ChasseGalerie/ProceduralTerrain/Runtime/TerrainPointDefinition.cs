@@ -52,6 +52,7 @@ namespace ChasseGalerie.ProceduralTerrain
         public float MeshHeight => BaseMesh != null ? BaseMesh.bounds.size.y : 1f;
         public float NativeWidth => BaseMesh != null ? BaseMesh.bounds.size.x : 1f;
         public float GroundOffset => BaseMesh != null ? -BaseMesh.bounds.min.y : 0f;
+        public Vector3 MeshCenter => BaseMesh != null ? BaseMesh.bounds.center : Vector3.zero;
         public Vector3 MinScale => minScale;
         public Vector3 MaxScale => maxScale;
 

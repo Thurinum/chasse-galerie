@@ -20,6 +20,8 @@ namespace ChasseGalerie.ProceduralTerrain
         readonly int _seed;
         readonly bool _clearTreesAroundBuildings;
         readonly float _pointMargin;
+        readonly float _buildingClearanceMin;
+        readonly float _buildingClearancePadding;
         readonly List<TerrainPointDefinition> _definitions = new List<TerrainPointDefinition>();
         readonly Dictionary<TerrainTreeSpecies, TerrainPointDefinition> _treeDefinitions =
             new Dictionary<TerrainTreeSpecies, TerrainPointDefinition>();
@@ -36,7 +38,9 @@ namespace ChasseGalerie.ProceduralTerrain
             float tileSize,
             int seed,
             bool clearTreesAroundBuildings,
-            float pointMargin)
+            float pointMargin,
+            float buildingClearanceMin,
+            float buildingClearancePadding)
         {
             _palette = palette;
             _forest = forest;
@@ -45,6 +49,8 @@ namespace ChasseGalerie.ProceduralTerrain
             _seed = seed;
             _clearTreesAroundBuildings = clearTreesAroundBuildings;
             _pointMargin = Mathf.Max(0.5f, pointMargin);
+            _buildingClearanceMin = Mathf.Max(0f, buildingClearanceMin);
+            _buildingClearancePadding = Mathf.Max(0f, buildingClearancePadding);
             BuildTypeTables();
         }
 
@@ -133,7 +139,7 @@ namespace ChasseGalerie.ProceduralTerrain
             }
 
             if (_clearTreesAroundBuildings)
-                RemoveTreesNearBuildings(points);
+                RemoveTreesNearBuildings(points, points);
 
             return points;
         }
@@ -324,32 +330,44 @@ namespace ChasseGalerie.ProceduralTerrain
             return true;
         }
 
-        void RemoveTreesNearBuildings(List<TerrainPoint> points)
+        public bool RemoveTreesNearBuildings(List<TerrainPoint> trees, List<TerrainPoint> buildings)
         {
-            for (var i = points.Count - 1; i >= 0; i--)
+            bool removed = false;
+
+            for (int i = trees.Count - 1; i >= 0; i--)
             {
-                var point = points[i];
+                TerrainPoint point = trees[i];
                 if (point.Definition.Type != TerrainPointType.Tree)
-                    continue;
-
-                for (var b = 0; b < points.Count; b++)
                 {
-                    var building = points[b];
+                    continue;
+                }
+
+                for (int b = 0; b < buildings.Count; b++)
+                {
+                    TerrainPoint building = buildings[b];
                     if (building.Definition.Type != TerrainPointType.Building)
+                    {
                         continue;
+                    }
 
-                    var footprint = building.Definition.GetMeshFootprint();
-                    var horizontalScale = Mathf.Max(building.Scale.x, building.Scale.z);
-                    var clearance = Mathf.Max(3.5f, footprint.x * horizontalScale * 0.5f + 2.5f);
-                    var dx = point.Position.x - building.Position.x;
-                    var dz = point.Position.z - building.Position.z;
+                    Vector2 footprint = building.Definition.GetMeshFootprint();
+                    float horizontalScale = Mathf.Max(building.Scale.x, building.Scale.z);
+                    float clearance = Mathf.Max(_buildingClearanceMin, footprint.x * horizontalScale * 0.5f + _buildingClearancePadding);
+                    Vector3 center = building.Position + building.Rotation * Vector3.Scale(building.Definition.MeshCenter, building.Scale);
+                    float dx = point.Position.x - center.x;
+                    float dz = point.Position.z - center.z;
                     if (dx * dx + dz * dz >= clearance * clearance)
+                    {
                         continue;
+                    }
 
-                    points.RemoveAt(i);
+                    trees.RemoveAt(i);
+                    removed = true;
                     break;
                 }
             }
+
+            return removed;
         }
 
         static int IndexOf(TerrainPointType type)

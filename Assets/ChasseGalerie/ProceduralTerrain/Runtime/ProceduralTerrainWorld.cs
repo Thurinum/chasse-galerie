@@ -92,6 +92,10 @@ namespace ChasseGalerie.ProceduralTerrain
         [Header("Points")]
         [Range(0, 200)] public int pointsPerTile = 52;
         public bool clearTreesAroundBuildings = true;
+        [Min(0f), Tooltip("Minimum tree-free radius around a building, in metres.")]
+        public float buildingClearanceMin = 3.5f;
+        [Min(0f), Tooltip("Extra tree-free distance beyond the building's half footprint, in metres.")]
+        public float buildingClearancePadding = 2.5f;
         public float pointMeshDistance = 110f;
         [Min(0)] [Tooltip("Fallback point radius in tiles when horizon fog is not driving the draw distance.")] public int pointGenerationRadius = 6;
         [Min(1)] public int maxPointGenerationsPerFrame = 2;
@@ -247,7 +251,9 @@ namespace ChasseGalerie.ProceduralTerrain
                 tileSize,
                 seed,
                 clearTreesAroundBuildings,
-                2f);
+                2f,
+                buildingClearanceMin,
+                buildingClearancePadding);
 
             var impostorShader = Resources.Load<Shader>("TerrainImpostor");
 
@@ -824,6 +830,35 @@ namespace ChasseGalerie.ProceduralTerrain
                     var waterLevel = tile.Water.Sample(fx, fz) + waterSurfaceOffset;
                     if (point.GetWorldBounds().min.y <= waterLevel + 0.5f)
                         points.RemoveAt(i);
+                }
+            }
+
+            if (clearTreesAroundBuildings)
+            {
+                for (int dz = -1; dz <= 1; dz++)
+                {
+                    for (int dx = -1; dx <= 1; dx++)
+                    {
+                        if (dx == 0 && dz == 0)
+                        {
+                            continue;
+                        }
+
+                        TerrainTile neighbor = GetTile(new Vector2Int(tile.Coordinate.x + dx, tile.Coordinate.y + dz));
+                        if (neighbor == null || !neighbor.PointsGenerated)
+                        {
+                            continue;
+                        }
+
+                        _pointGenerator.RemoveTreesNearBuildings(points, neighbor.Points);
+
+                        // Indices shift after removal, so the neighbour's grid must be rebuilt
+                        if (_pointGenerator.RemoveTreesNearBuildings(neighbor.Points, points))
+                        {
+                            neighbor.PointGrid.Clear();
+                            neighbor.PointGrid.Build(neighbor.Points, neighbor.Origin, _pointCellSize);
+                        }
+                    }
                 }
             }
 

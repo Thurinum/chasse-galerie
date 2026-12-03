@@ -9,7 +9,6 @@ namespace ChasseGalerie.ProceduralTerrain
     {
         public ProceduralTerrainWorld world;
         [Min(0.01f)] public float radius = 1.5f;
-        public bool detectOnlyObstacles = true;
         public TerrainPointType[] detectedTypes = { TerrainPointType.Obstacle };
         [Min(0f)] public float queryInterval = 0.05f;
 
@@ -96,9 +95,6 @@ namespace ChasseGalerie.ProceduralTerrain
 
         bool Matches(TerrainPointType type)
         {
-            if (!detectOnlyObstacles)
-                return true;
-
             if (detectedTypes == null || detectedTypes.Length == 0)
                 return type == TerrainPointType.Obstacle;
 
