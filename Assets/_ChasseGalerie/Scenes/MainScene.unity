@@ -923,8 +923,8 @@ Transform:
   m_GameObject: {fileID: 329044201}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 25.367352, y: 6412, z: -28.89882}
-  m_LocalScale: {x: 4.3579717, y: 1, z: 4.3579717}
+  m_LocalPosition: {x: 0.7522299, y: 6412, z: -55.873634}
+  m_LocalScale: {x: 4.377069, y: 1, z: 4.377069}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1558261365}
@@ -3155,6 +3155,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1381304667}
   - component: {fileID: 1381304666}
+  - component: {fileID: 1381304668}
   m_Layer: 0
   m_Name: DestinationGoal
   m_TagString: Untagged
@@ -3193,6 +3194,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1381304668
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1381304665}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07d30fc46a58d95419587647977e47d0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ChasseGalerie.Gameplay::ChasseGalerie.Gameplay.DestinationVictory
 --- !u!1 &1558261363
 GameObject:
   m_ObjectHideFlags: 0
@@ -3807,8 +3820,8 @@ Transform:
   m_GameObject: {fileID: 2078172398}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 25.367352, y: 4929.5, z: -28.89882}
-  m_LocalScale: {x: 3.3202214, y: 1, z: 3.3202214}
+  m_LocalPosition: {x: 0.7522299, y: 4929.5, z: -55.873634}
+  m_LocalScale: {x: 3.3393192, y: 1, z: 3.3393192}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1558261365}
