@@ -11,22 +11,13 @@ namespace ChasseGalerie.Gameplay
     public sealed class SkyStorm : MonoBehaviour
     {
         [Inject] private StormConfig _config;
-        [Inject] private CanoeMotion _canoe;
+        [Inject] private CanoeDriver _driver;
         [Inject] private CanoeCrashSequence _crash;
 
         private WeatherVolume _stormVolume;
         private Rigidbody _body;
-        private OarControls _oars;
-        private CanoeControlService _controls;
-        private CanoeAttitude _attitude;
-        private CanoeTether _tether;
-        private CanoeFlight _flight;
 
-        private bool _oarsWasEnabled;
-        private bool _controlsWasEnabled;
-        private bool _attitudeWasEnabled;
-        private bool _tetherWasEnabled;
-        private bool _flightWasEnabled;
+        private bool _driverWasEnabled;
 
         private bool _active;
         private bool _returning;
@@ -45,15 +36,10 @@ namespace ChasseGalerie.Gameplay
 
         private void Start()
         {
-            if (_canoe == null)
+            if (_driver == null)
                 return;
 
-            _body = _canoe.Body;
-            _oars = _canoe.GetComponent<OarControls>();
-            _controls = _canoe.GetComponent<CanoeControlService>();
-            _attitude = _canoe.GetComponent<CanoeAttitude>();
-            _tether = _canoe.GetComponent<CanoeTether>();
-            _flight = _canoe.GetComponent<CanoeFlight>();
+            _body = _driver.Body;
         }
 
         private void FixedUpdate()
@@ -122,17 +108,9 @@ namespace ChasseGalerie.Gameplay
             _enteredAt = Time.time;
             _nextGustAt = 0f;
 
-            _oarsWasEnabled = _oars != null && _oars.enabled;
-            _controlsWasEnabled = _controls != null && _controls.enabled;
-            _attitudeWasEnabled = _attitude != null && _attitude.enabled;
-            _tetherWasEnabled = _tether != null && _tether.enabled;
-            _flightWasEnabled = _flight != null && _flight.enabled;
+            _driverWasEnabled = _driver != null && _driver.enabled;
 
-            if (_oars != null) _oars.enabled = false;
-            if (_controls != null) _controls.enabled = false;
-            if (_attitude != null) _attitude.enabled = false;
-            if (_tether != null) _tether.enabled = false;
-            if (_flight != null) _flight.enabled = false;
+            if (_driver != null) _driver.enabled = false;
         }
 
         private void ApplyTurbulence(Rigidbody body)
@@ -193,11 +171,7 @@ namespace ChasseGalerie.Gameplay
 
             if (_suspended)
             {
-                if (_oars != null) _oars.enabled = _oarsWasEnabled;
-                if (_controls != null) _controls.enabled = _controlsWasEnabled;
-                if (_attitude != null) _attitude.enabled = _attitudeWasEnabled;
-                if (_tether != null) _tether.enabled = _tetherWasEnabled;
-                if (_flight != null) _flight.enabled = _flightWasEnabled;
+                if (_driver != null) _driver.enabled = _driverWasEnabled;
 
                 _suspended = false;
             }

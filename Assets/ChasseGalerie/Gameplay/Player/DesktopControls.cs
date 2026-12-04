@@ -6,7 +6,8 @@ namespace ChasseGalerie.Gameplay
 {
     public sealed class DesktopControls : MonoBehaviour
     {
-        [Inject] private CanoeControlService _controls;
+        [Inject] private CanoePropulsion _controls;
+        [Inject] private CanoeAttitude _attitude;
         [Inject] private PlayerCharacter _player;
         [Inject] private PlayerConfig _config;
 
@@ -57,8 +58,8 @@ namespace ChasseGalerie.Gameplay
             if (keyboard.dKey.isPressed) turn += 1f;
             if (keyboard.aKey.isPressed) turn -= 1f;
 
-            _controls.Paddle(paddle * _config.DesktopThrottle);
-            _controls.Steer(turn * _config.DesktopTurn);
+            _controls.Paddle = paddle * _config.DesktopThrottle;
+            _controls.Steer = turn * _config.DesktopTurn;
 
             var scroll = mouse != null ? mouse.scroll.ReadValue().y : 0f;
             var roll = 0f;
@@ -73,8 +74,8 @@ namespace ChasseGalerie.Gameplay
                     _pitchTrim = Mathf.Clamp(_pitchTrim + Mathf.Sign(scroll) * _config.WheelPitchStep, -1f, 1f);
             }
 
-            _controls.Pitch(_pitchTrim);
-            _controls.Roll(roll);
+            _attitude.PitchInput = _pitchTrim;
+            _attitude.RollInput = roll;
         }
 
         private static void LockCursor()

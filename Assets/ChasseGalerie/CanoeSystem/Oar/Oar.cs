@@ -9,7 +9,6 @@ namespace ChasseGalerie
     [RequireComponent(typeof(Rigidbody))]
     public sealed class Oar : MonoBehaviour
     {
-        [Inject] private CanoeMotion _canoe;
         [Inject] private OarConfig _config;
 
         [SerializeField] private XRGrabInteractable grip;
@@ -19,6 +18,7 @@ namespace ChasseGalerie
         [SerializeField] private Transform bladeTip;
 
         private Rigidbody _body;
+        private Transform _canoe;
         private Vector3 _restLocalPosition;
         private Vector3 _restLocalScale;
         private Quaternion _restLocalRotation;
@@ -45,6 +45,7 @@ namespace ChasseGalerie
 
         private void Awake()
         {
+            _canoe = transform.parent;
             _body = GetComponent<Rigidbody>();
             _body.useGravity = false;
             _body.isKinematic = true;
@@ -92,7 +93,7 @@ namespace ChasseGalerie
             _isGrabbed = true;
             _selectedAt = Time.time;
             _interactor = args.interactorObject;
-            _smoothedHandLocal = _canoe.Body.transform.InverseTransformPoint(handle.position);
+            _smoothedHandLocal = _canoe.InverseTransformPoint(handle.position);
             _hasSmoothedHand = true;
             _hasHandSample = false;
             _smoothedHandVelocity = Vector3.zero;
@@ -123,7 +124,7 @@ namespace ChasseGalerie
 
             if (_isGrabbed && _interactor != null)
             {
-                var canoe = _canoe.Body.transform;
+                var canoe = _canoe;
                 var handLocal = canoe.InverseTransformPoint(_interactor.transform.position);
 
                 if (!IsFinite(handLocal) || handLocal.sqrMagnitude > _config.MaxHandDistance * _config.MaxHandDistance)
@@ -138,7 +139,7 @@ namespace ChasseGalerie
                     _hasSmoothedHand = true;
                 }
 
-                var blend = 1f - Mathf.Exp(-_config.HandSmoothing * Time.deltaTime);
+                float blend = 1f - Mathf.Exp(-_config.HandSmoothing * Time.deltaTime);
                 _smoothedHandLocal = Vector3.Lerp(_smoothedHandLocal, handLocal, blend);
                 _hasTarget = true;
                 UpdateTarget(_smoothedHandLocal);
@@ -150,7 +151,7 @@ namespace ChasseGalerie
 
         private void LateUpdate()
         {
-            var deltaTime = Time.deltaTime;
+            float deltaTime = Time.deltaTime;
 
             transform.localScale = _restLocalScale;
 
@@ -171,7 +172,7 @@ namespace ChasseGalerie
                 _config.ReturnRotationSpeed * deltaTime);
         }
 
-        private void FixedUpdate()
+        public void Sample(float dt)
         {
             ForwardSpeed = 0f;
             LateralSpeed = 0f;
@@ -184,7 +185,7 @@ namespace ChasseGalerie
                 return;
             }
 
-            var canoe = _canoe.Body.transform;
+            var canoe = _canoe;
             var handLocal = canoe.InverseTransformPoint(_interactor.transform.position);
 
             if (!IsFinite(handLocal))
@@ -197,11 +198,10 @@ namespace ChasseGalerie
                 return;
             }
 
-            var deltaTime = Time.fixedDeltaTime;
-            var handVelocity = (handLocal - _previousHandLocal) / deltaTime;
+            var handVelocity = (handLocal - _previousHandLocal) / dt;
             _previousHandLocal = handLocal;
 
-            var blend = 1f - Mathf.Exp(-_config.BladeVelocitySmoothing * deltaTime);
+            float blend = 1f - Mathf.Exp(-_config.BladeVelocitySmoothing * dt);
             _smoothedHandVelocity = Vector3.Lerp(_smoothedHandVelocity, handVelocity, blend);
 
             HandLocal = handLocal;
@@ -212,7 +212,7 @@ namespace ChasseGalerie
 
         private void UpdateTarget(Vector3 handLocal)
         {
-            var oarlockLocal = _canoe.Body.transform.InverseTransformPoint(oarlock.position);
+            var oarlockLocal = _canoe.InverseTransformPoint(oarlock.position);
             var desiredDirection = handLocal - oarlockLocal;
 
             if (desiredDirection.sqrMagnitude < 0.0001f)

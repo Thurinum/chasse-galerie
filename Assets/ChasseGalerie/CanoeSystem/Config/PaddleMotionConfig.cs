@@ -3,6 +3,12 @@ using UnityEngine;
 
 namespace ChasseGalerie
 {
+    public enum PaddleMotionPreset
+    {
+        Desk,
+        Realistic
+    }
+    
     [RegisterConfig("Player")]
     public sealed class PaddleMotionConfig : ScriptableObject
     {

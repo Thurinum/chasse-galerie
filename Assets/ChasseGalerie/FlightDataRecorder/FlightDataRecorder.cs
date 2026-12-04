@@ -27,7 +27,6 @@ namespace ChasseGalerie.FDR
             "thrust,steer," +
             "levelTorque,alx,aly,alz," +
             "liftInput,rollInput,brake,pitchAngle,targetPitch,replay," +
-            "sLgrab,sLpull,sLforce,sRgrab,sRpull,sRforce," +
             "selected,simulator";
 
         private StreamWriter _writer;
@@ -42,10 +41,8 @@ namespace ChasseGalerie.FDR
         private Transform _right;
         private Oar _oarL;
         private Oar _oarR;
-        private CanoeControlService _controls;
-        private CanoeAttitude _attitude;
-        private CanoeTether _tetherL;
-        private CanoeTether _tetherR;
+        private CanoeDriver _driver;
+        private FlightDataReplay _replay;
         private XRBaseInteractable[] _interactables;
         private Vector3 _lastLeftLocal;
         private Vector3 _lastRightLocal;
@@ -93,10 +90,8 @@ namespace ChasseGalerie.FDR
             _right = GameObject.Find("Canoe/Player/XR Origin/Camera Offset/Right Controller")?.transform;
             _oarL = GameObject.Find("Canoe/Oar_L")?.GetComponent<Oar>();
             _oarR = GameObject.Find("Canoe/Oar_R")?.GetComponent<Oar>();
-            _controls = _canoe != null ? _canoe.GetComponent<CanoeControlService>() : null;
-            _attitude = _canoe != null ? _canoe.GetComponent<CanoeAttitude>() : null;
-            _tetherL = GameObject.Find("Canoe/String_L")?.GetComponent<CanoeTether>();
-            _tetherR = GameObject.Find("Canoe/String_R")?.GetComponent<CanoeTether>();
+            _driver = _canoe != null ? _canoe.GetComponent<CanoeDriver>() : null;
+            _replay = FindAnyObjectByType<FlightDataReplay>();
             _interactables = FindObjectsByType<XRBaseInteractable>(FindObjectsSortMode.None);
             _simulatorPresent = FindAnyObjectByType<UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation.XRInteractionSimulator>() != null;
         }
@@ -192,24 +187,21 @@ namespace ChasseGalerie.FDR
             AppendOar(_oarL);
             AppendOar(_oarR);
 
-            Append(_controls != null ? _controls.LastThrust : 0f);
-            Append(_controls != null ? _controls.LastSteerTorque : 0f);
-            Append(_attitude != null ? _attitude.LastLevelTorque : 0f);
+            Append(_driver != null ? _driver.Propulsion.LastThrust : 0f);
+            Append(_driver != null ? _driver.Propulsion.LastSteerTorque : 0f);
+            Append(_driver != null ? _driver.Attitude.LastLevelTorque : 0f);
 
             if (_canoe != null && _body != null)
                 Append(_canoe.InverseTransformDirection(_body.angularVelocity));
             else
                 Append(Vector3.zero);
 
-            Append(_controls != null ? _controls.PitchInput : 0f);
-            Append(_controls != null ? _controls.RollInput : 0f);
-            Append(_controls != null ? _controls.LastBrake : 0f);
-            Append(_attitude != null ? _attitude.PitchAngle : 0f);
-            Append(_attitude != null ? _attitude.TargetPitch : 0f);
-            Append(_controls != null && _controls.ReplayInput.HasValue);
-
-            AppendTether(_tetherL);
-            AppendTether(_tetherR);
+            Append(_driver != null ? _driver.Attitude.SmoothedPitch : 0f);
+            Append(_driver != null ? _driver.Attitude.SmoothedRoll : 0f);
+            Append(_driver != null ? _driver.Propulsion.LastBrake : 0f);
+            Append(_driver != null ? _driver.Attitude.PitchAngle : 0f);
+            Append(_driver != null ? _driver.Attitude.TargetPitch : 0f);
+            Append(_replay != null && _replay.IsReplaying);
 
             _line.Append('"');
             if (_interactables != null)
@@ -264,13 +256,6 @@ namespace ChasseGalerie.FDR
             Append(oar.LateralSpeed);
             Append(oar.transform.localPosition);
             Append(oar.transform.localEulerAngles);
-        }
-
-        private void AppendTether(CanoeTether tether)
-        {
-            Append(tether != null && tether.IsGrabbed);
-            Append(tether != null ? tether.Pull : 0f);
-            Append(tether != null ? tether.LastLiftForce : 0f);
         }
 
         private void Append(int value) => _line.Append(value.ToString(CultureInfo.InvariantCulture)).Append(',');

@@ -1,42 +1,49 @@
 using UnityEngine;
 using Zenject;
 
-namespace ChasseGalerie.Gameplay
+namespace ChasseGalerie
 {
-    [DefaultExecutionOrder(100)]
-    public sealed class OarControls : MonoBehaviour
+    public sealed class OarController
     {
-        [Inject] private CanoeControlService _controls;
         [Inject] private PaddleMotionConfig _motion;
-        [Inject] private PlayerConfig _player;
-
-        [SerializeField] private Oar leftOar;
-        [SerializeField] private Oar rightOar;
 
         private float _leftNeutralZ;
         private float _rightNeutralZ;
         private bool _leftNeutralReady;
         private bool _rightNeutralReady;
 
-        private void FixedUpdate()
+        public float Paddle { get; private set; }
+        public float LeftEffort { get; private set; }
+        public float RightEffort { get; private set; }
+
+        public void Tick(Oar leftOar, Oar rightOar, float dt)
         {
-            if (_player.UseDesktopControls)
+            if (leftOar == null || rightOar == null)
+            {
+                Paddle = 0f;
+                LeftEffort = 0f;
+                RightEffort = 0f;
                 return;
+            }
+
+            leftOar.Sample(dt);
+            rightOar.Sample(dt);
 
             UpdateNeutral(leftOar, ref _leftNeutralZ, ref _leftNeutralReady);
             UpdateNeutral(rightOar, ref _rightNeutralZ, ref _rightNeutralReady);
 
-            var leftForward = ActiveForward(leftOar);
-            var rightForward = ActiveForward(rightOar);
-            var leftBack = BackstrokeSpeed(leftOar, _leftNeutralZ);
-            var rightBack = BackstrokeSpeed(rightOar, _rightNeutralZ);
-            var forward = (leftForward + rightForward) / _motion.FullStrokeSpeed;
-            var back = leftBack > 0f && rightBack > 0f
+            float leftForward = ActiveForward(leftOar);
+            float rightForward = ActiveForward(rightOar);
+            float leftBack = BackstrokeSpeed(leftOar, _leftNeutralZ);
+            float rightBack = BackstrokeSpeed(rightOar, _rightNeutralZ);
+            float forward = (leftForward + rightForward) / _motion.FullStrokeSpeed;
+            float back = leftBack > 0f && rightBack > 0f
                 ? (leftBack + rightBack) / _motion.FullStrokeSpeed
                 : 0f;
 
-            _controls.Paddle(forward > 0f ? forward : -back);
-            _controls.SteerWithOars(SteerEffort(leftOar), SteerEffort(rightOar));
+            Paddle = Mathf.Clamp(forward > 0f ? forward : -back, -1f, 1f);
+            LeftEffort = SteerEffort(leftOar);
+            RightEffort = SteerEffort(rightOar);
         }
 
         private float ActiveForward(Oar oar)
@@ -44,7 +51,7 @@ namespace ChasseGalerie.Gameplay
             if (!oar.StrokeReady)
                 return 0f;
 
-            var value = oar.ForwardSpeed;
+            float value = oar.ForwardSpeed;
 
             return value >= _motion.MinStrokeSpeed ? value : 0f;
         }
@@ -54,9 +61,9 @@ namespace ChasseGalerie.Gameplay
             if (!oar.StrokeReady)
                 return 0f;
 
-            var forward = oar.ForwardSpeed;
-            var lateral = oar.LateralSpeed;
-            var speed = Mathf.Sqrt(forward * forward + lateral * lateral);
+            float forward = oar.ForwardSpeed;
+            float lateral = oar.LateralSpeed;
+            float speed = Mathf.Sqrt(forward * forward + lateral * lateral);
 
             return speed >= _motion.MinStrokeSpeed ? speed : 0f;
         }
@@ -66,12 +73,12 @@ namespace ChasseGalerie.Gameplay
             if (!oar.StrokeReady)
                 return 0f;
 
-            var value = oar.ForwardSpeed;
+            float value = oar.ForwardSpeed;
 
             if (value > -_motion.MinStrokeSpeed)
                 return 0f;
 
-            var depth = neutralZ - oar.HandLocal.z;
+            float depth = neutralZ - oar.HandLocal.z;
 
             return depth >= _motion.BackstrokeMargin ? -value : 0f;
         }

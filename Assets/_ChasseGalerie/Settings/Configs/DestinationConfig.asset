@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9061e19022d663a419db5254d20330cc, type: 3}
   m_Name: DestinationConfig
-  m_EditorClassIdentifier: CanoeSystem::ChasseGalerie.DestinationConfig
+  m_EditorClassIdentifier: ChasseGalerie.Gameplay::ChasseGalerie.Gameplay.DestinationConfig
   MinDistance: 1200
   MaxDistance: 2500
   ArrivalRadius: 40

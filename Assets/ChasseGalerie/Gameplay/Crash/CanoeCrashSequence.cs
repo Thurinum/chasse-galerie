@@ -14,10 +14,7 @@ namespace ChasseGalerie.Gameplay
         [SerializeField] private Transform hell;
         [SerializeField] private ProceduralTerrainWorld terrain;
 
-        private OarControls _oars;
-        private CanoeAttitude _attitude;
-        private CanoeControlService _controls;
-        private CanoeFlight _flight;
+        private CanoeDriver _driver;
         private TerrainCollisionProbe _probe;
         private PlayerEjection _playerEjection;
         private TerrainSurfaceSampler _sampler;
@@ -32,10 +29,7 @@ namespace ChasseGalerie.Gameplay
 
         private void Awake()
         {
-            _oars = GetComponent<OarControls>();
-            _attitude = GetComponent<CanoeAttitude>();
-            _controls = GetComponent<CanoeControlService>();
-            _flight = GetComponent<CanoeFlight>();
+            _driver = GetComponent<CanoeDriver>();
             _probe = GetComponent<TerrainCollisionProbe>();
             _playerEjection = GetComponentInChildren<PlayerEjection>(true);
         }
@@ -49,10 +43,8 @@ namespace ChasseGalerie.Gameplay
             _running = true;
             _startTime = Time.unscaledTime;
 
-            _oars.enabled = false;
-            _attitude.enabled = false;
-            _controls.enabled = false;
-            _flight.enabled = false;
+            if (_driver != null)
+                _driver.enabled = false;
         }
 
         private void FixedUpdate()

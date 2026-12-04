@@ -16,6 +16,8 @@ namespace ChasseGalerie.FDR
         [SerializeField] private string capturePath = "";
         [SerializeField] private bool replayOnPlay;
 
+        public bool IsReplaying { get; private set; }
+
         private struct Row
         {
             public float time;
@@ -28,8 +30,6 @@ namespace ChasseGalerie.FDR
             public float lift;
             public bool oarLeft;
             public bool oarRight;
-            public bool stringLeft;
-            public bool stringRight;
         }
 
         private readonly List<Row> _rows = new();
@@ -45,13 +45,9 @@ namespace ChasseGalerie.FDR
         private NearFarInteractor _rightInteractor;
         private XRGrabInteractable _oarLeft;
         private XRGrabInteractable _oarRight;
-        private XRGrabInteractable _stringLeft;
-        private XRGrabInteractable _stringRight;
-        private CanoeControlService _controls;
+        private CanoeDriver _driver;
         private bool _oL;
         private bool _oR;
-        private bool _sL;
-        private bool _sR;
 
         private void Start()
         {
@@ -61,6 +57,7 @@ namespace ChasseGalerie.FDR
             if (!Load())
                 return;
 
+            IsReplaying = true;
             CacheScene();
             DisableTracking();
 
@@ -141,8 +138,6 @@ namespace ChasseGalerie.FDR
                     lift = F(fields, index, "liftInput"),
                     oarLeft = B(fields, index, "oLsel"),
                     oarRight = B(fields, index, "oRsel"),
-                    stringLeft = B(fields, index, "sLgrab"),
-                    stringRight = B(fields, index, "sRgrab"),
                 });
             }
 
@@ -160,9 +155,7 @@ namespace ChasseGalerie.FDR
             _rightInteractor = _right != null ? _right.Find("Near-Far Interactor")?.GetComponent<NearFarInteractor>() : null;
             _oarLeft = GameObject.Find("Canoe/Oar_L")?.GetComponent<XRGrabInteractable>();
             _oarRight = GameObject.Find("Canoe/Oar_R")?.GetComponent<XRGrabInteractable>();
-            _stringLeft = GameObject.Find("Canoe/String_L/Grip")?.GetComponent<XRGrabInteractable>();
-            _stringRight = GameObject.Find("Canoe/String_R/Grip")?.GetComponent<XRGrabInteractable>();
-            _controls = GameObject.Find("Canoe")?.GetComponent<CanoeControlService>();
+            _driver = GameObject.Find("Canoe")?.GetComponent<CanoeDriver>();
         }
 
         private void DisableTracking()
@@ -202,8 +195,8 @@ namespace ChasseGalerie.FDR
                 _right.localRotation = row.rightRot;
             }
 
-            if (_controls != null)
-                _controls.ReplayInput = row.lift;
+            if (_driver != null)
+                _driver.Attitude.PitchInput = row.lift;
         }
 
         private void ApplySelection(Row row, bool force)
@@ -213,8 +206,6 @@ namespace ChasseGalerie.FDR
 
             SetSelected(ref _oL, _oarLeft, _leftInteractor, row.oarLeft, force);
             SetSelected(ref _oR, _oarRight, _rightInteractor, row.oarRight, force);
-            SetSelected(ref _sL, _stringLeft, _leftInteractor, row.stringLeft, force);
-            SetSelected(ref _sR, _stringRight, _rightInteractor, row.stringRight, force);
         }
 
         private void SetSelected(ref bool state, XRGrabInteractable grab, NearFarInteractor interactor, bool target, bool force)

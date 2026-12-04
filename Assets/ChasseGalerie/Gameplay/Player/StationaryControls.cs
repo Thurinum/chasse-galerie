@@ -7,8 +7,8 @@ namespace ChasseGalerie.Gameplay
     [DefaultExecutionOrder(-100)]
     public sealed class StationaryControls : MonoBehaviour
     {
-        [Inject] private CanoeControlService _controls;
-        [Inject] private CanoeLiftConfig _attitude;
+        [Inject] private CanoeAttitude _attitude;
+        [Inject] private CanoeLiftConfig _lift;
         [Inject] private PlayerCharacter _player;
         [Inject] private PlayerConfig _config;
 
@@ -64,8 +64,8 @@ namespace ChasseGalerie.Gameplay
             var pitch = Mathf.Abs(leftY) >= Mathf.Abs(rightY) ? leftY : rightY;
             var roll = Mathf.Abs(leftX) >= Mathf.Abs(rightX) ? leftX : rightX;
 
-            _controls.Pitch(Mathf.Abs(pitch) < _attitude.Deadzone ? 0f : pitch);
-            _controls.Roll(Mathf.Abs(roll) < _attitude.RollDeadzone ? 0f : roll);
+            _attitude.PitchInput = Mathf.Abs(pitch) < _lift.Deadzone ? 0f : pitch;
+            _attitude.RollInput = Mathf.Abs(roll) < _lift.RollDeadzone ? 0f : roll;
         }
 
         private void UpdateRecenter(InputDevice rightDevice)
