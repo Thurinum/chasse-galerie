@@ -6,10 +6,10 @@ namespace ChasseGalerie.Gameplay
     [RequireComponent(typeof(Collider))]
     public sealed class GoalVolume : MonoBehaviour
     {
-        [SerializeField] private bool requiresHeadInside = true;
-
         [Inject] private PlayerCharacter _player;
         [Inject] private GameLoopService _loop;
+
+        [SerializeField] private bool requiresHeadInside = true;
 
         private Collider _volume;
 

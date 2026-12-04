@@ -5,22 +5,16 @@ namespace ChasseGalerie.Gameplay
 {
     public sealed class CandleBurn : MonoBehaviour
     {
+        [Inject] private GameLoopService _loop;
+        [Inject] private GameLoopConfig _config;
+
         [SerializeField] private Light candleLight;
 
-        private GameLoopService _loop;
-        private GameLoopConfig _config;
         private Renderer[] _renderers;
         private Vector3 _initialScale;
         private Vector3 _bottomLocal;
         private Vector3 _bottomParent;
         private float _initialLight;
-
-        [Inject]
-        private void Construct(GameLoopService loop, GameLoopConfig config)
-        {
-            _loop = loop;
-            _config = config;
-        }
 
         private void Awake()
         {

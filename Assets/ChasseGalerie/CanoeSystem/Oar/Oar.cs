@@ -9,14 +9,14 @@ namespace ChasseGalerie
     [RequireComponent(typeof(Rigidbody))]
     public sealed class Oar : MonoBehaviour
     {
+        [Inject] private CanoeMotion _canoe;
+        [Inject] private OarConfig _config;
+
         [SerializeField] private XRGrabInteractable grip;
         [SerializeField] private Transform handle;
         [SerializeField] private Transform pivot;
         [SerializeField] private Transform oarlock;
         [SerializeField] private Transform bladeTip;
-
-        private CanoeMotion _canoe;
-        private OarConfig _config;
 
         private Rigidbody _body;
         private Vector3 _restLocalPosition;
@@ -42,13 +42,6 @@ namespace ChasseGalerie
         public Vector3 HandVelocity { get; private set; }
         public bool IsSelected => grip != null && grip.isSelected;
         public bool StrokeReady => Time.time - _selectedAt >= _config.GrabSettleTime;
-
-        [Inject]
-        private void Construct(CanoeMotion canoe, OarConfig config)
-        {
-            _canoe = canoe;
-            _config = config;
-        }
 
         private void Awake()
         {

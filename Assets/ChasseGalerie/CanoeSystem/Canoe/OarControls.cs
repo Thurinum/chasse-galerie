@@ -6,24 +6,17 @@ namespace ChasseGalerie
     [DefaultExecutionOrder(100)]
     public sealed class OarControls : MonoBehaviour
     {
+        [Inject] private CanoeControlService _controls;
+        [Inject] private PaddleMotionConfig _motion;
+        [Inject] private PlayerConfig _player;
+
         [SerializeField] private Oar leftOar;
         [SerializeField] private Oar rightOar;
 
-        private CanoeControlService _controls;
-        private PaddleMotionConfig _motion;
-        private PlayerConfig _player;
         private float _leftNeutralZ;
         private float _rightNeutralZ;
         private bool _leftNeutralReady;
         private bool _rightNeutralReady;
-
-        [Inject]
-        private void Construct(CanoeControlService controls, PaddleMotionConfig motion, PlayerConfig player)
-        {
-            _controls = controls;
-            _motion = motion;
-            _player = player;
-        }
 
         private void FixedUpdate()
         {

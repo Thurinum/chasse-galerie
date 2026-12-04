@@ -7,12 +7,13 @@ namespace ChasseGalerie.Gameplay
 {
     public sealed class CanoeCrashSequence : MonoBehaviour
     {
+        [Inject] private GameLoopConfig _config;
+        [Inject] private ScreenFader _fader;
+
         [SerializeField] private Rigidbody body;
         [SerializeField] private Transform hell;
         [SerializeField] private ProceduralTerrainWorld terrain;
 
-        private GameLoopConfig _config;
-        private ScreenFader _fader;
         private OarControls _oars;
         private CanoeAttitude _attitude;
         private CanoeControlService _controls;
@@ -28,13 +29,6 @@ namespace ChasseGalerie.Gameplay
         private float _startTime;
 
         public bool IsActive => _diving || _running || _finished;
-
-        [Inject]
-        private void Construct(GameLoopConfig config, ScreenFader fader)
-        {
-            _config = config;
-            _fader = fader;
-        }
 
         private void Awake()
         {

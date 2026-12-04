@@ -14,23 +14,18 @@ namespace ChasseGalerie.Gameplay
 
     public sealed class GameLoopService : MonoBehaviour
     {
+        [Inject] private GameLoopConfig _config;
+
         [SerializeField] private GoalVolume goalVolume;
         [SerializeField] private TimeOfDayController timeOfDay;
         [SerializeField] private CanoeCrashSequence crashSequence;
 
-        private GameLoopConfig _config;
         private GameLoopState _state = GameLoopState.Idle;
         private float _elapsed;
 
         public float Progress { get; private set; }
 
         public event Action<float> ClockUpdated;
-
-        [Inject]
-        private void Construct(GameLoopConfig config)
-        {
-            _config = config;
-        }
 
         private void Awake()
         {

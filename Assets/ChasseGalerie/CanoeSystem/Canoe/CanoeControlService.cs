@@ -6,9 +6,10 @@ namespace ChasseGalerie
     [DefaultExecutionOrder(200)]
     public sealed class CanoeControlService : MonoBehaviour
     {
-        private CanoeMotion _canoe;
-        private PaddleMotionConfig _motion;
-        private CanoeLiftConfig _attitude;
+        [Inject] private CanoeMotion _canoe;
+        [Inject] private PaddleMotionConfig _motion;
+        [Inject] private CanoeLiftConfig _attitude;
+
         private float _paddle;
         private float _turn;
         private float _pitch;
@@ -22,14 +23,6 @@ namespace ChasseGalerie
         public float RollInput { get; private set; }
         public float? ReplayInput;
         public float? ReplayRoll;
-
-        [Inject]
-        private void Construct(CanoeMotion canoe, PaddleMotionConfig motion, CanoeLiftConfig attitude)
-        {
-            _canoe = canoe;
-            _motion = motion;
-            _attitude = attitude;
-        }
 
         public void Paddle(float amount)
         {

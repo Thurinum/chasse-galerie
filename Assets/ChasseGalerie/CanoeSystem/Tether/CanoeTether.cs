@@ -8,12 +8,12 @@ namespace ChasseGalerie
 {
     public sealed class CanoeTether : MonoBehaviour
     {
+        [Inject] private CanoeMotion _canoe;
+        [Inject] private CanoeTetherConfig _config;
+
         [SerializeField] private XRGrabInteractable grip;
         [SerializeField] private Transform topAnchor;
         [SerializeField] private LineRenderer line;
-
-        private CanoeMotion _canoe;
-        private CanoeTetherConfig _config;
 
         private Vector3 _restGripLocalPosition;
         private Quaternion _restGripLocalRotation;
@@ -24,13 +24,6 @@ namespace ChasseGalerie
         public bool IsGrabbed { get; private set; }
         public float Pull { get; private set; }
         public float LastLiftForce { get; private set; }
-
-        [Inject]
-        private void Construct(CanoeMotion canoe, CanoeTetherConfig config)
-        {
-            _canoe = canoe;
-            _config = config;
-        }
 
         private void Awake()
         {

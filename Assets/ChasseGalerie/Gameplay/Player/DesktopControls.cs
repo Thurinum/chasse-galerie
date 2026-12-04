@@ -6,18 +6,11 @@ namespace ChasseGalerie.Gameplay
 {
     public sealed class DesktopControls : MonoBehaviour
     {
-        private CanoeControlService _controls;
-        private PlayerCharacter _player;
-        private PlayerConfig _config;
-        private float _pitchTrim;
+        [Inject] private CanoeControlService _controls;
+        [Inject] private PlayerCharacter _player;
+        [Inject] private PlayerConfig _config;
 
-        [Inject]
-        private void Construct(CanoeControlService controls, PlayerCharacter player, PlayerConfig config)
-        {
-            _controls = controls;
-            _player = player;
-            _config = config;
-        }
+        private float _pitchTrim;
 
         private void Start()
         {

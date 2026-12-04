@@ -6,23 +6,16 @@ namespace ChasseGalerie
     [DefaultExecutionOrder(250)]
     public sealed class CanoeAttitude : MonoBehaviour
     {
-        private CanoeAttitudeConfig _config;
-        private CanoeLiftConfig _control;
-        private CanoeControlService _input;
+        [Inject] private CanoeAttitudeConfig _config;
+        [Inject] private CanoeLiftConfig _control;
+        [Inject] private CanoeControlService _input;
+
         private Rigidbody _body;
         private float _lastRollInput = float.NegativeInfinity;
 
         public float LastLevelTorque { get; private set; }
         public float PitchAngle { get; private set; }
         public float TargetPitch { get; private set; }
-
-        [Inject]
-        private void Construct(CanoeAttitudeConfig config, CanoeLiftConfig control, CanoeControlService input)
-        {
-            _config = config;
-            _control = control;
-            _input = input;
-        }
 
         private void Awake()
         {

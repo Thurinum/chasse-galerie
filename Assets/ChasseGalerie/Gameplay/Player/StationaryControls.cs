@@ -7,29 +7,17 @@ namespace ChasseGalerie.Gameplay
     [DefaultExecutionOrder(-100)]
     public sealed class StationaryControls : MonoBehaviour
     {
+        [Inject] private CanoeControlService _controls;
+        [Inject] private CanoeLiftConfig _attitude;
+        [Inject] private PlayerCharacter _player;
+        [Inject] private PlayerConfig _config;
+
         [SerializeField] private FixedHeadPosition head;
         [SerializeField] private Transform leftController;
         [SerializeField] private Transform rightController;
 
-        private CanoeControlService _controls;
-        private CanoeLiftConfig _attitude;
-        private PlayerCharacter _player;
-        private PlayerConfig _config;
         private bool _recenterHeld;
         private bool _recenterRequested;
-
-        [Inject]
-        private void Construct(
-            CanoeControlService controls,
-            CanoeLiftConfig attitude,
-            PlayerCharacter player,
-            PlayerConfig config)
-        {
-            _controls = controls;
-            _attitude = attitude;
-            _player = player;
-            _config = config;
-        }
 
         private void Update()
         {

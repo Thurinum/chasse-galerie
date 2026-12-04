@@ -5,19 +5,14 @@ namespace ChasseGalerie.Gameplay
 {
     public sealed class PlayerCharacter : MonoBehaviour
     {
+        [Inject] private PlayerConfig _config;
+
         private Camera _headCamera;
-        private PlayerConfig _config;
         private bool _headingAligned;
         private float _lookPitch;
         private Quaternion _headRestRotation;
 
         public Transform Head => _headCamera.transform;
-
-        [Inject]
-        private void Construct(PlayerConfig config)
-        {
-            _config = config;
-        }
 
         private void Awake()
         {

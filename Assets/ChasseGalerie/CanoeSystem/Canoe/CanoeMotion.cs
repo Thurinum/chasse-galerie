@@ -6,15 +6,9 @@ namespace ChasseGalerie
     [RequireComponent(typeof(Rigidbody))]
     public sealed class CanoeMotion : MonoBehaviour
     {
-        private CanoeConfig _config;
+        [Inject] private CanoeConfig _config;
 
         public Rigidbody Body { get; private set; }
-
-        [Inject]
-        private void Construct(CanoeConfig config)
-        {
-            _config = config;
-        }
 
         private void Awake()
         {

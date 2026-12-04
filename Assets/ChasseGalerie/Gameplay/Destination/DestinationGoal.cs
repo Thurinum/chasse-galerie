@@ -10,24 +10,19 @@ namespace ChasseGalerie.Gameplay
         private const int SEED_SALT = 0x5EED;
         private const int MAX_ATTEMPTS = 32;
 
+        [Inject] private DestinationConfig _config;
+
         [SerializeField] private ProceduralTerrainWorld world;
         [SerializeField] private Transform canoe;
         [SerializeField] private GameObject buildingPrefab;
         [SerializeField] private Material beaconMaterial;
 
-        private DestinationConfig _config;
         private Vector3 _position;
         private bool _reached;
 
         public event System.Action Reached;
 
         public Vector3 Position => _position;
-
-        [Inject]
-        private void Construct(DestinationConfig config)
-        {
-            _config = config;
-        }
 
         private void Start()
         {
