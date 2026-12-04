@@ -6,8 +6,7 @@ namespace ChasseGalerie
     {
         public override void InstallBindings()
         {
-            Container.Bind<Canoe>().FromComponentInHierarchy().AsSingle();
-            Container.Bind<ICanoeMotion>().To<Canoe>().FromResolve();
+            Container.Bind<CanoeMotion>().FromComponentInHierarchy().AsSingle();
             Container.Bind<CanoeControlService>().FromComponentInHierarchy().AsSingle();
         }
     }

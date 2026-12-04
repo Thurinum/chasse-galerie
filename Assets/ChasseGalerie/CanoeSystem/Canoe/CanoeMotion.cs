@@ -4,7 +4,7 @@ using Zenject;
 namespace ChasseGalerie
 {
     [RequireComponent(typeof(Rigidbody))]
-    public sealed class Canoe : MonoBehaviour, ICanoeMotion
+    public sealed class CanoeMotion : MonoBehaviour
     {
         private CanoeConfig _config;
 

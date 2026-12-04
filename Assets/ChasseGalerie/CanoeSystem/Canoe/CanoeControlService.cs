@@ -6,7 +6,7 @@ namespace ChasseGalerie
     [DefaultExecutionOrder(200)]
     public sealed class CanoeControlService : MonoBehaviour
     {
-        private ICanoeMotion _canoe;
+        private CanoeMotion _canoe;
         private PaddleMotionConfig _motion;
         private CanoeLiftConfig _attitude;
         private float _paddle;
@@ -24,7 +24,7 @@ namespace ChasseGalerie
         public float? ReplayRoll;
 
         [Inject]
-        private void Construct(ICanoeMotion canoe, PaddleMotionConfig motion, CanoeLiftConfig attitude)
+        private void Construct(CanoeMotion canoe, PaddleMotionConfig motion, CanoeLiftConfig attitude)
         {
             _canoe = canoe;
             _motion = motion;

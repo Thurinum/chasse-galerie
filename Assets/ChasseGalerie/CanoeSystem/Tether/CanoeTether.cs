@@ -12,7 +12,7 @@ namespace ChasseGalerie
         [SerializeField] private Transform topAnchor;
         [SerializeField] private LineRenderer line;
 
-        private ICanoeMotion _canoe;
+        private CanoeMotion _canoe;
         private CanoeTetherConfig _config;
 
         private Vector3 _restGripLocalPosition;
@@ -26,7 +26,7 @@ namespace ChasseGalerie
         public float LastLiftForce { get; private set; }
 
         [Inject]
-        private void Construct(ICanoeMotion canoe, CanoeTetherConfig config)
+        private void Construct(CanoeMotion canoe, CanoeTetherConfig config)
         {
             _canoe = canoe;
             _config = config;

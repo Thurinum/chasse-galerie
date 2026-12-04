@@ -8,7 +8,7 @@ namespace ChasseGalerie.Gameplay
     {
         [SerializeField] private bool requiresHeadInside = true;
 
-        [Inject] private IPlayerCharacter _player;
+        [Inject] private PlayerCharacter _player;
         [Inject] private GameLoopService _loop;
 
         private Collider _volume;

@@ -3,7 +3,7 @@ using Zenject;
 
 namespace ChasseGalerie.Gameplay
 {
-    public sealed class PlayerCharacter : MonoBehaviour, IPlayerCharacter
+    public sealed class PlayerCharacter : MonoBehaviour
     {
         private Camera _headCamera;
         private PlayerConfig _config;

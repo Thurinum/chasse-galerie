@@ -13,7 +13,7 @@ namespace ChasseGalerie.Gameplay
 
         private CanoeControlService _controls;
         private CanoeLiftConfig _attitude;
-        private IPlayerCharacter _player;
+        private PlayerCharacter _player;
         private PlayerConfig _config;
         private bool _recenterHeld;
         private bool _recenterRequested;
@@ -22,7 +22,7 @@ namespace ChasseGalerie.Gameplay
         private void Construct(
             CanoeControlService controls,
             CanoeLiftConfig attitude,
-            IPlayerCharacter player,
+            PlayerCharacter player,
             PlayerConfig config)
         {
             _controls = controls;

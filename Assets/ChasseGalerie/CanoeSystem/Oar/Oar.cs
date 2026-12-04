@@ -15,7 +15,7 @@ namespace ChasseGalerie
         [SerializeField] private Transform oarlock;
         [SerializeField] private Transform bladeTip;
 
-        private ICanoeMotion _canoe;
+        private CanoeMotion _canoe;
         private OarConfig _config;
 
         private Rigidbody _body;
@@ -44,7 +44,7 @@ namespace ChasseGalerie
         public bool StrokeReady => Time.time - _selectedAt >= _config.GrabSettleTime;
 
         [Inject]
-        private void Construct(ICanoeMotion canoe, OarConfig config)
+        private void Construct(CanoeMotion canoe, OarConfig config)
         {
             _canoe = canoe;
             _config = config;

@@ -13,7 +13,6 @@ namespace ChasseGalerie.Gameplay
             Container.Bind<CandleBurn>().FromComponentInHierarchy().AsSingle();
             Container.Bind<GoalVolume>().FromComponentInHierarchy().AsSingle();
             Container.Bind<PlayerCharacter>().FromComponentInHierarchy().AsSingle();
-            Container.Bind<IPlayerCharacter>().To<PlayerCharacter>().FromResolve();
         }
     }
 }
