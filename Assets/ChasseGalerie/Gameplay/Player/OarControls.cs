@@ -1,7 +1,7 @@
 using UnityEngine;
 using Zenject;
 
-namespace ChasseGalerie
+namespace ChasseGalerie.Gameplay
 {
     [DefaultExecutionOrder(100)]
     public sealed class OarControls : MonoBehaviour

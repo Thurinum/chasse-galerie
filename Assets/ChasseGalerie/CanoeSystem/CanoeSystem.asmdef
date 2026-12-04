@@ -2,7 +2,6 @@
     "name": "CanoeSystem",
     "rootNamespace": "ChasseGalerie",
     "references": [
-        "ChasseGalerie",
         "Zenject",
         "Unity.XR.Interaction.Toolkit",
         "ConfigRegistry"

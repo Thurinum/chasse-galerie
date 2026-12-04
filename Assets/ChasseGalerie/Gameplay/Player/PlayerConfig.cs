@@ -1,7 +1,7 @@
 using SolarHarmony.Config;
 using UnityEngine;
 
-namespace ChasseGalerie
+namespace ChasseGalerie.Gameplay
 {
     [RegisterConfig("Player")]
     public sealed class PlayerConfig : ScriptableObject

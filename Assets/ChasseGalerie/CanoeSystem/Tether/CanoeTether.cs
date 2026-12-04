@@ -9,7 +9,7 @@ namespace ChasseGalerie
     public sealed class CanoeTether : MonoBehaviour
     {
         [Inject] private CanoeMotion _canoe;
-        [Inject] private CanoeTetherConfig _config;
+        [Inject] private CanoeLiftConfig _config;
 
         [SerializeField] private XRGrabInteractable grip;
         [SerializeField] private Transform topAnchor;
@@ -87,7 +87,7 @@ namespace ChasseGalerie
             {
                 var offset = _grabStartLocalY - grip.transform.localPosition.y;
                 var targetPull = Mathf.Clamp(offset / _config.PullRange, -1f, 1f);
-                var blend = 1f - Mathf.Exp(-_config.InputSmoothing * deltaTime);
+                var blend = 1f - Mathf.Exp(-_config.TetherInputSmoothing * deltaTime);
                 Pull = Mathf.Lerp(Pull, targetPull, blend);
 
                 if (Mathf.Abs(Pull) <= 0.001f)

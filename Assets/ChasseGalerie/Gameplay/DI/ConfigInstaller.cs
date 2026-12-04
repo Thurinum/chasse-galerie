@@ -4,7 +4,7 @@ using SolarHarmony.Config;
 using UnityEngine;
 using Zenject;
 
-namespace ChasseGalerie
+namespace ChasseGalerie.Gameplay
 {
     public sealed class ConfigInstaller : MonoInstaller
     {

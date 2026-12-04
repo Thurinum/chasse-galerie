@@ -2,7 +2,6 @@
     "name": "ChasseGalerie.Gameplay",
     "rootNamespace": "ChasseGalerie.Gameplay",
     "references": [
-        "ChasseGalerie",
         "ChasseGalerie.ProceduralTerrain",
         "ChasseGalerie.Rendering",
         "CanoeSystem",

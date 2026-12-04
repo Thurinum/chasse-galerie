@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b35535d3184407742982a8efc2c1900c, type: 3}
   m_Name: CanoeAttitudeConfig
   m_EditorClassIdentifier: CanoeSystem::ChasseGalerie.CanoeAttitudeConfig
+  InertiaTensor: {x: 280, y: 200, z: 30}
   YawDrag: 3
   PitchDrag: 3.5
   RollDrag: 3.5

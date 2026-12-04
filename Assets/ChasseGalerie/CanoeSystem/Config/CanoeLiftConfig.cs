@@ -6,6 +6,7 @@ namespace ChasseGalerie
     [RegisterConfig("Canoe")]
     public sealed class CanoeLiftConfig : ScriptableObject
     {
+        [Header("Stick")]
         [Tooltip("Maximum pitch angle in degrees from the thumbstick Y axis.")]
         [Min(0f)] public float MaxPitch = 30f;
 
@@ -29,5 +30,18 @@ namespace ChasseGalerie
 
         [Tooltip("How quickly the thumbstick input is smoothed.")]
         [Min(0.01f)] public float InputSmoothing = 8f;
+
+        [Header("Tether")]
+        [Tooltip("Grip travel in meters that maps to full lift input.")]
+        [Min(0.01f)] public float PullRange = 0.35f;
+
+        [Tooltip("Upward force applied at full pull.")]
+        [Min(0f)] public float LiftForce = 300f;
+
+        [Tooltip("Smoothing applied to the tether lift input.")]
+        [Min(0.01f)] public float TetherInputSmoothing = 12f;
+
+        [Tooltip("Speed at which a released grip returns to rest.")]
+        [Min(0f)] public float ReturnSpeed = 2.5f;
     }
 }

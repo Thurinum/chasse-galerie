@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 30c565cebbd256e43980e07dd0cfe005, type: 3}
   m_Name: PlayerConfig
-  m_EditorClassIdentifier: ChasseGalerie::ChasseGalerie.PlayerConfig
+  m_EditorClassIdentifier: ChasseGalerie.Gameplay::ChasseGalerie.Gameplay.PlayerConfig
   AlignSpawnHeading: 0
   UseDesktopControls: 1
   DesktopThrottle: 0.5
