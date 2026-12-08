@@ -13,10 +13,49 @@ namespace ChasseGalerie.ProceduralTerrain
         public TerrainPointLightPool(int maxLights)
         {
             _maxLights = Mathf.Max(0, maxLights);
-            _root = new GameObject("Procedural Terrain Point Lights")
+            _root = FindOrCreateRoot();
+        }
+
+        static GameObject FindOrCreateRoot()
+        {
+            GameObject root = null;
+            var objects = Resources.FindObjectsOfTypeAll<GameObject>();
+
+            for (var i = 0; i < objects.Length; i++)
             {
-                hideFlags = HideFlags.DontSave
-            };
+                var candidate = objects[i];
+
+                if (candidate == null ||
+                    candidate.name != "Procedural Terrain Point Lights" ||
+                    !candidate.scene.IsValid() ||
+                    candidate.transform.parent != null ||
+                    (candidate.hideFlags & HideFlags.DontSave) == 0)
+                    continue;
+
+                if (root == null)
+                {
+                    root = candidate;
+
+                    for (var child = root.transform.childCount - 1; child >= 0; child--)
+                        DestroyObject(root.transform.GetChild(child).gameObject);
+                }
+                else
+                {
+                    DestroyObject(candidate);
+                }
+            }
+
+            return root != null
+                ? root
+                : new GameObject("Procedural Terrain Point Lights") { hideFlags = HideFlags.DontSave };
+        }
+
+        static void DestroyObject(Object target)
+        {
+            if (Application.isPlaying)
+                Object.Destroy(target);
+            else
+                Object.DestroyImmediate(target);
         }
 
         public void Begin()
