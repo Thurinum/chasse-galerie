@@ -10,6 +10,13 @@
       },
       "hash": "d157a3c087d4e57cfe89c1db8e5364c1dcec3047"
     },
+    "com.meta.xr.sdk.audio": {
+      "version": "209.0.0",
+      "depth": 0,
+      "source": "registry",
+      "dependencies": {},
+      "url": "https://npm.developer.oculus.com"
+    },
     "com.unity.asset-library": {
       "version": "0.1.0-exp.1",
       "depth": 0,

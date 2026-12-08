@@ -1,3 +1,4 @@
+using ChasseGalerie.Gameplay.Audio;
 using Zenject;
 
 namespace ChasseGalerie.Gameplay
@@ -16,6 +17,9 @@ namespace ChasseGalerie.Gameplay
             Container.Bind<AlcoholismComponent>().FromComponentInHierarchy().AsSingle();
             Container.Bind<CanoeDriver>().FromComponentInHierarchy().AsSingle();
             Container.Bind<FlockController>().FromComponentInHierarchy().AsSingle();
+            Container.Bind<SoundAmbience>().FromComponentInHierarchy().AsSingle();
+            Container.BindInterfacesAndSelfTo<PaddleAudio>().AsSingle().NonLazy();
+            Container.BindInterfacesAndSelfTo<DrinkAudio>().AsSingle().NonLazy();
             Container.Bind<CanoeControlMode>()
                 .FromMethod(ctx => new CanoeControlMode
                 {

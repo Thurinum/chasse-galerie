@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ChasseGalerie.Gameplay.Audio;
 using ChasseGalerie.ProceduralTerrain;
 using UnityEngine;
 using Zenject;
@@ -10,6 +11,7 @@ namespace ChasseGalerie.Gameplay
     public sealed class FlockController : MonoBehaviour
     {
         [Inject] private FlockConfig _config;
+        [Inject] private AudioConfig _audioConfig;
         [Inject] private CanoeDriver _driver;
         [Inject] private PlayerCharacter _player;
         [Inject] private CanoeCrashSequence _crash;
@@ -107,6 +109,22 @@ namespace ChasseGalerie.Gameplay
             if (path == null)
                 return false;
 
+            if (_config.PassLeadSeconds > 0f && _config.MaxPassLeadDistance > 0f)
+            {
+                var leadSeconds = Mathf.Min(_config.PassLeadSeconds, path.PassDistance / Mathf.Max(1f, path.Speed));
+                var lead = body.linearVelocity * leadSeconds;
+                var maximumLead = Mathf.Max(0f, _config.MaxPassLeadDistance);
+                if (lead.sqrMagnitude > maximumLead * maximumLead)
+                    lead = lead.normalized * maximumLead;
+
+                if (lead.sqrMagnitude > 4f)
+                {
+                    var predicted = FlockPath.Create(_config, body.position + lead, terrain, viewYaw);
+                    if (predicted != null)
+                        path = predicted;
+                }
+            }
+
             var fogDistance = terrain != null ? terrain.FogCullDistance : _config.FallbackFogDistance;
             var renderDistance = fogDistance + Mathf.Max(0f, _config.RenderDistanceMargin);
             var minimum = Mathf.Clamp(Mathf.Min(_config.MinBirds, _config.MaxBirds), 1, 25);
@@ -117,6 +135,15 @@ namespace ChasseGalerie.Gameplay
             host.transform.SetPositionAndRotation(path.A, SafeLookRotation(path.TangentAtDistance(0f)));
             var flock = host.AddComponent<FlockComponent>();
             flock.Initialize(_config, path, body, birdCount, renderDistance);
+
+            if (_audioConfig != null)
+            {
+                var listener = _camera != null
+                    ? _camera.transform
+                    : (_player != null && _player.Head != null ? _player.Head : null);
+                host.AddComponent<FlockAudio>().Initialize(flock, _audioConfig, listener);
+            }
+
             _flocks.Add(flock);
             return true;
         }

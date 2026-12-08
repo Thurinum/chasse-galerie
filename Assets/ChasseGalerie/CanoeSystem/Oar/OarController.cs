@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using Zenject;
 
@@ -7,10 +8,14 @@ namespace ChasseGalerie
     {
         [Inject] private PaddleMotionConfig _motion;
 
+        private readonly bool[] _stroking = new bool[2];
+
         private float _leftNeutralZ;
         private float _rightNeutralZ;
         private bool _leftNeutralReady;
         private bool _rightNeutralReady;
+
+        public event Action<int, float> StrokeStarted;
 
         public float Paddle { get; private set; }
         public float LeftEffort { get; private set; }
@@ -23,6 +28,8 @@ namespace ChasseGalerie
                 Paddle = 0f;
                 LeftEffort = 0f;
                 RightEffort = 0f;
+                _stroking[0] = false;
+                _stroking[1] = false;
                 return;
             }
 
@@ -44,6 +51,23 @@ namespace ChasseGalerie
             Paddle = Mathf.Clamp(forward > 0f ? forward : -back, -1f, 1f);
             LeftEffort = SteerEffort(leftOar);
             RightEffort = SteerEffort(rightOar);
+
+            UpdateStroke(0, leftOar);
+            UpdateStroke(1, rightOar);
+        }
+
+        private void UpdateStroke(int side, Oar oar)
+        {
+            var speed = oar.StrokeReady ? Mathf.Abs(oar.ForwardSpeed) : 0f;
+            var active = speed >= _motion.MinStrokeSpeed;
+
+            if (active == _stroking[side])
+                return;
+
+            _stroking[side] = active;
+
+            if (active)
+                StrokeStarted?.Invoke(side, Mathf.Clamp01(speed / _motion.FullStrokeSpeed));
         }
 
         private float ActiveForward(Oar oar)

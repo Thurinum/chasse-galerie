@@ -1358,6 +1358,53 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!1 &573731725
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 573731727}
+  - component: {fileID: 573731726}
+  m_Layer: 0
+  m_Name: Hell Ambience
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &573731726
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 573731725}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d8b86d8e589bb2498585bda5a2b2c9a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ChasseGalerie.Gameplay::ChasseGalerie.Gameplay.Audio.AmbienceVolume
+  size: {x: 30, y: 30, z: 30}
+  blendDistance: 4
+  priority: 0
+--- !u!4 &573731727
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 573731725}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 750746952}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &622882137
 GameObject:
   m_ObjectHideFlags: 0
@@ -1759,6 +1806,7 @@ Transform:
   - {fileID: 1256356924}
   - {fileID: 232252497}
   - {fileID: 366012330}
+  - {fileID: 573731727}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &811487632
@@ -2566,6 +2614,77 @@ MonoBehaviour:
   fadeMaterial: {fileID: 2100000, guid: c666da98bb8a735459601a7198da83c7, type: 2}
   distance: 0.35
   overscan: 2
+--- !u!1 &1128742717
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1128742719}
+  - component: {fileID: 1128742718}
+  m_Layer: 0
+  m_Name: Winter Ambience
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1128742718
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1128742717}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c5e834b348fa454bb9e70eb7a494431, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ChasseGalerie.Gameplay::ChasseGalerie.Gameplay.Audio.SoundAmbience
+  stems:
+  - {fileID: 8300000, guid: 5053b400940871740b8f2d0166f10d01, type: 3}
+  - {fileID: 8300000, guid: e27608d3d9158d2439b61f1b01702e0e, type: 3}
+  - {fileID: 8300000, guid: 15f16f03a77133c4db5692a7d8820f68, type: 3}
+  - {fileID: 8300000, guid: ccf7dbc6b8cf56247acd97f8b973a248, type: 3}
+  - {fileID: 8300000, guid: b68d8997eeabb4b4e8b5d6fd52281ba1, type: 3}
+  - {fileID: 8300000, guid: 89043c573abb00647806c8e5b2b748f7, type: 3}
+  stemVolumes:
+  - 0.85
+  - 0.5
+  - 0.45
+  - 0.4
+  - 0.9
+  - 0.6
+  stemDrifts:
+  - 1
+  - 1.4
+  - 1.2
+  - 1.6
+  - 1
+  - 1.3
+  overlay: {fileID: 573731726}
+  overlayFirstStem: 4
+  baseGain: 1
+  overlayGain: 1
+  startSilent: 1
+  followListener: 1
+--- !u!4 &1128742719
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1128742717}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1148522521
 GameObject:
   m_ObjectHideFlags: 0
@@ -4043,3 +4162,4 @@ SceneRoots:
   - {fileID: 873036945}
   - {fileID: 1437769828}
   - {fileID: 1617711648}
+  - {fileID: 1128742719}

@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c86b4b7af03d2d418fc194368b444dc, type: 3}
+  m_Name: AudioConfig
+  m_EditorClassIdentifier: ChasseGalerie.Gameplay::ChasseGalerie.Gameplay.Audio.AudioConfig
+  CrowClip: {fileID: 8300000, guid: d52a4d3c0b19ae342b95b2928f843e96, type: 3}
+  CrowMurderClip: {fileID: 8300000, guid: 8261b73f01d473a4992c314dd3a1b65c, type: 3}
+  WhooshLowClip: {fileID: 8300000, guid: 1ebc634e53aa6df41b206ef342bb7ad8, type: 3}
+  WhooshHighClip: {fileID: 8300000, guid: de315e0709841314bbe8038222799176, type: 3}
+  WhooshLowerClip: {fileID: 8300000, guid: 1f17f884c47055c4d8e4c6d984ab3806, type: 3}
+  PaddleClip: {fileID: 8300000, guid: 8f808ce68723cfa45bcc458726daa08e, type: 3}
+  PaddleAccentClip: {fileID: 8300000, guid: 461ec5af598a84f499ce6cd3bac5eebc, type: 3}
+  DrinkClip: {fileID: 8300000, guid: c4c9201a584542a4884b2ee01397ba8e, type: 3}
+  AmbienceFadeTime: 3
+  AmbienceOverlayFadeTime: 0.6
+  AmbienceDriftDepth: 0.1
+  AmbienceDriftRateMin: 0.02
+  AmbienceDriftRateMax: 0.07
+  CrowAudibleDistance: 150
+  CrowVolume: 0.7
+  CrowPitchJitter: 0.12
+  WhooshAudibleDistance: 70
+  WhooshMinMissDistance: 2
+  WhooshMaxMissDistance: 55
+  WhooshMidMissDistance: 22
+  WhooshVolume: 0.9
+  WhooshSpeedMin: 15
+  WhooshSpeedMax: 32
+  WhooshPitchMin: 0.88
+  WhooshPitchMax: 1.12
+  PaddleVolume: 0.85
+  PaddleAccentVolume: 0.5
+  PaddleAccentThreshold: 0.25
+  PaddlePitchMin: 0.86
+  PaddlePitchMax: 1.18
+  PaddleSideOffset: 0.8
+  PaddleForwardOffset: 0.2
+  DrinkVolume: 1
+  DrinkCooldown: 3
+  DrinkPitchJitter: 0.06

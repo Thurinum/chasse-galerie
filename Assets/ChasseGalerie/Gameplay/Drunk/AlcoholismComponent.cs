@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.Rendering;
 using Zenject;
@@ -20,8 +21,14 @@ namespace ChasseGalerie.Gameplay
         [Tooltip("Volume driven by the drunkenness level. Put the bloom and vignette overrides on its profile.")]
         [SerializeField] private Volume visionVolume;
 
+        public event Action DrinkStarted;
+
+        private float _lastDrinkAt = float.NegativeInfinity;
+        private bool _drinking;
+
         public float Level => _alcoholism.Level;
         public Alcoholism Model => _alcoholism;
+        public bool IsDrinking => _drinking;
 
         public Vector3 MouthPosition
         {
@@ -35,6 +42,17 @@ namespace ChasseGalerie.Gameplay
         public void Drink(float amount)
         {
             _alcoholism.Drink(amount);
+
+            if (amount <= 0f)
+                return;
+
+            _lastDrinkAt = Time.time;
+
+            if (_drinking)
+                return;
+
+            _drinking = true;
+            DrinkStarted?.Invoke();
         }
 
         public void Sober()
@@ -51,6 +69,9 @@ namespace ChasseGalerie.Gameplay
         private void Update()
         {
             _alcoholism.Tick(Time.deltaTime);
+
+            if (_drinking && Time.time - _lastDrinkAt > 0.25f)
+                _drinking = false;
 
             if (visionVolume != null)
                 visionVolume.weight = _alcoholism.Smoothed;
