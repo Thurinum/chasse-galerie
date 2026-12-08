@@ -12,6 +12,7 @@ namespace ChasseGalerie.ProceduralTerrain.EditorTools
 
         static double _next;
         static ProceduralTerrainWorld _world;
+        static ProceduralTerrainWorld _playWorld;
 
         static TerrainEditorStreaming()
         {
@@ -35,6 +36,8 @@ namespace ChasseGalerie.ProceduralTerrain.EditorTools
                 return;
             }
 
+            _playWorld = null;
+
             if (ProceduralTerrainWorld.EditorViewerProvider == null)
                 ProceduralTerrainWorld.EditorViewerProvider = ResolveViewer;
 
@@ -57,10 +60,16 @@ namespace ChasseGalerie.ProceduralTerrain.EditorTools
 
         static void OnBeginCameraRendering(ScriptableRenderContext context, Camera camera)
         {
-            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            if (camera == null || camera.cameraType != CameraType.SceneView)
                 return;
 
-            if (camera == null || camera.cameraType != CameraType.SceneView)
+            if (EditorApplication.isPlaying)
+            {
+                RenderPlayModeSceneView(camera);
+                return;
+            }
+
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
                 return;
 
             var world = _world;
@@ -68,6 +77,17 @@ namespace ChasseGalerie.ProceduralTerrain.EditorTools
                 return;
 
             world.RenderEditorPoints(camera);
+        }
+
+        static void RenderPlayModeSceneView(Camera camera)
+        {
+            if (_playWorld == null)
+                _playWorld = Object.FindFirstObjectByType<ProceduralTerrainWorld>();
+
+            if (_playWorld == null || !_playWorld.isActiveAndEnabled)
+                return;
+
+            _playWorld.RenderEditorPoints(camera);
         }
     }
 }

@@ -40,7 +40,12 @@ namespace ChasseGalerie.ProceduralTerrain
             _pointLightDistanceSq = pointLightDistance * pointLightDistance;
         }
 
-        public void Render(Camera camera, Plane[] planes, IReadOnlyList<TerrainTile> tiles, float meshRenderDistance)
+        public void Render(
+            Camera camera,
+            Plane[] planes,
+            IReadOnlyList<TerrainTile> tiles,
+            float meshRenderDistance,
+            bool ignoreCulling = false)
         {
             _litPoints.Clear();
 
@@ -58,7 +63,10 @@ namespace ChasseGalerie.ProceduralTerrain
             for (var tileIndex = 0; tileIndex < tiles.Count; tileIndex++)
             {
                 var tile = tiles[tileIndex];
-                if (tile == null || !tile.IsVisible || !tile.HasMesh || tile.Points.Count == 0)
+                if (tile == null || !tile.HasMesh || tile.Points.Count == 0)
+                    continue;
+
+                if (!ignoreCulling && !tile.IsVisible)
                     continue;
 
                 var tileDistanceSq = (tile.WorldBounds.center - cameraPosition).sqrMagnitude;
@@ -68,7 +76,10 @@ namespace ChasseGalerie.ProceduralTerrain
                 for (var cellIndex = 0; cellIndex < cells.Count; cellIndex++)
                 {
                     var cell = cells[cellIndex];
-                    if (!cell.HasBounds || cell.Occluded)
+                    if (!cell.HasBounds)
+                        continue;
+
+                    if (!ignoreCulling && cell.Occluded)
                         continue;
 
                     if (!GeometryUtility.TestPlanesAABB(planes, cell.WorldBounds))
@@ -145,7 +156,8 @@ namespace ChasseGalerie.ProceduralTerrain
                 }
             }
 
-            UpdatePointLights(cameraPosition);
+            if (!ignoreCulling)
+                UpdatePointLights(cameraPosition);
 
             for (var i = 0; i < _batchList.Count; i++)
                 DrawBatch(camera, _batchList[i]);

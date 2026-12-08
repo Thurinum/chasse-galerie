@@ -686,23 +686,33 @@ namespace ChasseGalerie.ProceduralTerrain
 
         public void RenderCamera(Camera camera)
         {
-            if (camera == null || !IsRuntimeReady())
-                return;
-
-            GeometryUtility.CalculateFrustumPlanes(camera, _frustumPlanes);
-            DrawChunkMeshes(camera);
-            _pointRenderer.Render(camera, _frustumPlanes, _activeTiles, pointMeshDistance);
+            RenderCamera(camera, false);
         }
 
         public void RenderEditorPoints(Camera camera)
         {
-            if (Application.isPlaying)
+            if (camera == null || !IsRuntimeReady())
                 return;
 
-            RenderCamera(camera);
+            RenderCamera(camera, Application.isPlaying);
         }
 
-        void DrawChunkMeshes(Camera camera)
+        void RenderCamera(Camera camera, bool ignoreGameCameraVisibility)
+        {
+            if (camera == null || !IsRuntimeReady())
+                return;
+
+            GeometryUtility.CalculateFrustumPlanes(camera, _frustumPlanes);
+            DrawChunkMeshes(camera, ignoreGameCameraVisibility);
+            _pointRenderer.Render(
+                camera,
+                _frustumPlanes,
+                _activeTiles,
+                pointMeshDistance,
+                ignoreGameCameraVisibility);
+        }
+
+        void DrawChunkMeshes(Camera camera, bool ignoreVisibility)
         {
             var material = terrainMaterial;
             if (material == null)
@@ -713,7 +723,10 @@ namespace ChasseGalerie.ProceduralTerrain
 
             foreach (var chunk in _chunks.Values)
             {
-                if (!chunk.Visible || !chunk.HasGeometry || chunk.Mesh == null)
+                if (!chunk.HasGeometry || chunk.Mesh == null)
+                    continue;
+
+                if (!ignoreVisibility && !chunk.Visible)
                     continue;
 
                 Graphics.DrawMesh(
