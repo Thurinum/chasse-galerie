@@ -3,6 +3,7 @@ Shader "ChasseGalerie/Procedural/Terrain Impostor"
     Properties
     {
         _BaseMap ("Impostor Texture", 2D) = "white" {}
+        _NormalMap ("Impostor Normals", 2D) = "bump" {}
         _EmissionMap ("Impostor Emission", 2D) = "black" {}
         _Color ("Tint", Color) = (1, 1, 1, 1)
         _Cutoff ("Alpha Cutoff", Range(0, 1)) = 0.35
@@ -41,6 +42,7 @@ Shader "ChasseGalerie/Procedural/Terrain Impostor"
             #include "Assets/ChasseGalerie/Rendering/Runtime/Resources/CloudShadows.hlsl"
 
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
+            TEXTURE2D(_NormalMap); SAMPLER(sampler_NormalMap);
             TEXTURE2D(_EmissionMap); SAMPLER(sampler_EmissionMap);
 
             CBUFFER_START(UnityPerMaterial)
@@ -104,7 +106,21 @@ Shader "ChasseGalerie/Procedural/Terrain Impostor"
                 half4 sample = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv) * _Color;
                 clip(sample.a - _Cutoff);
 
-                half3 normalWS = normalize(GetWorldSpaceNormalizeViewDir(input.positionWS) + float3(0, 0.35, 0));
+                float3 toCamera = GetCameraPositionWS() - input.positionWS;
+                toCamera.y = 0;
+                toCamera = normalize(toCamera);
+                float3 cameraRight = cross(toCamera, float3(0, 1, 0));
+                if (dot(cameraRight, cameraRight) < 0.0001)
+                    cameraRight = float3(1, 0, 0);
+                cameraRight = normalize(cameraRight);
+
+                half3 tangentNormal = SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, input.uv).rgb * 2.0h - 1.0h;
+                tangentNormal.z = max(tangentNormal.z, 0.25h);
+                tangentNormal = normalize(tangentNormal);
+                half3 normalWS = normalize(
+                    cameraRight * tangentNormal.x +
+                    float3(0, 1, 0) * tangentNormal.y +
+                    toCamera * tangentNormal.z);
                 Light mainLight = GetMainLight();
                 half3 ambient = GradientSkyAmbient(normalWS);
                 half3 direct = mainLight.color * saturate(dot(normalWS, mainLight.direction)) * mainLight.distanceAttenuation;

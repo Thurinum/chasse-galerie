@@ -8,13 +8,14 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
     {
         const int Resolution = 96;
         static readonly Color BackgroundColor = new Color(0.5f, 0.5f, 0.5f, 1f);
+        static readonly Vector3 BakeViewDirection = new Vector3(0.7f, 0.42f, -1f).normalized;
 
         public static Texture2D BakeAndSave(TerrainPointDefinition definition)
         {
             if (definition == null || definition.BaseMesh == null)
                 return null;
 
-            var texture = Bake(definition);
+            var texture = BakeTextures(definition, out var normal);
             if (texture == null)
                 return null;
 
@@ -48,11 +49,23 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
                 emissionAsset = AssetDatabase.LoadAssetAtPath<Texture2D>(emissionPath);
             }
 
+            Texture2D normalAsset = null;
+            if (normal != null)
+            {
+                var normalPath = Path.Combine(folder, baseName + "_Normal.png").Replace('\\', '/');
+                File.WriteAllBytes(normalPath, normal.EncodeToPNG());
+                Object.DestroyImmediate(normal);
+                AssetDatabase.ImportAsset(normalPath, ImportAssetOptions.ForceUpdate);
+                ConfigureNormalImporter(normalPath);
+                normalAsset = AssetDatabase.LoadAssetAtPath<Texture2D>(normalPath);
+            }
+
             var meshBounds = definition.BaseMesh.bounds;
             var extent = Mathf.Max(meshBounds.size.x, meshBounds.size.y, meshBounds.size.z);
             var canvasSize = Mathf.Max(0.1f, extent * 1.12f);
             definition.SetImpostor(impostor, new Vector2(canvasSize, canvasSize));
             definition.SetImpostorEmission(emissionAsset);
+            definition.SetImpostorNormal(normalAsset);
             EditorUtility.SetDirty(definition);
             AssetDatabase.SaveAssets();
             return impostor;
@@ -79,6 +92,12 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
 
         public static Texture2D Bake(TerrainPointDefinition definition)
         {
+            return BakeTextures(definition, out _);
+        }
+
+        public static Texture2D BakeTextures(TerrainPointDefinition definition, out Texture2D normal)
+        {
+            normal = null;
             var mesh = definition.BaseMesh;
             if (mesh == null)
                 return null;
@@ -107,7 +126,12 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
             if (colorPixels == null || maskPixels == null)
                 return null;
 
-            return Composite(definition, colorPixels, maskPixels);
+            var texture = Composite(definition, colorPixels, maskPixels);
+            if (texture == null)
+                return null;
+
+            normal = BakeNormals(definition, maskPixels);
+            return texture;
         }
 
         static Material[] BuildAlbedoMaterials(TerrainPointDefinition definition, Mesh mesh, Shader unlitShader)
@@ -163,6 +187,100 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
             return materials;
         }
 
+        static Texture2D BakeNormals(TerrainPointDefinition definition, Color32[] maskPixels)
+        {
+            var mesh = definition.BaseMesh;
+            if (mesh == null || maskPixels == null)
+                return null;
+
+            var shader = Shader.Find("Hidden/ChasseGalerie/Impostor Normal Bake");
+            if (shader == null)
+                return null;
+
+            GetImpostorBasis(out var right, out var up, out var forward);
+            var material = new Material(shader)
+            {
+                hideFlags = HideFlags.HideAndDontSave,
+                enableInstancing = false
+            };
+            material.SetVector("_BasisRight", right);
+            material.SetVector("_BasisUp", up);
+            material.SetVector("_BasisForward", forward);
+
+            var normalPixels = RenderPixels(mesh, BuildMaskMaterials(mesh, material), Color.black, false);
+            Object.DestroyImmediate(material);
+
+            if (normalPixels == null)
+                return null;
+
+            return CompositeNormal(definition, normalPixels, maskPixels);
+        }
+
+        static void GetImpostorBasis(out Vector3 right, out Vector3 up, out Vector3 forward)
+        {
+            forward = new Vector3(BakeViewDirection.x, 0f, BakeViewDirection.z);
+            if (forward.sqrMagnitude < 1e-6f)
+                forward = Vector3.forward;
+            forward.Normalize();
+
+            up = Vector3.up;
+            right = Vector3.Cross(forward, up);
+            if (right.sqrMagnitude < 1e-6f)
+                right = Vector3.right;
+            right.Normalize();
+        }
+
+        static Texture2D CompositeNormal(TerrainPointDefinition definition, Color32[] normalPixels, Color32[] maskPixels)
+        {
+            var texture = new Texture2D(Resolution, Resolution, TextureFormat.RGBA32, false, true);
+            var pixels = new Color32[normalPixels.Length];
+            var linearSource = QualitySettings.activeColorSpace == ColorSpace.Linear;
+            var anyVisible = false;
+
+            for (var i = 0; i < pixels.Length; i++)
+            {
+                var alpha = maskPixels[i].g / 255f;
+                if (alpha <= 0.02f)
+                {
+                    pixels[i] = new Color32(128, 128, 255, 0);
+                    continue;
+                }
+
+                anyVisible = true;
+                var x = normalPixels[i].r / 255f;
+                var y = normalPixels[i].g / 255f;
+                var z = normalPixels[i].b / 255f;
+                if (linearSource)
+                {
+                    x = SRGBToLinear(x);
+                    y = SRGBToLinear(y);
+                    z = SRGBToLinear(z);
+                }
+
+                pixels[i] = new Color32(
+                    (byte)(Mathf.Clamp01(x) * 255f),
+                    (byte)(Mathf.Clamp01(y) * 255f),
+                    (byte)(Mathf.Clamp01(z) * 255f),
+                    (byte)(alpha * 255f));
+            }
+
+            if (!anyVisible)
+            {
+                Object.DestroyImmediate(texture);
+                return null;
+            }
+
+            texture.SetPixels32(pixels);
+            texture.Apply(false, false);
+            texture.name = definition.name + "_Normal";
+            return texture;
+        }
+
+        static float SRGBToLinear(float value)
+        {
+            return value <= 0.04045f ? value / 12.92f : Mathf.Pow((value + 0.055f) / 1.055f, 2.4f);
+        }
+
         static Color32[] RenderPixels(Mesh mesh, Material[] materials, Color background, bool useLighting)
         {
             var util = new PreviewRenderUtility(false);
@@ -215,7 +333,7 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
             camera.farClipPlane = distance * 4f;
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = background;
-            camera.transform.position = center + new Vector3(0.7f, 0.42f, -1f).normalized * distance;
+            camera.transform.position = center + BakeViewDirection * distance;
             camera.transform.LookAt(center, Vector3.up);
         }
 
@@ -346,6 +464,24 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
             importer.alphaSource = TextureImporterAlphaSource.FromInput;
             importer.alphaIsTransparency = true;
             importer.sRGBTexture = true;
+            importer.mipmapEnabled = true;
+            importer.wrapMode = TextureWrapMode.Clamp;
+            importer.filterMode = FilterMode.Bilinear;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.maxTextureSize = 128;
+            importer.SaveAndReimport();
+        }
+
+        static void ConfigureNormalImporter(string path)
+        {
+            var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (importer == null)
+                return;
+
+            importer.textureType = TextureImporterType.Default;
+            importer.alphaSource = TextureImporterAlphaSource.FromInput;
+            importer.alphaIsTransparency = false;
+            importer.sRGBTexture = false;
             importer.mipmapEnabled = true;
             importer.wrapMode = TextureWrapMode.Clamp;
             importer.filterMode = FilterMode.Bilinear;

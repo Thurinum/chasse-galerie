@@ -25,6 +25,7 @@ namespace ChasseGalerie.ProceduralTerrain
         [SerializeField] List<TerrainPointLightAttachment> lightAttachments = new List<TerrainPointLightAttachment>();
         [SerializeField] Texture2D impostorTexture;
         [SerializeField] Texture2D impostorEmissionTexture;
+        [SerializeField] Texture2D impostorNormalTexture;
         [SerializeField] Vector2 impostorSize = Vector2.one;
 
         public TerrainPointType Type => type;
@@ -55,6 +56,7 @@ namespace ChasseGalerie.ProceduralTerrain
         public IReadOnlyList<TerrainPointLightAttachment> LightAttachments => lightAttachments;
         public Texture2D ImpostorTexture => impostorTexture;
         public Texture2D ImpostorEmissionTexture => impostorEmissionTexture;
+        public Texture2D ImpostorNormalTexture => impostorNormalTexture;
         public Vector2 ImpostorSize => impostorSize;
         public bool HasImpostor => impostorTexture != null;
 
@@ -118,6 +120,11 @@ namespace ChasseGalerie.ProceduralTerrain
         public void SetImpostorEmission(Texture2D texture)
         {
             impostorEmissionTexture = texture;
+        }
+
+        public void SetImpostorNormal(Texture2D texture)
+        {
+            impostorNormalTexture = texture;
         }
 
         public void SetHeightRange(float min, float max)

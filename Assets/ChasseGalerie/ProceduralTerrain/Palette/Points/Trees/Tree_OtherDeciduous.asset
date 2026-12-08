@@ -42,4 +42,5 @@ MonoBehaviour:
   lightAttachments: []
   impostorTexture: {fileID: 2800000, guid: 22492604f26549946af6f24aa94d8d83, type: 3}
   impostorEmissionTexture: {fileID: 0}
+  impostorNormalTexture: {fileID: 2800000, guid: a1f2d9dbd8c46b7429be44e1680dd035, type: 3}
   impostorSize: {x: 7.24749, y: 7.24749}

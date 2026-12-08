@@ -372,6 +372,9 @@ namespace ChasseGalerie.ProceduralTerrain
 
             material.SetTexture("_BaseMap", batch.Definition.ImpostorTexture);
             material.SetTexture("_EmissionMap", batch.Definition.ImpostorEmissionTexture);
+            var normalMap = batch.Definition.ImpostorNormalTexture;
+            if (normalMap != null)
+                material.SetTexture("_NormalMap", normalMap);
             material.SetVector("_ImpostorSize", batch.Definition.ImpostorSize);
             material.SetColor("_Color", Color.white);
             batch.ImpostorMaterial = material;
