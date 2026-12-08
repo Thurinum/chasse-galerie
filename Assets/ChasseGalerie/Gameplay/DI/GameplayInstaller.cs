@@ -13,7 +13,9 @@ namespace ChasseGalerie.Gameplay
             Container.Bind<CandleBurn>().FromComponentInHierarchy().AsSingle();
             Container.Bind<GoalVolume>().FromComponentInHierarchy().AsSingle();
             Container.Bind<PlayerCharacter>().FromComponentInHierarchy().AsSingle();
+            Container.Bind<AlcoholismComponent>().FromComponentInHierarchy().AsSingle();
             Container.Bind<CanoeDriver>().FromComponentInHierarchy().AsSingle();
+            Container.Bind<FlockController>().FromComponentInHierarchy().AsSingle();
             Container.Bind<CanoeControlMode>()
                 .FromMethod(ctx => new CanoeControlMode
                 {

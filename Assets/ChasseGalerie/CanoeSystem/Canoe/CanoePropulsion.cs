@@ -27,6 +27,8 @@ namespace ChasseGalerie
         public float LastSteerTorque { get; private set; }
         public float LastBrake { get; private set; }
 
+        public float SpeedLimitScale { get; set; } = 1f;
+
         public void Tick(Rigidbody body, float paddle, float turn, float dt)
         {
             LastThrust = 0f;
@@ -36,14 +38,14 @@ namespace ChasseGalerie
             var forward = body.transform.forward;
             float forwardSpeed = Vector3.Dot(body.linearVelocity, forward);
 
-            if (paddle > 0f && forwardSpeed < _motion.MaxForwardSpeed)
+            if (paddle > 0f && forwardSpeed < _motion.MaxForwardSpeed * SpeedLimitScale)
             {
                 float magnitude = StrokeForce(paddle * _motion.FullStrokeSpeed);
 
                 LastThrust = magnitude;
                 body.AddForce(forward * magnitude, ForceMode.Force);
             }
-            else if (paddle < 0f && forwardSpeed > -_motion.MaxReverseSpeed)
+            else if (paddle < 0f && forwardSpeed > -_motion.MaxReverseSpeed * SpeedLimitScale)
             {
                 float magnitude = BrakeForce(-paddle * _motion.FullStrokeSpeed);
 

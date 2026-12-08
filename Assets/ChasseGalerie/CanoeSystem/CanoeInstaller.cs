@@ -10,6 +10,7 @@ namespace ChasseGalerie
             Container.Bind<CanoeAttitude>().AsSingle();
             Container.Bind<CanoeFlight>().AsSingle();
             Container.Bind<OarController>().AsSingle();
+            Container.Bind<Alcoholism>().AsSingle();
         }
     }
 }

@@ -11,6 +11,7 @@ namespace ChasseGalerie
         [Inject] private CanoeAttitude _attitude;
         [Inject] private CanoeFlight _flight;
         [Inject] private OarController _oars;
+        [Inject] private Alcoholism _alcoholism;
 
         private Oar _leftOar;
         private Oar _rightOar;
@@ -49,8 +50,14 @@ namespace ChasseGalerie
             _oars.Tick(_leftOar, _rightOar, dt);
 
             var useOars = _mode.UseOars;
-            var paddle = useOars ? _oars.Paddle : _propulsion.Paddle;
+            var stroke = useOars ? _oars.Paddle : _propulsion.Paddle;
             var turn = useOars ? _propulsion.SteerFromOars(_oars.LeftEffort, _oars.RightEffort) : _propulsion.Steer;
+
+            var paddle = stroke > 0f ? stroke * _alcoholism.StrokeMultiplier : stroke;
+            var wobbleScale = Mathf.Min(1f, Mathf.Abs(stroke) * 2f);
+
+            turn = Mathf.Clamp(turn * _alcoholism.SteerAuthority + _alcoholism.SteerWobble * wobbleScale, -1f, 1f);
+            _propulsion.SpeedLimitScale = _alcoholism.SpeedLimitMultiplier;
 
             _attitude.Tick(body, dt);
             _flight.Tick(body, dt);

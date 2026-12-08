@@ -8,6 +8,7 @@
         "Zenject",
         "Unity.XR.Interaction.Toolkit",
         "Unity.InputSystem",
+        "Unity.RenderPipelines.Core.Runtime",
         "ConfigRegistry"
     ],
     "includePlatforms": [],
