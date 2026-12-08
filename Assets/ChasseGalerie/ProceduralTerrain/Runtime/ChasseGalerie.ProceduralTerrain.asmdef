@@ -3,7 +3,9 @@
     "rootNamespace": "ChasseGalerie.ProceduralTerrain",
     "references": [
         "ChasseGalerie.Terrain.Runtime",
-        "ChasseGalerie.Rendering"
+        "ChasseGalerie.Rendering",
+        "Unity.Splines",
+        "Unity.Mathematics"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -3,7 +3,10 @@
     "rootNamespace": "ChasseGalerie.ProceduralTerrain.Editor",
     "references": [
         "ChasseGalerie.ProceduralTerrain",
-        "ChasseGalerie.ProceduralTerrain.Demo"
+        "ChasseGalerie.ProceduralTerrain.Demo",
+        "ChasseGalerie.Terrain.Runtime",
+        "Unity.Splines",
+        "Unity.Mathematics"
     ],
     "includePlatforms": [
         "Editor"

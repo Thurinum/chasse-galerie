@@ -52,6 +52,23 @@ Roads are painted by the terrain material: each terrain chunk uploads up to eigh
 
 Tuning is on `ProceduralTerrainWorld` under **Villages** (`villageCellSize`, `villageChance`, radius range, road width, spacing, setback, skip chance, landmark chance, tree clearance, `maxVillageBuildingsPerTile`). `TerrainPointDefinition.VillageRole` decides whether a definition is used as a house, a landmark, or both (`Any`).
 
+## Authored locations
+
+Each authored location is a scene GameObject with a `SplineContainer` (Unity Splines) and a `TerrainAuthoredLocation` component. The transform is the origin, the container's closed splines are the area, and the component holds the hand-placed placements plus two scatter rule lists:
+
+- `surroundingScatter` spawns points in a distance band outside the area edge (stumps around the lumber camp).
+- `insideScatter` scatters points inside the area (crates and barrels in Lavaltrie).
+
+The transform can be snapped to the site's real latitude/longitude through `TerrainGeoProjection` (EPSG:3979 Lambert Conformal Conic) with the inspector button. `TerrainAuthoredLocationRegistry` buckets every location by the terrain tiles its bounds touch, so the point generator resolves the locations for a tile with a dictionary lookup instead of a scene scan. Locations suppress default scatter inside their areas and block procedural village sites that overlap them; placements and scatter are drawn through the terrain's instanced point batches in terrain-local space.
+
+`Tools/Chasse Galerie/Terrain/Build Authored Locations` recreates the shipped pair at their geographic anchors; the prop definitions come from `TerrainPropFactory` (stump 24, crate 12, lantern 36, barrel 50, log pile 72, campfire 112 triangles, all instanced).
+
+## Terrain pack
+
+The shipped height pack is a Copernicus GLO-30 extract of the real Gatineau valley to Lavaltrie corridor (209 x 82 km at 30 m per texel), resampled to EPSG:3979 and written with `TerrainPackReader` semantics. Water is derived from the DEM's flat water surfaces and stored in the companion `.water.bytes` file.
+
+The forest grid is baked for the same extent from ESA WorldCover 10 m land cover: tree cover at 0.92 density, wetland 0.55, shrubland 0.35, grassland 0.12, cropland 0.03 (hedgerows and field trees), built-up and water at 0, with species weighted by elevation. It uses 60 m cells (3,485 x 1,360) anchored at the pack origin.
+
 ## Rendering and culling
 
 - Terrain tiles are regular `MeshRenderer`s with one shared material.

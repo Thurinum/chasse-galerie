@@ -43,6 +43,8 @@ MonoBehaviour:
   maxScale: {x: 1, y: 1, z: 1}
   spawnWeight: 1
   randomSpawn: 1
+  villageRole: 0
+  useImpostor: 1
   lightAttachments: []
   impostorTexture: {fileID: 2800000, guid: e2e85247ceef9d24e8e02510eb824574, type: 3}
   impostorEmissionTexture: {fileID: 0}

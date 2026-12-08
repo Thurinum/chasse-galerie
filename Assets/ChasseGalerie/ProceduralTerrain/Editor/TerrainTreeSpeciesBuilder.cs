@@ -17,7 +17,7 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
         const string MaterialsFolder = "Assets/ChasseGalerie/ProceduralTerrain/Palette/Materials";
         const string ForestFolder = "Assets/ChasseGalerie/ProceduralTerrain/Forest";
         const string ResourcesFolder = "Assets/ChasseGalerie/ProceduralTerrain/Resources";
-        const string ForestBytesPath = ForestFolder + "/ChasseGalerie.forest.bytes";
+        const string ForestBytesPath = ForestFolder + "/ChasseGalerie Story.forest.bytes";
         const string ForestPackPath = ResourcesFolder + "/ChasseGalerie Forest.asset";
         const string OldTreeDefinition = PointsFolder + "/Tree_01.asset";
         const string OldTreeMesh = "Assets/ChasseGalerie/ProceduralTerrain/Palette/Meshes/SM_Tree_01.asset";

@@ -1,3 +1,4 @@
+using System.Globalization;
 using ChasseGalerie.ProceduralTerrain;
 using UnityEditor;
 using UnityEngine;
@@ -10,6 +11,8 @@ namespace ChasseGalerie.Terrain.EditorTools
         const float MaxScale = 20f;
         const double RepaintInterval = 0.05;
         const double WorldScanInterval = 1.0;
+        const double GoogleMapsWidth = 1900.0;
+        const double GoogleMapsHeight = 1000.0;
         static readonly int DragControlHint = "TerrainMapWindow.Drag".GetHashCode();
 
         [SerializeField] TerrainPack pack;
@@ -29,10 +32,20 @@ namespace ChasseGalerie.Terrain.EditorTools
 
         readonly System.Collections.Generic.List<TerrainVillage> _villages = new System.Collections.Generic.List<TerrainVillage>();
 
+        const float MaxVillageOverlaySpan = 12000f;
+        const float VillagePlotSpan = 3000f;
+        const int MaxVillageMarkers = 800;
+
+        Vector2 _villageMin;
+        Vector2 _villageMax;
+        bool _villageQueryValid;
+
         float _scale = 0.05f;
         Vector2 _centre;
         bool _hasView;
         bool _showGrid = true;
+
+        Rect _viewArea;
 
         bool _mouseDown;
         bool _dragging;
@@ -98,6 +111,7 @@ namespace ChasseGalerie.Terrain.EditorTools
             DrawToolbar();
 
             var area = GUILayoutUtility.GetRect(0f, 0f, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
+            _viewArea = area;
             if (Event.current.type == EventType.Repaint) DrawMap(area);
             HandleInput(area);
             DrawHud(area);
@@ -116,10 +130,17 @@ namespace ChasseGalerie.Terrain.EditorTools
                 {
                     ResetMap();
                     _hasView = false;
+                    _villageQueryValid = false;
                 }
 
                 if (GUILayout.Button("Fit", EditorStyles.toolbarButton, GUILayout.Width(40f))) FitToCoverage();
                 if (GUILayout.Button("Refresh", EditorStyles.toolbarButton, GUILayout.Width(60f))) ResetMap();
+
+                using (new EditorGUI.DisabledScope(pack == null || !pack.IsLoaded))
+                {
+                    if (GUILayout.Button(new GUIContent("Google Maps", "Open the visible area in Google Maps"), EditorStyles.toolbarButton, GUILayout.Width(84f)))
+                        OpenGoogleMaps();
+                }
 
                 _showGrid = GUILayout.Toggle(_showGrid, "Grid", EditorStyles.toolbarButton, GUILayout.Width(40f));
                 _showTiles = GUILayout.Toggle(_showTiles, "Tiles", EditorStyles.toolbarButton, GUILayout.Width(44f));
@@ -181,14 +202,35 @@ namespace ChasseGalerie.Terrain.EditorTools
             var second = ScreenToWorld(new Vector2(area.xMax, area.yMin), area);
             var min = Vector2.Min(first, second);
             var max = Vector2.Max(first, second);
+            var span = Mathf.Max(max.x - min.x, max.y - min.y);
 
-            world.GetVillages(min, max, _villages);
+            if (span > MaxVillageOverlaySpan)
+            {
+                _villages.Clear();
+                _villageQueryValid = false;
+                return;
+            }
+
+            if (!_villageQueryValid ||
+                (min - _villageMin).sqrMagnitude > 400f ||
+                (max - _villageMax).sqrMagnitude > 400f)
+            {
+                world.GetVillages(min, max, _villages);
+                _villageMin = min;
+                _villageMax = max;
+                _villageQueryValid = true;
+            }
+
             if (_villages.Count == 0) return;
+
+            var drawPlots = span <= VillagePlotSpan && _villages.Count <= MaxVillageMarkers;
+            var drawRoads = span <= 6000f;
+            var markers = Mathf.Min(_villages.Count, MaxVillageMarkers);
 
             Handles.BeginGUI();
             var previous = Handles.color;
 
-            for (var i = 0; i < _villages.Count; i++)
+            for (var i = 0; i < markers; i++)
             {
                 var village = _villages[i];
                 var centre = WorldToScreen(village.Center, area);
@@ -198,13 +240,19 @@ namespace ChasseGalerie.Terrain.EditorTools
                 DrawCircle(centre, radius, 32);
 
                 Handles.color = new Color(1f, 0.86f, 0.5f, 0.95f);
-                for (var r = 0; r < village.Roads.Length; r++)
+                if (drawRoads)
                 {
-                    var road = village.Roads[r];
-                    var a = WorldToScreen(road.Start, area);
-                    var b = WorldToScreen(road.End, area);
-                    Handles.DrawAAPolyLine(2f, (Vector3)a, (Vector3)b);
+                    for (var r = 0; r < village.Roads.Length; r++)
+                    {
+                        var road = village.Roads[r];
+                        var a = WorldToScreen(road.Start, area);
+                        var b = WorldToScreen(road.End, area);
+                        Handles.DrawAAPolyLine(2f, (Vector3)a, (Vector3)b);
+                    }
                 }
+
+                if (!drawPlots)
+                    continue;
 
                 for (var p = 0; p < village.Plots.Length; p++)
                 {
@@ -548,6 +596,125 @@ namespace ChasseGalerie.Terrain.EditorTools
                 Mathf.Min(position.width / spanX, position.height / spanY) * 0.85f,
                 MinScale,
                 MaxScale);
+        }
+
+        void OpenGoogleMaps()
+        {
+            if (pack == null)
+            {
+                Debug.LogWarning("Assign a terrain pack before opening Google Maps.");
+                return;
+            }
+
+            pack.EnsureLoaded();
+            if (!pack.IsLoaded)
+            {
+                Debug.LogWarning("The terrain pack could not be opened, so its geography is unknown.");
+                return;
+            }
+
+            EnsureView();
+
+            var viewport = _viewArea.width > 1f && _viewArea.height > 1f
+                ? _viewArea
+                : new Rect(0f, 22f, Mathf.Max(1f, position.width), Mathf.Max(1f, position.height - 44f));
+
+            var first = ScreenToWorld(new Vector2(viewport.xMin, viewport.yMax), viewport);
+            var second = ScreenToWorld(new Vector2(viewport.xMax, viewport.yMin), viewport);
+            var origin = pack.Origin;
+            var min = Vector2.Max(Vector2.Min(first, second), origin);
+            var max = Vector2.Min(Vector2.Max(first, second), origin + pack.SizeMetres);
+
+            if (max.x - min.x > 1f && max.y - min.y > 1f && TryAreaUrl(min, max, out var url))
+            {
+                Application.OpenURL(url);
+                return;
+            }
+
+            var corner = new Vector2(min.x, max.y);
+            if (!TryLatLon(corner, out var latitude, out var longitude))
+            {
+                corner = new Vector2(origin.x, origin.y + pack.SizeMetres.y);
+                if (!TryLatLon(corner, out latitude, out longitude))
+                {
+                    Debug.LogWarning("The terrain pack has no geographic origin, so Google Maps cannot be opened.");
+                    return;
+                }
+            }
+
+            Application.OpenURL(MapUrl(latitude, longitude, 13));
+        }
+
+        bool TryAreaUrl(Vector2 min, Vector2 max, out string url)
+        {
+            url = null;
+
+            var minLat = double.PositiveInfinity;
+            var minLon = double.PositiveInfinity;
+            var maxLat = double.NegativeInfinity;
+            var maxLon = double.NegativeInfinity;
+            var found = false;
+
+            for (var y = 0; y < 3; y++)
+            {
+                for (var x = 0; x < 3; x++)
+                {
+                    var point = new Vector2(
+                        Mathf.Lerp(min.x, max.x, x * 0.5f),
+                        Mathf.Lerp(min.y, max.y, y * 0.5f));
+
+                    if (!TryLatLon(point, out var latitude, out var longitude))
+                        continue;
+
+                    found = true;
+                    minLat = System.Math.Min(minLat, latitude);
+                    minLon = System.Math.Min(minLon, longitude);
+                    maxLat = System.Math.Max(maxLat, latitude);
+                    maxLon = System.Math.Max(maxLon, longitude);
+                }
+            }
+
+            if (!found) return false;
+
+            var spanLon = maxLon - minLon;
+            var spanLat = maxLat - minLat;
+            if (spanLon <= 1e-6 || spanLat <= 1e-6) return false;
+
+            var centreLat = (minLat + maxLat) * 0.5;
+            var centreLon = (minLon + maxLon) * 0.5;
+            var cosLat = System.Math.Cos(centreLat * System.Math.PI / 180.0);
+            if (cosLat <= 1e-3) return false;
+
+            var zoomLon = Mathf.Log((float)(360.0 * GoogleMapsWidth / (256.0 * spanLon)), 2f);
+            var zoomLat = Mathf.Log((float)(360.0 * GoogleMapsHeight * cosLat / (256.0 * spanLat)), 2f);
+            var zoom = Mathf.Min(zoomLon, zoomLat);
+            if (float.IsNaN(zoom) || float.IsInfinity(zoom)) return false;
+
+            url = MapUrl(centreLat, centreLon, Mathf.Clamp(Mathf.RoundToInt(zoom), 3, 19));
+            return true;
+        }
+
+        bool TryLatLon(Vector2 mapPosition, out double latitude, out double longitude)
+        {
+            latitude = 0.0;
+            longitude = 0.0;
+
+            var east = pack.OriginEast + (mapPosition.x - pack.Origin.x);
+            var north = pack.OriginNorth + (mapPosition.y - pack.Origin.y);
+            if (System.Math.Abs(east) < 1.0 && System.Math.Abs(north) < 1.0)
+                return false;
+
+            TerrainGeoProjection.Unproject(east, north, out latitude, out longitude);
+            return !double.IsNaN(latitude) && !double.IsInfinity(latitude) &&
+                   !double.IsNaN(longitude) && !double.IsInfinity(longitude) &&
+                   System.Math.Abs(latitude) <= 85.0;
+        }
+
+        static string MapUrl(double latitude, double longitude, int zoom)
+        {
+            return "https://www.google.com/maps/@?api=1&map_action=map&center=" +
+                   latitude.ToString("0.######", CultureInfo.InvariantCulture) + "," +
+                   longitude.ToString("0.######", CultureInfo.InvariantCulture) + "&zoom=" + zoom;
         }
 
         void DrawHud(Rect area)

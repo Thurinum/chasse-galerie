@@ -48,6 +48,8 @@ namespace ChasseGalerie.Terrain
         public int ResidentChunkCount { get { return _resident.Count; } }
 
         public Vector2 Origin { get { return origin; } }
+        public double OriginEast { get { return EnsureOpen() ? _reader.OriginEast : 0.0; } }
+        public double OriginNorth { get { return EnsureOpen() ? _reader.OriginNorth : 0.0; } }
         public Vector2Int ChunkCounts { get { return _reader == null ? Vector2Int.zero : new Vector2Int(_reader.ChunksX, _reader.ChunksZ); } }
         public Vector2 SizeMetres { get { return new Vector2(ChunkCounts.x, ChunkCounts.y) * ChunkSizeMetres; } }
 

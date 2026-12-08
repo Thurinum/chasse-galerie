@@ -27,8 +27,8 @@ MonoBehaviour:
   lod1Materials: []
   lod2Materials: []
   species: 0
-  minHeight: 12
-  maxHeight: 22
+  minHeight: 35
+  maxHeight: 45
   crownRatio: 0.3
   minUniformScale: 0.9
   maxUniformScale: 1.1

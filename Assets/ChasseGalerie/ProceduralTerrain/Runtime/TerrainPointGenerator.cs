@@ -16,6 +16,7 @@ namespace ChasseGalerie.ProceduralTerrain
         readonly TerrainPointPalette _palette;
         readonly TerrainForestPack _forest;
         readonly TerrainVillageGenerator _villages;
+        readonly TerrainAuthoredLocationRegistry _authoredLocations;
         readonly int _maxVillageBuildingsPerTile;
         readonly int _pointsPerTile;
         readonly float _tileSize;
@@ -33,6 +34,7 @@ namespace ChasseGalerie.ProceduralTerrain
         readonly int[] _cooldowns = new int[Types.Length];
         readonly float[] _weights = new float[Types.Length];
         readonly List<TerrainVillage> _villagesInTile = new List<TerrainVillage>();
+        readonly List<TerrainAuthoredLocation> _authoredInTile = new List<TerrainAuthoredLocation>();
 
         public TerrainPointGenerator(
             TerrainPointPalette palette,
@@ -45,11 +47,13 @@ namespace ChasseGalerie.ProceduralTerrain
             float buildingClearanceMin,
             float buildingClearancePadding,
             TerrainVillageGenerator villages,
+            TerrainAuthoredLocationRegistry authoredLocations,
             int maxVillageBuildingsPerTile)
         {
             _palette = palette;
             _forest = forest;
             _villages = villages;
+            _authoredLocations = authoredLocations;
             _maxVillageBuildingsPerTile = Mathf.Max(0, maxVillageBuildingsPerTile);
             _pointsPerTile = Mathf.Max(0, pointsPerTile);
             _tileSize = tileSize;
@@ -112,13 +116,57 @@ namespace ChasseGalerie.ProceduralTerrain
             if (_pointsPerTile > 0)
                 GenerateScatterPoints(points, coordinate, origin, heightMap, skirtDepth);
 
+            CollectAuthoredLocations(coordinate);
+            RemovePointsInAuthoredAreas(points);
+
             AppendVillagePoints(points, origin, heightMap, skirtDepth);
             RemoveTreesNearRoads(points);
+            AppendAuthoredPoints(points, origin, heightMap, skirtDepth);
 
             if (_clearTreesAroundBuildings)
                 RemoveTreesNearBuildings(points, points);
 
             return points;
+        }
+
+        void CollectAuthoredLocations(Vector2Int coordinate)
+        {
+            _authoredInTile.Clear();
+            if (_authoredLocations == null)
+                return;
+
+            var locations = _authoredLocations.GetLocations(coordinate);
+            for (var i = 0; i < locations.Count; i++)
+                _authoredInTile.Add(locations[i]);
+        }
+
+        void RemovePointsInAuthoredAreas(List<TerrainPoint> points)
+        {
+            if (_authoredInTile.Count == 0)
+                return;
+
+            for (var i = points.Count - 1; i >= 0; i--)
+            {
+                var position = points[i].Position;
+                for (var locationIndex = 0; locationIndex < _authoredInTile.Count; locationIndex++)
+                {
+                    if (!_authoredInTile[locationIndex].BlocksPoint(new Vector2(position.x, position.z)))
+                        continue;
+
+                    points.RemoveAt(i);
+                    break;
+                }
+            }
+        }
+
+        void AppendAuthoredPoints(List<TerrainPoint> points, Vector3 origin, TerrainHeightMap heightMap, float skirtDepth)
+        {
+            if (_authoredInTile.Count == 0)
+                return;
+
+            var budget = 72;
+            for (var i = 0; i < _authoredInTile.Count && budget > 0; i++)
+                _authoredInTile[i].CollectPoints(origin, _tileSize, heightMap, skirtDepth, points, ref budget);
         }
 
         void GenerateScatterPoints(

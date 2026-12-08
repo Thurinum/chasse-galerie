@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Splines;
 using ChasseGalerie.Rendering;
 using ChasseGalerie.Terrain;
 
@@ -106,13 +107,14 @@ namespace ChasseGalerie.ProceduralTerrain
 
         [Header("Villages")]
         [Tooltip("Gather buildings into deterministic villages laid out along a painted road network.")]
-        public bool villages = true;
-        [Min(64f), Tooltip("Village candidates are seeded one per cell of this size, in metres.")]
+        public bool villages = true;        [Min(64f), Tooltip("Village candidates are seeded one per cell of this size, in metres.")]
         public float villageCellSize = 256f;
-        [Range(0f, 1f), Tooltip("Fraction of cells that hold a village when the ground is flat enough.")]
-        public float villageChance = 0.22f;
+        [Range(0f, 1f), Tooltip("Fraction of cells that hold a village when the ground is flat enough. ~0.0015 gives one village per ~10 km across the map.")]
+        public float villageChance = 0.0015f;
         [Min(16f)] public float villageRadiusMin = 90f;
         [Min(16f)] public float villageRadiusMax = 150f;
+        [Range(0.02f, 0.5f), Tooltip("Allowed height variation across a village footprint, as a fraction of its radius. Lower values keep villages on valley floors.")]
+        public float villageMaxReliefRatio = 0.07f;
         [Min(0.5f), Tooltip("Painted road width in metres, shared by every village road.")]
         public float villageRoadWidth = 4f;
         [Min(2f), Tooltip("Distance between house plots along a road, in metres.")]
@@ -164,6 +166,7 @@ namespace ChasseGalerie.ProceduralTerrain
         TerrainOcclusionCuller _occlusionCuller;
         TerrainPointGenerator _pointGenerator;
         TerrainVillageGenerator _villageGenerator;
+        TerrainAuthoredLocationRegistry _authoredRegistry;
         TerrainTile[] _slots;
         TerrainWaterTiles _waterTiles;
         Material _waterMaterialInstance;
@@ -307,8 +310,9 @@ namespace ChasseGalerie.ProceduralTerrain
             }
 
             _meshBuilder = new TerrainMeshBuilder(tessellator, maxMeshBuildsInFlight);
+            PrepareAuthoredLocations();
             _villageGenerator = villages
-                ? new TerrainVillageGenerator(_heightField, _waterTiles, palette, BuildVillageSettings())
+                ? new TerrainVillageGenerator(_heightField, _waterTiles, palette, BuildVillageSettings(), BlocksVillageSite)
                 : null;
             _pointGenerator = new TerrainPointGenerator(
                 palette,
@@ -321,6 +325,7 @@ namespace ChasseGalerie.ProceduralTerrain
                 buildingClearanceMin,
                 buildingClearancePadding,
                 _villageGenerator,
+                _authoredRegistry,
                 maxVillageBuildingsPerTile);
 
             var impostorShader = Resources.Load<Shader>("TerrainImpostor");
@@ -350,9 +355,53 @@ namespace ChasseGalerie.ProceduralTerrain
             _initialized = true;
         }
 
-        TerrainVillageSettings BuildVillageSettings()
+        void PrepareAuthoredLocations()
         {
-            var minRadius = Mathf.Max(16f, Mathf.Min(villageRadiusMin, villageRadiusMax));
+            _authoredRegistry = new TerrainAuthoredLocationRegistry();
+            var locations = FindObjectsByType<TerrainAuthoredLocation>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            _authoredRegistry.Build(locations, transform, tileSize);
+
+            for (var i = 0; i < locations.Length; i++)
+            {
+                var location = locations[i];
+                if (location == null)
+                    continue;
+
+                var anchor = location.BoundsMin + (location.BoundsMax - location.BoundsMin) * 0.5f;
+                if (!_heightField.HasData(anchor.x, anchor.y))
+                {
+                    UnityEngine.Debug.LogWarning(
+                        $"Authored location '{location.name}' sits outside the terrain pack at {anchor}.",
+                        location);
+                }
+            }
+        }
+
+        bool BlocksVillageSite(Vector2 center, float radius)
+        {
+            return _authoredRegistry != null && _authoredRegistry.BlocksVillageSite(center, radius);
+        }
+
+        public void RefreshAuthoredLocations()
+        {
+            if (!_initialized)
+                return;
+
+            PrepareAuthoredLocations();
+
+            for (var i = 0; i < _activeTiles.Count; i++)
+            {
+                var tile = _activeTiles[i];
+                if (tile != null && !tile.IsDisposed && tile.PointsGenerated)
+                    GeneratePointsForTile(tile);
+            }
+
+            foreach (var chunk in _chunks.Values)
+                ConfigureChunkRoads(chunk);
+        }
+
+        TerrainVillageSettings BuildVillageSettings()
+        {            var minRadius = Mathf.Max(16f, Mathf.Min(villageRadiusMin, villageRadiusMax));
             var maxRadius = Mathf.Max(minRadius, villageRadiusMax);
 
             return new TerrainVillageSettings
@@ -367,7 +416,7 @@ namespace ChasseGalerie.ProceduralTerrain
                 houseSetback = Mathf.Max(0f, villageHouseSetback),
                 houseSkipChance = Mathf.Clamp01(villageHouseSkipChance),
                 landmarkChance = Mathf.Clamp01(villageLandmarkChance),
-                maxReliefRatio = 0.14f,
+                maxReliefRatio = villageMaxReliefRatio,
                 roadTreeClearance = Mathf.Max(0f, villageRoadTreeClearance),
                 maxRoadSegments = TerrainVillage.MaxRoads
             };
@@ -1248,11 +1297,13 @@ namespace ChasseGalerie.ProceduralTerrain
 
         void ConfigureChunkRoads(TerrainChunkMesh chunk)
         {
-            if (_villageGenerator == null)
+            if (_villageGenerator == null && _authoredRegistry == null)
                 return;
 
             var span = Mathf.Max(1, chunkTiles) * tileSize;
-            var padding = _villageGenerator.RoadHalfWidth + _villageGenerator.RoadTreeClearance + 2f;
+            var padding = Mathf.Max(
+                _villageGenerator != null ? _villageGenerator.RoadHalfWidth + _villageGenerator.RoadTreeClearance : 0f,
+                12f) + 2f;
             var min = new Vector2(
                 chunk.Coordinate.x * span - padding,
                 chunk.Coordinate.y * span - padding);
@@ -1260,14 +1311,22 @@ namespace ChasseGalerie.ProceduralTerrain
                 chunk.Coordinate.x * span + span + padding,
                 chunk.Coordinate.y * span + span + padding);
 
-            _villageScratch.Clear();
-            _villageGenerator.GetVillages(min.x, min.y, max.x, max.y, _villageScratch);
-            if (_villageScratch.Count == 0)
-                return;
-
             _roadScratch.Clear();
-            for (var i = 0; i < _villageScratch.Count; i++)
-                _villageScratch[i].CollectRoads(min, max, padding, _roadScratch);
+
+            if (_villageGenerator != null)
+            {
+                _villageScratch.Clear();
+                _villageGenerator.GetVillages(min.x, min.y, max.x, max.y, _villageScratch);
+                for (var i = 0; i < _villageScratch.Count; i++)
+                    _villageScratch[i].CollectRoads(min, max, padding, _roadScratch);
+            }
+
+            if (_authoredRegistry != null)
+            {
+                var locations = _authoredRegistry.All;
+                for (var i = 0; i < locations.Count; i++)
+                    locations[i].CollectRoads(min, max, padding, _roadScratch);
+            }
 
             if (_roadScratch.Count == 0)
                 return;
@@ -1628,6 +1687,9 @@ namespace ChasseGalerie.ProceduralTerrain
                 new Vector3(centerX * tileSize + size * 0.5f, source.y, centerZ * tileSize + size * 0.5f),
                 new Vector3(size, 1f, size));
 
+            var matrix = transform.localToWorldMatrix;
+            DrawAuthoredGizmos(matrix);
+
             if (_villageGenerator == null)
                 return;
 
@@ -1636,7 +1698,6 @@ namespace ChasseGalerie.ProceduralTerrain
             _villageScratch.Clear();
             _villageGenerator.GetVillages(minX, minZ, minX + size, minZ + size, _villageScratch);
 
-            var matrix = transform.localToWorldMatrix;
             Gizmos.color = new Color(1f, 0.8f, 0.4f, 0.9f);
 
             for (var i = 0; i < _villageScratch.Count; i++)
@@ -1651,6 +1712,56 @@ namespace ChasseGalerie.ProceduralTerrain
             }
         }
 
+        void DrawAuthoredGizmos(Matrix4x4 matrix)
+        {
+            if (_authoredRegistry == null)
+                return;
+
+            var locations = _authoredRegistry.All;
+            for (var i = 0; i < locations.Count; i++)
+            {
+                var location = locations[i];
+                if (location == null || !location.IsPrepared)
+                    continue;
+
+                Gizmos.color = new Color(0.4f, 0.8f, 1f, 0.9f);
+                var container = location.GetComponent<SplineContainer>();
+                if (container != null)
+                {
+                    var splines = container.Splines;
+                    for (var s = 0; s < splines.Count; s++)
+                    {
+                        var spline = splines[s];
+                        if (spline == null || spline.Count < 3)
+                            continue;
+
+                        const int samples = 64;
+                        var previous = Vector3.zero;
+                        for (var k = 0; k <= samples; k++)
+                        {
+                            spline.Evaluate(k / (float)samples, out var position, out _, out _);
+                            var world = location.transform.TransformPoint(new Vector3(position.x, 0f, position.z));
+                            var local = transform.InverseTransformPoint(world);
+                            var current = VillagePoint(new Vector2(local.x, local.z));
+                            if (k > 0)
+                                Gizmos.DrawLine(matrix.MultiplyPoint3x4(previous), matrix.MultiplyPoint3x4(current));
+                            previous = current;
+                        }
+                    }
+                }
+
+                Gizmos.color = new Color(1f, 0.65f, 0.2f, 0.9f);
+                var placements = location.Placements;
+                for (var p = 0; p < placements.Length; p++)
+                {
+                    var world = location.transform.TransformPoint(new Vector3(placements[p].offset.x, 0f, placements[p].offset.y));
+                    var local = transform.InverseTransformPoint(world);
+                    var center = matrix.MultiplyPoint3x4(VillagePoint(new Vector2(local.x, local.z)));
+                    Gizmos.DrawWireSphere(center, 1.5f);
+                }
+            }
+        }
+
         Vector3 VillagePoint(Vector2 point)
         {
             var height = _heightField != null ? _heightField.SampleHeight(point.x, point.y) : 0f;
@@ -1658,3 +1769,4 @@ namespace ChasseGalerie.ProceduralTerrain
         }
     }
 }
+

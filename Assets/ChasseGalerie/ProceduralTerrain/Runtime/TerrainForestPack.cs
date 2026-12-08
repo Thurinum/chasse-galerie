@@ -56,6 +56,7 @@ namespace ChasseGalerie.ProceduralTerrain
         float _originX;
         float _originZ;
         bool _loaded;
+        bool _loadFailed;
 
         public bool IsLoaded => _loaded;
         public int Width => _width;
@@ -104,14 +105,22 @@ namespace ChasseGalerie.ProceduralTerrain
         {
             if (_loaded)
                 return true;
-
-            if (pack == null || pack.bytes == null || pack.bytes.Length < HeaderSize)
+            if (_loadFailed)
                 return false;
 
-            var bytes = pack.bytes;
+            var bytes = pack != null ? pack.bytes : null;
+            if (bytes == null || bytes.Length < HeaderSize)
+            {
+                _loadFailed = true;
+                return false;
+            }
+
             if (bytes[0] != 'C' || bytes[1] != 'G' || bytes[2] != 'F' || bytes[3] != 'O' ||
                 bytes[4] != 'R' || bytes[5] != 'E' || bytes[6] != 'S' || bytes[7] != 'T')
+            {
+                _loadFailed = true;
                 return false;
+            }
 
             _cellSize = System.BitConverter.ToSingle(bytes, 12);
             _originX = System.BitConverter.ToSingle(bytes, 16);
@@ -121,12 +130,18 @@ namespace ChasseGalerie.ProceduralTerrain
             var speciesCount = System.BitConverter.ToInt32(bytes, 32);
 
             if (_width <= 0 || _height <= 0 || _cellSize <= 0f)
+            {
+                _loadFailed = true;
                 return false;
+            }
 
             _cellOffset = HeaderSize + speciesCount;
             var required = _cellOffset + _width * _height * CellSize;
             if (bytes.Length < required)
+            {
+                _loadFailed = true;
                 return false;
+            }
 
             _bytes = bytes;
             _loaded = true;
@@ -138,6 +153,7 @@ namespace ChasseGalerie.ProceduralTerrain
             _bytes = null;
             _cellOffset = 0;
             _loaded = false;
+            _loadFailed = false;
         }
     }
 }

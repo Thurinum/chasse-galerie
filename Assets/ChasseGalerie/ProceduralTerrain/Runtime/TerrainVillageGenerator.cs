@@ -26,6 +26,7 @@ namespace ChasseGalerie.ProceduralTerrain
         readonly ITerrainHeightSource _heightSource;
         readonly TerrainWaterTiles _water;
         readonly TerrainVillageSettings _settings;
+        readonly System.Func<Vector2, float, bool> _isBlocked;
         readonly Dictionary<Vector2Int, TerrainVillage> _cache = new Dictionary<Vector2Int, TerrainVillage>();
         readonly List<TerrainPointDefinition> _houses = new List<TerrainPointDefinition>();
         readonly List<TerrainPointDefinition> _landmarks = new List<TerrainPointDefinition>();
@@ -36,11 +37,13 @@ namespace ChasseGalerie.ProceduralTerrain
             ITerrainHeightSource heightSource,
             TerrainWaterTiles water,
             TerrainPointPalette palette,
-            TerrainVillageSettings settings)
+            TerrainVillageSettings settings,
+            System.Func<Vector2, float, bool> isBlocked)
         {
             _heightSource = heightSource;
             _water = water;
             _settings = Sanitize(settings);
+            _isBlocked = isBlocked;
             CollectDefinitions(palette);
         }
 
@@ -97,6 +100,9 @@ namespace ChasseGalerie.ProceduralTerrain
             if (_cache.TryGetValue(cell, out var cached))
                 return cached;
 
+            if (_cache.Count > 40000)
+                _cache.Clear();
+
             var village = BuildVillage(cell);
             _cache.Add(cell, village);
             return village;
@@ -116,7 +122,7 @@ namespace ChasseGalerie.ProceduralTerrain
                          random.InsideCircle() * (_settings.cellSize * 0.3f);
             var radius = random.Range(_settings.minRadius, _settings.maxRadius);
 
-            if (!IsSiteSuitable(center, radius))
+            if ((_isBlocked != null && _isBlocked(center, radius)) || !IsSiteSuitable(center, radius))
                 return null;
 
             _roads.Clear();
