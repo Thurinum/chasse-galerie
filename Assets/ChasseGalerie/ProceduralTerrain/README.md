@@ -64,6 +64,12 @@ Tuning is on `ProceduralTerrainWorld` under **Villages** (`villageCellSize`, `vi
 
 Open any `TerrainPointDefinition` and press `Generate Impostor`. The editor renders the mesh into a 96x96 alpha texture, writes a PNG next to the definition, configures the importer, and stores the texture plus world-space size.
 
+## Far LODs
+
+`TerrainPointDefinition` also stores `lodMeshes` plus one `lodDistances` entry per level. A distance of `0` means "any distance", so the last level covers the far band. Press `Generate Far LODs` in the inspector to bake decimated copies of the base mesh into `Palette/Meshes/LODs` (vertex clustering with averaged normals and UVs), then clear `useImpostor` for definitions that should stay geometric at every distance.
+
+Buildings ship with three levels (base, 50%, 20%) switched at 160 m and 380 m and no impostor, so their silhouettes and lighting stay correct out to the fog wall. Trees keep billboard impostors because there are thousands of them.
+
 ## Tuning
 
 The main knobs are public fields on `ProceduralTerrainWorld`:

@@ -83,7 +83,7 @@ namespace ChasseGalerie.ProceduralTerrain
 
                         var batch = GetBatch(definition);
                         var pointDistanceSq = (point.Position - cameraPosition).sqrMagnitude;
-                        var useImpostor = useTileImpostors;
+                        var useImpostor = useTileImpostors && definition.UseImpostor;
                         var lod = 0;
 
                         if (definition.LodCount > 1)
@@ -99,8 +99,8 @@ namespace ChasseGalerie.ProceduralTerrain
                                 }
                             }
 
-                            useImpostor = lod < 0;
-                            if (useImpostor)
+                            useImpostor = lod < 0 && definition.UseImpostor;
+                            if (lod < 0)
                                 lod = definition.LodCount - 1;
                         }
 

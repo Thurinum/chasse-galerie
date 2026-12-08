@@ -12,6 +12,29 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
             var definition = (TerrainPointDefinition)target;
 
             EditorGUILayout.Space(8f);
+            EditorGUILayout.LabelField("Far LODs", EditorStyles.boldLabel);
+            EditorGUILayout.HelpBox(
+                "Generates decimated copies of the base mesh and assigns them as far LODs. Set the last LOD distance to 0 so the last mesh is used at any distance.",
+                MessageType.None);
+
+            using (new EditorGUI.DisabledScope(definition.BaseMesh == null))
+            {
+                if (GUILayout.Button("Generate Far LODs"))
+                {
+                    var meshes = TerrainMeshLodBaker.BakeAndAssign(
+                        definition,
+                        new[] { 0.5f, 0.2f },
+                        new[] { 160f, 380f, 0f });
+                    if (meshes != null)
+                    {
+                        serializedObject.Update();
+                        EditorUtility.SetDirty(definition);
+                        AssetDatabase.SaveAssets();
+                    }
+                }
+            }
+
+            EditorGUILayout.Space(8f);
             EditorGUILayout.LabelField("Impostor", EditorStyles.boldLabel);
 
             if (definition.ImpostorTexture != null)
