@@ -106,8 +106,8 @@ Shader "ChasseGalerie/Procedural/Terrain Impostor"
 
                 half3 normalWS = normalize(GetWorldSpaceNormalizeViewDir(input.positionWS) + float3(0, 0.35, 0));
                 Light mainLight = GetMainLight();
-                half3 ambient = SampleSH(normalWS) * 0.65;
-                half3 direct = mainLight.color * saturate(dot(normalWS, mainLight.direction));
+                half3 ambient = GradientSkyAmbient(normalWS);
+                half3 direct = mainLight.color * saturate(dot(normalWS, mainLight.direction)) * mainLight.distanceAttenuation;
                 half3 color = sample.rgb * (ambient + direct) * _LightingScale;
                 half4 emission = SAMPLE_TEXTURE2D(_EmissionMap, sampler_EmissionMap, input.uv);
                 color += emission.rgb * emission.a;

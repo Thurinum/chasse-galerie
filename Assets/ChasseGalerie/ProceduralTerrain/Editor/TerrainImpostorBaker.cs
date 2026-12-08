@@ -58,46 +58,50 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
             return impostor;
         }
 
+        [MenuItem("Tools/Chasse Galerie/Terrain/Rebake All Impostors")]
+        public static void RebakeAll()
+        {
+            var guids = AssetDatabase.FindAssets("t:TerrainPointDefinition");
+            var baked = 0;
+            for (var i = 0; i < guids.Length; i++)
+            {
+                var definition = AssetDatabase.LoadAssetAtPath<TerrainPointDefinition>(AssetDatabase.GUIDToAssetPath(guids[i]));
+                if (definition == null || definition.BaseMesh == null || !definition.UseImpostor)
+                    continue;
+
+                if (BakeAndSave(definition) != null)
+                    baked++;
+            }
+
+            AssetDatabase.SaveAssets();
+            Debug.Log($"Rebaked {baked} impostors.");
+        }
+
         public static Texture2D Bake(TerrainPointDefinition definition)
         {
             var mesh = definition.BaseMesh;
             if (mesh == null)
                 return null;
 
-            var colorShader = Shader.Find("Universal Render Pipeline/Lit");
-            if (colorShader == null)
-                colorShader = Shader.Find("Standard");
-            var maskShader = Shader.Find("Universal Render Pipeline/Unlit");
-            if (maskShader == null)
-                maskShader = Shader.Find("Unlit/Color");
-            if (colorShader == null || maskShader == null)
+            var unlitShader = Shader.Find("Universal Render Pipeline/Unlit");
+            if (unlitShader == null)
+                unlitShader = Shader.Find("Unlit/Color");
+            if (unlitShader == null)
                 return null;
 
-            var colorMaterial = new Material(colorShader)
+            var maskMaterial = new Material(unlitShader)
             {
                 hideFlags = HideFlags.HideAndDontSave,
                 enableInstancing = false
             };
-            var maskMaterial = new Material(maskShader)
-            {
-                hideFlags = HideFlags.HideAndDontSave,
-                enableInstancing = false
-            };
+            SetBaseColor(maskMaterial, Color.white);
 
-            if (colorMaterial.HasProperty("_BaseColor"))
-                colorMaterial.SetColor("_BaseColor", TerrainPointColors.GetColor(definition.Type));
-            else if (colorMaterial.HasProperty("_Color"))
-                colorMaterial.SetColor("_Color", TerrainPointColors.GetColor(definition.Type));
-
-            if (maskMaterial.HasProperty("_BaseColor"))
-                maskMaterial.SetColor("_BaseColor", Color.white);
-            else if (maskMaterial.HasProperty("_Color"))
-                maskMaterial.SetColor("_Color", Color.white);
-
-            var colorPixels = RenderPixels(mesh, BuildColorMaterials(definition, mesh, colorMaterial), BackgroundColor, true);
+            var colorMaterials = BuildAlbedoMaterials(definition, mesh, unlitShader);
+            var colorPixels = RenderPixels(mesh, colorMaterials, BackgroundColor, false);
             var maskPixels = RenderPixels(mesh, BuildMaskMaterials(mesh, maskMaterial), Color.black, false);
 
-            Object.DestroyImmediate(colorMaterial);
+            for (var i = 0; i < colorMaterials.Length; i++)
+                Object.DestroyImmediate(colorMaterials[i]);
             Object.DestroyImmediate(maskMaterial);
 
             if (colorPixels == null || maskPixels == null)
@@ -106,12 +110,49 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
             return Composite(definition, colorPixels, maskPixels);
         }
 
-        static Material[] BuildColorMaterials(TerrainPointDefinition definition, Mesh mesh, Material fallback)
+        static Material[] BuildAlbedoMaterials(TerrainPointDefinition definition, Mesh mesh, Shader unlitShader)
         {
             var materials = new Material[Mathf.Max(1, mesh.subMeshCount)];
+            var fallback = TerrainPointColors.GetColor(definition.Type);
             for (var i = 0; i < materials.Length; i++)
-                materials[i] = definition.GetMaterial(i) != null ? definition.GetMaterial(i) : fallback;
+                materials[i] = BuildAlbedoMaterial(unlitShader, definition.GetMaterial(i), fallback);
             return materials;
+        }
+
+        static Material BuildAlbedoMaterial(Shader unlitShader, Material source, Color fallback)
+        {
+            var material = new Material(unlitShader)
+            {
+                hideFlags = HideFlags.HideAndDontSave,
+                enableInstancing = false
+            };
+
+            var color = fallback;
+            if (source != null)
+            {
+                if (source.HasProperty("_BaseColor"))
+                    color = source.GetColor("_BaseColor");
+                else if (source.HasProperty("_Color"))
+                    color = source.GetColor("_Color");
+
+                if (source.HasProperty("_BaseMap") && material.HasProperty("_BaseMap"))
+                {
+                    material.SetTexture("_BaseMap", source.GetTexture("_BaseMap"));
+                    material.SetTextureScale("_BaseMap", source.GetTextureScale("_BaseMap"));
+                    material.SetTextureOffset("_BaseMap", source.GetTextureOffset("_BaseMap"));
+                }
+            }
+
+            SetBaseColor(material, color);
+            return material;
+        }
+
+        static void SetBaseColor(Material material, Color color)
+        {
+            if (material.HasProperty("_BaseColor"))
+                material.SetColor("_BaseColor", color);
+            if (material.HasProperty("_Color"))
+                material.SetColor("_Color", color);
         }
 
         static Material[] BuildMaskMaterials(Mesh mesh, Material mask)

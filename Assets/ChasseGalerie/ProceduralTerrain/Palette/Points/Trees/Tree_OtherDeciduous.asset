@@ -35,12 +35,6 @@ MonoBehaviour:
   species: 15
   minHeight: 15
   maxHeight: 25
-  crownRatio: 0.42
-  minUniformScale: 0.85
-  maxUniformScale: 1.15
-  axisScaleMigrated: 1
-  minScale: {x: 1, y: 1, z: 1}
-  maxScale: {x: 1, y: 1, z: 1}
   spawnWeight: 1
   randomSpawn: 1
   villageRole: 0
