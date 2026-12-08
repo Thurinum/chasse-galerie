@@ -308,6 +308,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Bottles_06
       objectReference: {fileID: 0}
+    - target: {fileID: 1030989180, guid: abc00000000015291835720316517258, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1030989181, guid: abc00000000015291835720316517258, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0.032
@@ -346,6 +350,22 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1030989181, guid: abc00000000015291835720316517258, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1030989184, guid: abc00000000015291835720316517258, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1030989188, guid: abc00000000015291835720316517258, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1030989192, guid: abc00000000015291835720316517258, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1030989196, guid: abc00000000015291835720316517258, type: 3}
+      propertyPath: m_StaticEditorFlags
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents:

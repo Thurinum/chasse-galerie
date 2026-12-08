@@ -23,6 +23,11 @@ MonoBehaviour:
   OverboardRemoveDelay: 2
   RespawnUprightAngle: 30
   RespawnDelay: 1
+  ContainMin: {x: -0.28, y: 0.505, z: -0.7}
+  ContainMax: {x: 0.34, y: 0.82, z: 0.9}
+  BottleDrag: 1.5
+  BottleBounce: 0.3
+  BottleUprightSpeed: 120
   PaddleBoost: 5
   SpeedLimitBoost: 3
   SteerAuthorityLoss: 0.55

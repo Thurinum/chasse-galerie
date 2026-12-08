@@ -42,6 +42,22 @@ namespace ChasseGalerie
         [Tooltip("Seconds the canoe must stay upright before a new bottle spawns.")]
         [Min(0f)] public float RespawnDelay = 1f;
 
+        [Header("Bottle Containment")]
+        [Tooltip("Canoe-local box the unheld bottle is simulated inside, so speed or rolls cannot throw it out.")]
+        public Vector3 ContainMin = new Vector3(-0.28f, 0.505f, -0.7f);
+
+        [Tooltip("Upper corner of the canoe-local containment box.")]
+        public Vector3 ContainMax = new Vector3(0.34f, 0.82f, 0.9f);
+
+        [Tooltip("Drag applied to the bottle's motion inside the canoe.")]
+        [Min(0f)] public float BottleDrag = 1.5f;
+
+        [Tooltip("How much velocity the bottle keeps when it bounces off the containment box.")]
+        [Range(0f, 1f)] public float BottleBounce = 0.3f;
+
+        [Tooltip("Degrees per second the loose bottle rights itself inside the canoe.")]
+        [Min(0f)] public float BottleUprightSpeed = 120f;
+
         [Header("Paddling")]
         [Tooltip("Extra stroke strength at full drunkenness. 5 means every paddle is six times stronger.")]
         [Min(0f)] public float PaddleBoost = 5f;

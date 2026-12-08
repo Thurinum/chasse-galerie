@@ -878,8 +878,8 @@ Transform:
   m_GameObject: {fileID: 329044201}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 196349.06, y: 6412, z: 68140.88}
-  m_LocalScale: {x: 4.458551, y: 1, z: 4.458551}
+  m_LocalPosition: {x: 58.34865, y: 6412, z: -129.46025}
+  m_LocalScale: {x: 4.3494787, y: 1, z: 4.3494787}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1558261365}
@@ -1194,131 +1194,131 @@ MonoBehaviour:
   - definition: {fileID: 11400000, guid: fec22f9f2cdf4c179c9d50c26c638df5, type: 2}
     offset: {x: -117.4323, y: -198.49094}
     rotationY: -55.163143
-    scale: 3.4
+    height: 0
   - definition: {fileID: 11400000, guid: fec22f9f2cdf4c179c9d50c26c638df5, type: 2}
     offset: {x: -145.33888, y: -179.06873}
     rotationY: 124.83686
-    scale: 3.4
+    height: 0
   - definition: {fileID: 11400000, guid: fec22f9f2cdf4c179c9d50c26c638df5, type: 2}
     offset: {x: -98.01008, y: -170.58435}
     rotationY: -55.163143
-    scale: 3.4
+    height: 0
   - definition: {fileID: 11400000, guid: fec22f9f2cdf4c179c9d50c26c638df5, type: 2}
     offset: {x: -78.58786, y: -142.67776}
     rotationY: -55.163143
-    scale: 3.4
+    height: 0
   - definition: {fileID: 11400000, guid: fec22f9f2cdf4c179c9d50c26c638df5, type: 2}
     offset: {x: -106.494446, y: -123.255554}
     rotationY: 124.83686
-    scale: 3.4
+    height: 0
   - definition: {fileID: 11400000, guid: fec22f9f2cdf4c179c9d50c26c638df5, type: 2}
     offset: {x: -87.07223, y: -95.348976}
     rotationY: 124.83686
-    scale: 3.4
+    height: 0
   - definition: {fileID: 11400000, guid: fec22f9f2cdf4c179c9d50c26c638df5, type: 2}
     offset: {x: -39.743423, y: -86.8646}
     rotationY: -55.163143
-    scale: 3.4
+    height: 0
   - definition: {fileID: 11400000, guid: fec22f9f2cdf4c179c9d50c26c638df5, type: 2}
     offset: {x: -67.65001, y: -67.44239}
     rotationY: 124.83686
-    scale: 3.4
+    height: 0
   - definition: {fileID: 11400000, guid: fec22f9f2cdf4c179c9d50c26c638df5, type: 2}
     offset: {x: -20.321209, y: -58.958023}
     rotationY: -55.163143
-    scale: 3.4
+    height: 0
   - definition: {fileID: 11400000, guid: fec22f9f2cdf4c179c9d50c26c638df5, type: 2}
     offset: {x: -48.227795, y: -39.535805}
     rotationY: 124.83686
-    scale: 3.4
+    height: 0
   - definition: {fileID: 11400000, guid: fec22f9f2cdf4c179c9d50c26c638df5, type: 2}
     offset: {x: -0.8989916, y: -31.051437}
     rotationY: -55.163143
-    scale: 3.4
+    height: 0
   - definition: {fileID: 11400000, guid: fec22f9f2cdf4c179c9d50c26c638df5, type: 2}
     offset: {x: -28.805576, y: -11.62922}
     rotationY: 124.83686
-    scale: 3.4
+    height: 0
   - definition: {fileID: 11400000, guid: fec22f9f2cdf4c179c9d50c26c638df5, type: 2}
     offset: {x: 18.523226, y: -3.144853}
     rotationY: -55.163143
-    scale: 3.4
+    height: 0
   - definition: {fileID: 11400000, guid: fec22f9f2cdf4c179c9d50c26c638df5, type: 2}
     offset: {x: -9.383358, y: 16.277363}
     rotationY: 124.83686
-    scale: 3.4
+    height: 0
   - definition: {fileID: 11400000, guid: fec22f9f2cdf4c179c9d50c26c638df5, type: 2}
     offset: {x: 37.945442, y: 24.76173}
     rotationY: -55.163143
-    scale: 3.4
+    height: 0
   - definition: {fileID: 11400000, guid: fec22f9f2cdf4c179c9d50c26c638df5, type: 2}
     offset: {x: 57.36766, y: 52.668316}
     rotationY: -55.163143
-    scale: 3.4
+    height: 0
   - definition: {fileID: 11400000, guid: fec22f9f2cdf4c179c9d50c26c638df5, type: 2}
     offset: {x: 29.461075, y: 72.09053}
     rotationY: 124.83686
-    scale: 3.4
+    height: 0
   - definition: {fileID: 11400000, guid: fec22f9f2cdf4c179c9d50c26c638df5, type: 2}
     offset: {x: 48.883293, y: 99.997116}
     rotationY: 124.83686
-    scale: 3.4
+    height: 0
   - definition: {fileID: 11400000, guid: fec22f9f2cdf4c179c9d50c26c638df5, type: 2}
     offset: {x: 96.2121, y: 108.48148}
     rotationY: -55.163143
-    scale: 3.4
+    height: 0
   - definition: {fileID: 11400000, guid: fec22f9f2cdf4c179c9d50c26c638df5, type: 2}
     offset: {x: 68.30551, y: 127.903694}
     rotationY: 124.83686
-    scale: 3.4
+    height: 0
   - definition: {fileID: 11400000, guid: fec22f9f2cdf4c179c9d50c26c638df5, type: 2}
     offset: {x: 115.63431, y: 136.38808}
     rotationY: -55.163143
-    scale: 3.4
+    height: 0
   - definition: {fileID: 11400000, guid: fec22f9f2cdf4c179c9d50c26c638df5, type: 2}
     offset: {x: 87.72772, y: 155.81029}
     rotationY: 124.83686
-    scale: 3.4
+    height: 0
   - definition: {fileID: 11400000, guid: fec22f9f2cdf4c179c9d50c26c638df5, type: 2}
     offset: {x: 135.05652, y: 164.29465}
     rotationY: -55.163143
-    scale: 3.4
+    height: 0
   - definition: {fileID: 11400000, guid: fec22f9f2cdf4c179c9d50c26c638df5, type: 2}
     offset: {x: 107.14994, y: 183.71686}
     rotationY: 124.83686
-    scale: 3.4
+    height: 0
   - definition: {fileID: 11400000, guid: 42baf4b7d1e71014da6d0b031539944b, type: 2}
     offset: {x: -21.340328, y: 14.8522835}
     rotationY: 124.83686
-    scale: 1
+    height: 0
   - definition: {fileID: 11400000, guid: 39385dc2c22016e4ea7214fc7578c9c3, type: 2}
     offset: {x: -138.77263, y: -183.63866}
     rotationY: 0
-    scale: 1
+    height: 0
   - definition: {fileID: 11400000, guid: 39385dc2c22016e4ea7214fc7578c9c3, type: 2}
     offset: {x: -85.15411, y: -138.10783}
     rotationY: 0
-    scale: 1
+    height: 0
   - definition: {fileID: 11400000, guid: 39385dc2c22016e4ea7214fc7578c9c3, type: 2}
     offset: {x: -61.08375, y: -72.01232}
     rotationY: 0
-    scale: 1
+    height: 0
   - definition: {fileID: 11400000, guid: 39385dc2c22016e4ea7214fc7578c9c3, type: 2}
     offset: {x: -7.4652467, y: -26.481503}
     rotationY: 0
-    scale: 1
+    height: 0
   - definition: {fileID: 11400000, guid: 39385dc2c22016e4ea7214fc7578c9c3, type: 2}
     offset: {x: 16.605114, y: 39.614014}
     rotationY: 0
-    scale: 1
+    height: 0
   - definition: {fileID: 11400000, guid: 39385dc2c22016e4ea7214fc7578c9c3, type: 2}
     offset: {x: 70.223625, y: 85.14484}
     rotationY: 0
-    scale: 1
+    height: 0
   - definition: {fileID: 11400000, guid: 39385dc2c22016e4ea7214fc7578c9c3, type: 2}
     offset: {x: 94.293976, y: 151.24036}
     rotationY: 0
-    scale: 1
+    height: 0
   insideScatter:
   - definition: {fileID: 11400000, guid: 3457907fedadc0d42bed37cd050b3854, type: 2}
     minDistance: 0
@@ -1760,27 +1760,27 @@ MonoBehaviour:
   - definition: {fileID: 11400000, guid: fec22f9f2cdf4c179c9d50c26c638df5, type: 2}
     offset: {x: -20, y: -6}
     rotationY: 25
-    scale: 3.4
+    height: 0
   - definition: {fileID: 11400000, guid: fec22f9f2cdf4c179c9d50c26c638df5, type: 2}
     offset: {x: 14, y: 16}
     rotationY: -60
-    scale: 3.1
+    height: 0
   - definition: {fileID: 11400000, guid: 00ea70a2859790046873059179a59f36, type: 2}
     offset: {x: 2, y: -14}
     rotationY: 15
-    scale: 1
+    height: 0
   - definition: {fileID: 11400000, guid: 00ea70a2859790046873059179a59f36, type: 2}
     offset: {x: 9, y: 22}
     rotationY: -25
-    scale: 0.9
+    height: 0
   - definition: {fileID: 11400000, guid: a89a3c31daadcb348a61dcb045039094, type: 2}
     offset: {x: -2, y: 4}
     rotationY: 0
-    scale: 1
+    height: 0
   - definition: {fileID: 11400000, guid: 39385dc2c22016e4ea7214fc7578c9c3, type: 2}
     offset: {x: -12, y: 2}
     rotationY: 0
-    scale: 1
+    height: 0
   insideScatter: []
   surroundingScatter:
   - definition: {fileID: 11400000, guid: 22c5f8e4bcaf1984bbe65481a3bd9c61, type: 2}
@@ -2787,6 +2787,61 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4370376971016587572, guid: c8185440ffa824e4d8209ee59cc2e6d3, type: 3}
   m_PrefabInstance: {fileID: 71642983}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1058603428
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1058603430}
+  - component: {fileID: 1058603429}
+  m_Layer: 0
+  m_Name: Room Acoustics
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1058603429
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1058603428}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc3115f71c5841078600752259d33fd1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Meta.XR.Audio::MetaXRAudioRoomAcousticProperties
+  lockPositionToListener: 1
+  width: 240
+  height: 80
+  depth: 240
+  leftMaterial: 13
+  rightMaterial: 13
+  ceilingMaterial: 13
+  floorMaterial: 26
+  frontMaterial: 13
+  backMaterial: 13
+  clutterFactor: 0.2
+--- !u!4 &1058603430
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1058603428}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1072467606
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2837,7 +2892,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2243020122246761220, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 61.4
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2243020122246761220, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -2857,7 +2912,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2243020122508800755, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 35.73
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2243020122508800755, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -2885,7 +2940,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2243020122894124685, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 39.07
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2243020122894124685, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -2945,7 +3000,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4750419573833148750, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 32.34
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4750419573833148750, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -2981,7 +3036,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4750419574852684551, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 34.8
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4750419574852684551, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -3009,7 +3064,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4750419575382347206, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 61.4
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4750419575382347206, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -3037,7 +3092,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4750419575962273167, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 35.73
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4750419575962273167, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -3278,25 +3333,22 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 5053b400940871740b8f2d0166f10d01, type: 3}
   - {fileID: 8300000, guid: e27608d3d9158d2439b61f1b01702e0e, type: 3}
   - {fileID: 8300000, guid: 15f16f03a77133c4db5692a7d8820f68, type: 3}
-  - {fileID: 8300000, guid: ccf7dbc6b8cf56247acd97f8b973a248, type: 3}
   - {fileID: 8300000, guid: b68d8997eeabb4b4e8b5d6fd52281ba1, type: 3}
   - {fileID: 8300000, guid: 89043c573abb00647806c8e5b2b748f7, type: 3}
   stemVolumes:
   - 0.85
   - 0.5
   - 0.45
-  - 0.4
   - 0.9
   - 0.6
   stemDrifts:
   - 1
   - 1.4
   - 1.2
-  - 1.6
   - 1
   - 1.3
   overlay: {fileID: 573731726}
-  overlayFirstStem: 4
+  overlayFirstStem: 3
   baseGain: 1
   overlayGain: 1
   startSilent: 1
@@ -4579,8 +4631,8 @@ Transform:
   m_GameObject: {fileID: 2078172398}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 196349.06, y: 4929.5, z: 68140.88}
-  m_LocalScale: {x: 3.4208007, y: 1, z: 3.4208007}
+  m_LocalPosition: {x: 58.34865, y: 4929.5, z: -129.46025}
+  m_LocalScale: {x: 3.311729, y: 1, z: 3.311729}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1558261365}
@@ -4796,3 +4848,4 @@ SceneRoots:
   - {fileID: 1617711648}
   - {fileID: 1128742719}
   - {fileID: 886874775}
+  - {fileID: 1058603430}

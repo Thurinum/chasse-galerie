@@ -150,7 +150,10 @@ namespace ChasseGalerie.Gameplay
                 bottlePrefab,
                 spawnPoint.position,
                 spawnPoint.rotation,
-                null);
+                canoe);
+
+            if (_current != null)
+                _current.SetCanoe(canoe);
         }
 
         private void PlaceBottle(BeerBottle bottle)
@@ -158,6 +161,7 @@ namespace ChasseGalerie.Gameplay
             if (spawnPoint == null)
                 return;
 
+            bottle.SetCanoe(canoe);
             bottle.PlaceAt(spawnPoint.position, spawnPoint.rotation);
         }
     }
