@@ -25,6 +25,8 @@ namespace ChasseGalerie.ProceduralTerrain
         [SerializeField] Vector3 maxScale = Vector3.one;
         [SerializeField, Min(0f)] float spawnWeight = 1f;
         [SerializeField] bool randomSpawn = true;
+        [SerializeField] TerrainVillageRole villageRole = TerrainVillageRole.Any;
+        [SerializeField] bool useImpostor = true;
         [SerializeField] List<TerrainPointLightAttachment> lightAttachments = new List<TerrainPointLightAttachment>();
         [SerializeField] Texture2D impostorTexture;
         [SerializeField] Texture2D impostorEmissionTexture;
@@ -87,6 +89,8 @@ namespace ChasseGalerie.ProceduralTerrain
         }
         public float SpawnWeight => Mathf.Max(0f, spawnWeight);
         public bool RandomSpawn => randomSpawn;
+        public TerrainVillageRole VillageRole => villageRole;
+        public bool UseImpostor => useImpostor;
         public IReadOnlyList<TerrainPointLightAttachment> LightAttachments => lightAttachments;
         public Texture2D ImpostorTexture => impostorTexture;
         public Texture2D ImpostorEmissionTexture => impostorEmissionTexture;
@@ -105,6 +109,17 @@ namespace ChasseGalerie.ProceduralTerrain
         {
             impostorTexture = texture;
             impostorSize = size;
+        }
+
+        public void SetUseImpostor(bool value)
+        {
+            useImpostor = value;
+        }
+
+        public void SetLods(Mesh[] meshes, float[] distances)
+        {
+            lodMeshes = meshes ?? new Mesh[0];
+            lodDistances = distances ?? new float[0];
         }
 
         public void SetImpostorEmission(Texture2D texture)

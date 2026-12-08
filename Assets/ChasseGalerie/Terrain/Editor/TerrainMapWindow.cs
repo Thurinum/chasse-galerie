@@ -16,6 +16,7 @@ namespace ChasseGalerie.Terrain.EditorTools
         [SerializeField] ProceduralTerrainWorld world;
         [SerializeField] int pixelsPerChunk = 8;
         [SerializeField] bool _showTiles = true;
+        [SerializeField] bool _showVillages = true;
         [SerializeField] bool _followViewer = true;
 
         Texture2D _map;
@@ -25,6 +26,8 @@ namespace ChasseGalerie.Terrain.EditorTools
 
         Texture2D _water;
         TerrainPack _waterSource;
+
+        readonly System.Collections.Generic.List<TerrainVillage> _villages = new System.Collections.Generic.List<TerrainVillage>();
 
         float _scale = 0.05f;
         Vector2 _centre;
@@ -120,6 +123,7 @@ namespace ChasseGalerie.Terrain.EditorTools
 
                 _showGrid = GUILayout.Toggle(_showGrid, "Grid", EditorStyles.toolbarButton, GUILayout.Width(40f));
                 _showTiles = GUILayout.Toggle(_showTiles, "Tiles", EditorStyles.toolbarButton, GUILayout.Width(44f));
+                _showVillages = GUILayout.Toggle(_showVillages, "Villages", EditorStyles.toolbarButton, GUILayout.Width(60f));
                 _followViewer = GUILayout.Toggle(_followViewer, "Follow", EditorStyles.toolbarButton, GUILayout.Width(52f));
                 GUILayout.FlexibleSpace();
 
@@ -165,7 +169,69 @@ namespace ChasseGalerie.Terrain.EditorTools
 
             if (_showGrid) DrawChunkGrid(rect);
             if (_showTiles) DrawActiveTiles(area);
+            if (_showVillages) DrawVillages(area);
             DrawViewerMarker(area);
+        }
+
+        void DrawVillages(Rect area)
+        {
+            if (world == null) return;
+
+            var first = ScreenToWorld(new Vector2(area.xMin, area.yMax), area);
+            var second = ScreenToWorld(new Vector2(area.xMax, area.yMin), area);
+            var min = Vector2.Min(first, second);
+            var max = Vector2.Max(first, second);
+
+            world.GetVillages(min, max, _villages);
+            if (_villages.Count == 0) return;
+
+            Handles.BeginGUI();
+            var previous = Handles.color;
+
+            for (var i = 0; i < _villages.Count; i++)
+            {
+                var village = _villages[i];
+                var centre = WorldToScreen(village.Center, area);
+                var radius = Mathf.Max(3f, village.Radius * _scale);
+
+                Handles.color = new Color(1f, 0.78f, 0.35f, 0.35f);
+                DrawCircle(centre, radius, 32);
+
+                Handles.color = new Color(1f, 0.86f, 0.5f, 0.95f);
+                for (var r = 0; r < village.Roads.Length; r++)
+                {
+                    var road = village.Roads[r];
+                    var a = WorldToScreen(road.Start, area);
+                    var b = WorldToScreen(road.End, area);
+                    Handles.DrawAAPolyLine(2f, (Vector3)a, (Vector3)b);
+                }
+
+                for (var p = 0; p < village.Plots.Length; p++)
+                {
+                    var plot = village.Plots[p];
+                    var size = Mathf.Max(1.5f, plot.FootprintRadius * _scale * 0.6f);
+                    var point = WorldToScreen(plot.Position, area);
+                    Handles.color = plot.Landmark
+                        ? new Color(1f, 0.55f, 0.2f, 0.95f)
+                        : new Color(0.95f, 0.95f, 0.9f, 0.8f);
+                    Handles.DrawSolidDisc(point, Vector3.forward, size);
+                }
+            }
+
+            Handles.color = previous;
+            Handles.EndGUI();
+        }
+
+        static void DrawCircle(Vector2 centre, float radius, int segments)
+        {
+            for (var i = 0; i < segments; i++)
+            {
+                var a = i * Mathf.PI * 2f / segments;
+                var b = (i + 1) * Mathf.PI * 2f / segments;
+                Handles.DrawLine(
+                    centre + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * radius,
+                    centre + new Vector2(Mathf.Cos(b), Mathf.Sin(b)) * radius);
+            }
         }
 
         void DrawChunkGrid(Rect mapRect)

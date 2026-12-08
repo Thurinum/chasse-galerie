@@ -44,6 +44,13 @@ Shader "ChasseGalerie/Procedural/Terrain"
         _HighStart ("High Elevation Start", Range(0, 1)) = 0.82
         _HighEnd ("High Elevation End", Range(0, 1)) = 0.96
         _Tint ("Tint", Color) = (1, 1, 1, 1)
+
+        [Header(Village Roads)]
+        _RoadColor ("Road Colour", Color) = (0.36, 0.29, 0.21, 1)
+        _RoadStrength ("Road Strength", Range(0, 1)) = 0.9
+        _RoadEdgeSoftness ("Road Edge Softness", Range(0.01, 2)) = 0.35
+        _RoadRoughness ("Road Roughness", Range(0, 1)) = 0.98
+        _RoadNormalIntensity ("Road Normal Intensity", Range(0, 2)) = 0.35
     }
 
     SubShader
@@ -83,6 +90,14 @@ Shader "ChasseGalerie/Procedural/Terrain"
             #include "TerrainInput.hlsl"
 
             float4 _TerrainHeightRange;
+
+            float TerrainRoadDistance(float2 position, float2 from, float2 to)
+            {
+                float2 delta = to - from;
+                float lengthSquared = dot(delta, delta);
+                float t = lengthSquared > 0.0001 ? saturate(dot(position - from, delta) / lengthSquared) : 0.0;
+                return length(from + delta * t - position);
+            }
 
             struct Attributes
             {
@@ -171,6 +186,28 @@ Shader "ChasseGalerie/Procedural/Terrain"
                 albedo = lerp(albedo, highSample.rgb, highWeight);
                 roughness = lerp(roughness, _HighRoughness, highWeight);
                 normalIntensity = lerp(normalIntensity, _HighNormalIntensity, highWeight);
+
+                float roadDistance = 1e6;
+                if (_RoadCount > 0.5)
+                {
+                    float2 roadPoint = input.positionWS.xz;
+                    roadDistance = TerrainRoadDistance(roadPoint, _RoadSeg0.xy, _RoadSeg0.zw) - _RoadWidth0.x;
+                    roadDistance = min(roadDistance, TerrainRoadDistance(roadPoint, _RoadSeg1.xy, _RoadSeg1.zw) - _RoadWidth1.x);
+                    roadDistance = min(roadDistance, TerrainRoadDistance(roadPoint, _RoadSeg2.xy, _RoadSeg2.zw) - _RoadWidth2.x);
+                    roadDistance = min(roadDistance, TerrainRoadDistance(roadPoint, _RoadSeg3.xy, _RoadSeg3.zw) - _RoadWidth3.x);
+                    roadDistance = min(roadDistance, TerrainRoadDistance(roadPoint, _RoadSeg4.xy, _RoadSeg4.zw) - _RoadWidth4.x);
+                    roadDistance = min(roadDistance, TerrainRoadDistance(roadPoint, _RoadSeg5.xy, _RoadSeg5.zw) - _RoadWidth5.x);
+                    roadDistance = min(roadDistance, TerrainRoadDistance(roadPoint, _RoadSeg6.xy, _RoadSeg6.zw) - _RoadWidth6.x);
+                    roadDistance = min(roadDistance, TerrainRoadDistance(roadPoint, _RoadSeg7.xy, _RoadSeg7.zw) - _RoadWidth7.x);
+                }
+
+                float roadEdge = max(_RoadEdgeSoftness, fwidth(roadDistance));
+                float roadWeight = (1.0 - smoothstep(-roadEdge, roadEdge, roadDistance)) * _RoadStrength;
+                half3 roadAlbedo = lerp(slopeSample.rgb, _RoadColor.rgb, 0.55) * (0.78 + noise * 0.44);
+
+                albedo = lerp(albedo, roadAlbedo, roadWeight);
+                roughness = lerp(roughness, _RoadRoughness, roadWeight);
+                normalIntensity = lerp(normalIntensity, _RoadNormalIntensity, roadWeight);
 
                 albedo *= _Tint.rgb;
 

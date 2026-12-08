@@ -15,6 +15,8 @@ namespace ChasseGalerie.ProceduralTerrain
 
         readonly TerrainPointPalette _palette;
         readonly TerrainForestPack _forest;
+        readonly TerrainVillageGenerator _villages;
+        readonly int _maxVillageBuildingsPerTile;
         readonly int _pointsPerTile;
         readonly float _tileSize;
         readonly int _seed;
@@ -30,6 +32,7 @@ namespace ChasseGalerie.ProceduralTerrain
         readonly int[] _typeCounts = new int[Types.Length];
         readonly int[] _cooldowns = new int[Types.Length];
         readonly float[] _weights = new float[Types.Length];
+        readonly List<TerrainVillage> _villagesInTile = new List<TerrainVillage>();
 
         public TerrainPointGenerator(
             TerrainPointPalette palette,
@@ -40,10 +43,14 @@ namespace ChasseGalerie.ProceduralTerrain
             bool clearTreesAroundBuildings,
             float pointMargin,
             float buildingClearanceMin,
-            float buildingClearancePadding)
+            float buildingClearancePadding,
+            TerrainVillageGenerator villages,
+            int maxVillageBuildingsPerTile)
         {
             _palette = palette;
             _forest = forest;
+            _villages = villages;
+            _maxVillageBuildingsPerTile = Mathf.Max(0, maxVillageBuildingsPerTile);
             _pointsPerTile = Mathf.Max(0, pointsPerTile);
             _tileSize = tileSize;
             _seed = seed;
@@ -70,6 +77,9 @@ namespace ChasseGalerie.ProceduralTerrain
                 if (_palette != null && !_palette.HasRandomSpawnDefinition(type))
                     _baseProbabilities[i] = 0f;
 
+                if (_villages != null && _villages.HasDefinitions && type == TerrainPointType.Building)
+                    _baseProbabilities[i] = 0f;
+
                 total += _baseProbabilities[i];
             }
 
@@ -94,9 +104,30 @@ namespace ChasseGalerie.ProceduralTerrain
         public List<TerrainPoint> Generate(Vector2Int coordinate, TerrainHeightMap heightMap, float skirtDepth)
         {
             var points = new List<TerrainPoint>(_pointsPerTile + 8);
-            if (_pointsPerTile == 0 || _palette == null)
+            if (_palette == null)
                 return points;
 
+            var origin = new Vector3(coordinate.x * _tileSize, 0f, coordinate.y * _tileSize);
+
+            if (_pointsPerTile > 0)
+                GenerateScatterPoints(points, coordinate, origin, heightMap, skirtDepth);
+
+            AppendVillagePoints(points, origin, heightMap, skirtDepth);
+            RemoveTreesNearRoads(points);
+
+            if (_clearTreesAroundBuildings)
+                RemoveTreesNearBuildings(points, points);
+
+            return points;
+        }
+
+        void GenerateScatterPoints(
+            List<TerrainPoint> points,
+            Vector2Int coordinate,
+            Vector3 origin,
+            TerrainHeightMap heightMap,
+            float skirtDepth)
+        {
             var random = new DeterministicRandom(DeterministicRandom.Hash(coordinate.x, coordinate.y, (uint)_seed));
             var pointCount = Mathf.Max(1, Mathf.RoundToInt(_pointsPerTile * random.Range(0.85f, 1.15f)));
 
@@ -109,7 +140,6 @@ namespace ChasseGalerie.ProceduralTerrain
             var hasLastType = false;
             var lastType = TerrainPointType.Tree;
             var clusterAnchor = Vector3.zero;
-            var origin = new Vector3(coordinate.x * _tileSize, 0f, coordinate.y * _tileSize);
 
             for (var i = 0; i < pointCount; i++)
             {
@@ -137,11 +167,74 @@ namespace ChasseGalerie.ProceduralTerrain
                 lastType = type;
                 hasLastType = true;
             }
+        }
 
-            if (_clearTreesAroundBuildings)
-                RemoveTreesNearBuildings(points, points);
+        void AppendVillagePoints(List<TerrainPoint> points, Vector3 origin, TerrainHeightMap heightMap, float skirtDepth)
+        {
+            if (_villages == null)
+                return;
 
-            return points;
+            var clearance = _villages.RoadHalfWidth + _villages.RoadTreeClearance + 4f;
+            _villages.GetVillages(
+                origin.x - clearance,
+                origin.z - clearance,
+                origin.x + _tileSize + clearance,
+                origin.z + _tileSize + clearance,
+                _villagesInTile);
+
+            if (_maxVillageBuildingsPerTile <= 0)
+                return;
+
+            var added = 0;
+            for (var villageIndex = 0; villageIndex < _villagesInTile.Count; villageIndex++)
+            {
+                var plots = _villagesInTile[villageIndex].Plots;
+                for (var i = 0; i < plots.Length; i++)
+                {
+                    if (added >= _maxVillageBuildingsPerTile)
+                        return;
+
+                    var plot = plots[i];
+                    var localX = plot.Position.x - origin.x;
+                    var localZ = plot.Position.y - origin.z;
+
+                    if (localX < 0f || localX > _tileSize || localZ < 0f || localZ > _tileSize)
+                        continue;
+
+                    var normal = heightMap.SampleLocalNormal(localX, localZ);
+                    if (!IsSlopeAllowed(TerrainPointType.Building, normal.y))
+                        continue;
+
+                    var height = heightMap.SampleLocalHeight(localX, localZ) - skirtDepth * 0.02f;
+                    var position = origin + new Vector3(
+                        localX,
+                        height + plot.Definition.GroundOffset * plot.Scale.y,
+                        localZ);
+
+                    points.Add(new TerrainPoint(
+                        plot.Definition,
+                        position,
+                        Quaternion.Euler(0f, plot.RotationY, 0f),
+                        plot.Scale));
+                    added++;
+                }
+            }
+        }
+
+        void RemoveTreesNearRoads(List<TerrainPoint> points)
+        {
+            if (_villages == null || _villagesInTile.Count == 0)
+                return;
+
+            for (var i = points.Count - 1; i >= 0; i--)
+            {
+                var point = points[i];
+                if (point.Definition.Type != TerrainPointType.Tree)
+                    continue;
+
+                if (_villages.IsInsideRoadClearing(_villagesInTile, point.Position.x, point.Position.z))
+                    points.RemoveAt(i);
+            }
         }
 
         TerrainPointType PickType(ref DeterministicRandom random, bool hasLastType, TerrainPointType lastType)

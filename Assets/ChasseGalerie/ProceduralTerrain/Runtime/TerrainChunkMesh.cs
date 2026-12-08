@@ -6,6 +6,13 @@ namespace ChasseGalerie.ProceduralTerrain
 {
     public sealed class TerrainChunkMesh
     {
+        public const int MaxRoadsPerChunk = 8;
+        const float UnusedRoadHalfWidth = -100000f;
+
+        static readonly int[] RoadSegmentIds = CreateRoadIds("_RoadSeg");
+        static readonly int[] RoadWidthIds = CreateRoadIds("_RoadWidth");
+        static readonly int RoadCountId = Shader.PropertyToID("_RoadCount");
+
         public readonly Vector2Int Coordinate;
         public readonly List<TerrainTile> Tiles = new List<TerrainTile>();
         public Mesh Mesh;
@@ -15,6 +22,8 @@ namespace ChasseGalerie.ProceduralTerrain
         public bool CastsShadows = true;
         public bool Dirty = true;
         public bool HasGeometry;
+        public bool HasRoads;
+        public MaterialPropertyBlock RoadProperties { get; private set; }
 
         readonly int _tilesPerChunk;
         readonly float _tileSize;
@@ -36,6 +45,47 @@ namespace ChasseGalerie.ProceduralTerrain
 
         public Matrix4x4 Matrix => _matrix;
         public bool IsEmpty => Tiles.Count == 0;
+
+        static int[] CreateRoadIds(string prefix)
+        {
+            var ids = new int[MaxRoadsPerChunk];
+            for (var i = 0; i < ids.Length; i++)
+                ids[i] = Shader.PropertyToID(prefix + i);
+
+            return ids;
+        }
+
+        public void SetRoads(TerrainRoadSegment[] roads)
+        {
+            if (roads == null || roads.Length == 0)
+            {
+                HasRoads = false;
+                return;
+            }
+
+            if (RoadProperties == null)
+                RoadProperties = new MaterialPropertyBlock();
+
+            RoadProperties.Clear();
+            var count = Mathf.Min(roads.Length, MaxRoadsPerChunk);
+            for (var i = 0; i < MaxRoadsPerChunk; i++)
+            {
+                if (i >= count)
+                {
+                    RoadProperties.SetVector(RoadWidthIds[i], new Vector4(UnusedRoadHalfWidth, 0f, 0f, 0f));
+                    continue;
+                }
+
+                var road = roads[i];
+                RoadProperties.SetVector(
+                    RoadSegmentIds[i],
+                    new Vector4(road.Start.x, road.Start.y, road.End.x, road.End.y));
+                RoadProperties.SetVector(RoadWidthIds[i], new Vector4(road.HalfWidth, 0f, 0f, 0f));
+            }
+
+            RoadProperties.SetFloat(RoadCountId, count);
+            HasRoads = true;
+        }
 
         public void Add(TerrainTile tile)
         {

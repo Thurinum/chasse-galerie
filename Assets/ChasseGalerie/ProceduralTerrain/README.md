@@ -33,15 +33,29 @@ Each tile has:
 - Material (optional)
 - Minimum and maximum scale
 - Spawn weight
-- Baked impostor texture and world size
+- Mesh LOD meshes and per-level distances
+- Baked impostor texture and world size, plus a `useImpostor` opt-out
 - Optional point-light attachments
 
-For each tile, points are placed with a uniform distribution and the palette's Markov sampler chooses each point's type. Base probabilities are normalized; the previous point's type gets a persistence boost, buildings use a hamlet cluster and cooldown, and a clearing removes trees around buildings.
+For each tile, points are placed with a uniform distribution and the palette's Markov sampler chooses each point's type. Base probabilities are normalized and the previous point's type gets a persistence boost. Trees, rocks and obstacles come from that sampler; buildings do not (see below), and a clearing removes trees around buildings and along roads.
+
+## Villages
+
+Buildings are placed by `TerrainVillageGenerator`, which is deterministic in world space and independent of tile boundaries:
+
+- One candidate village per `villageCellSize` cell. A candidate is kept only when the height field has data across its footprint, the ground is flat enough and it is clear of water.
+- Each village gets a bent main street plus two to five side roads. The road count is capped at `TerrainVillage.MaxRoads` because the whole network is uploaded per chunk.
+- Houses are laid out on both sides of every road, facing the street, with a seeded mix of gaps and overlaps rejected against the plots already placed. A landmark definition is placed on the main street for `villageLandmarkChance` of villages.
+- Trees are removed inside the road corridor and around buildings.
+
+Roads are painted by the terrain material: each terrain chunk uploads up to eight road segments through a `MaterialPropertyBlock`, and `Terrain.shader` evaluates the distance to those segments per pixel, but only when the chunk has roads.
+
+Tuning is on `ProceduralTerrainWorld` under **Villages** (`villageCellSize`, `villageChance`, radius range, road width, spacing, setback, skip chance, landmark chance, tree clearance, `maxVillageBuildingsPerTile`). `TerrainPointDefinition.VillageRole` decides whether a definition is used as a house, a landmark, or both (`Any`).
 
 ## Rendering and culling
 
 - Terrain tiles are regular `MeshRenderer`s with one shared material.
-- Near point meshes use `Graphics.RenderMeshInstanced`; far tiles use camera-facing billboard impostors.
+- Near point meshes use `Graphics.RenderMeshInstanced`; far tiles use camera-facing billboard impostors for definitions that enable them, while definitions with mesh LODs keep drawing their cheapest mesh.
 - Frustum culling runs per tile and per point spatial cell.
 - Terrain-aware occlusion marches camera-to-bounds rays through the loaded height-field tiles and is refreshed on `occlusionUpdateInterval`.
 - Near tiles are exempt from occlusion testing to avoid pop-in.
@@ -58,6 +72,7 @@ The main knobs are public fields on `ProceduralTerrainWorld`:
 - Shape: frequency, amplitude, octaves, ridge strength, warp.
 - LOD: four mesh resolutions and three distance thresholds.
 - Points: `pointsPerTile`, `pointMeshDistance`, clearing and margin behavior.
+- Villages: cell size, chance, radius range and the road/house layout knobs.
 - Culling: occlusion toggle, refresh interval, near distance, ray bias.
 
 `TerrainPointPalette` controls type probabilities and clustering. `TerrainPointDefinition` controls per-mesh scale ranges.

@@ -32,6 +32,28 @@ CBUFFER_START(UnityPerMaterial)
     float _HighStart;
     float _HighEnd;
     float4 _Tint;
+    float _RoadCount;
+    float _RoadStrength;
+    float _RoadEdgeSoftness;
+    float _RoadRoughness;
+    float _RoadNormalIntensity;
+    float4 _RoadColor;
+    float4 _RoadSeg0;
+    float4 _RoadWidth0;
+    float4 _RoadSeg1;
+    float4 _RoadWidth1;
+    float4 _RoadSeg2;
+    float4 _RoadWidth2;
+    float4 _RoadSeg3;
+    float4 _RoadWidth3;
+    float4 _RoadSeg4;
+    float4 _RoadWidth4;
+    float4 _RoadSeg5;
+    float4 _RoadWidth5;
+    float4 _RoadSeg6;
+    float4 _RoadWidth6;
+    float4 _RoadSeg7;
+    float4 _RoadWidth7;
 CBUFFER_END
 
 #endif
