@@ -14,17 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: ChasseGalerie.ProceduralTerrain::ChasseGalerie.ProceduralTerrain.TerrainPointPalette
   definitions:
   - {fileID: 11400000, guid: 9e700c1af41437d4393d4bf21c2afdef, type: 2}
-  - {fileID: 11400000, guid: f4abb488111b13048b0e9aa248118d11, type: 2}
-  - {fileID: 11400000, guid: 74c9f5331e3211b4782595d098e81410, type: 2}
-  - {fileID: 11400000, guid: 1b40f41aef9e9a9499a32fd368256a0d, type: 2}
-  - {fileID: 11400000, guid: 017eb8894865a0549a6b19943c0659b4, type: 2}
-  - {fileID: 11400000, guid: 831a43252201a32438185642c194fefe, type: 2}
-  - {fileID: 11400000, guid: dc68d97f924681a478ae8fc89743d304, type: 2}
-  - {fileID: 11400000, guid: 859ae40cbac06304bb0b2d6f2a117924, type: 2}
-  - {fileID: 11400000, guid: f4197eab91e3b86418cc16f795ef54f7, type: 2}
-  - {fileID: 11400000, guid: be50676576157f842813a583be38661a, type: 2}
-  - {fileID: 11400000, guid: 9923bc82c76c0324e8b128e657e47654, type: 2}
-  - {fileID: 11400000, guid: f8f5faa9ae0bec24d902dcb404dfb373, type: 2}
+  - {fileID: 11400000, guid: fec22f9f2cdf4c179c9d50c26c638df5, type: 2}
+  - {fileID: 11400000, guid: 42baf4b7d1e71014da6d0b031539944b, type: 2}
   - {fileID: 11400000, guid: 97c08e6372644d8499c0c6fb38655dee, type: 2}
   - {fileID: 11400000, guid: 1a614101229479245825561bdeab4fe5, type: 2}
   - {fileID: 11400000, guid: 791c2bbd4f3fd0d4a9b1b9e944da0ab4, type: 2}
