@@ -25,8 +25,8 @@ MonoBehaviour:
   AmbienceDriftDepth: 0.1
   AmbienceDriftRateMin: 0.02
   AmbienceDriftRateMax: 0.07
-  CrowAudibleDistance: 150
-  CrowVolume: 0.7
+  CrowAudibleDistance: 400
+  CrowVolume: 0.9
   CrowPitchJitter: 0.12
   WhooshAudibleDistance: 70
   WhooshMinMissDistance: 2

@@ -16,7 +16,6 @@ namespace ChasseGalerie.Gameplay
             Container.Bind<PlayerCharacter>().FromComponentInHierarchy().AsSingle();
             Container.Bind<AlcoholismComponent>().FromComponentInHierarchy().AsSingle();
             Container.Bind<CanoeDriver>().FromComponentInHierarchy().AsSingle();
-            Container.Bind<FlockController>().FromComponentInHierarchy().AsSingle();
             Container.Bind<SoundAmbience>().FromComponentInHierarchy().AsSingle();
             Container.BindInterfacesAndSelfTo<PaddleAudio>().AsSingle().NonLazy();
             Container.BindInterfacesAndSelfTo<DrinkAudio>().AsSingle().NonLazy();

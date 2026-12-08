@@ -279,6 +279,7 @@ MonoBehaviour:
   overrideFog: 1
   fogColor: {r: 0.66, g: 0.7, b: 0.76, a: 1}
   fogNightColor: {r: 0.16, g: 0.2, b: 0.27, a: 1}
+  fogGroundColor: {r: 1, g: 0.32, b: 0.03, a: 1}
   fogDensity: 0.01
   fogHaze: 0.45
   exclusiveFog: 0
@@ -925,8 +926,8 @@ Transform:
   m_GameObject: {fileID: 329044201}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 6.5564246, y: 6412, z: -13.502681}
-  m_LocalScale: {x: 3.7875755, y: 1, z: 3.7875755}
+  m_LocalPosition: {x: 521.8223, y: 6412, z: 61.571217}
+  m_LocalScale: {x: 4.2671146, y: 1, z: 4.2671146}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1558261365}
@@ -2039,7 +2040,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2243020122246761220, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 61.4
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2243020122246761220, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -2059,7 +2060,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2243020122508800755, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 35.73
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2243020122508800755, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -2087,7 +2088,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2243020122894124685, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 39.07
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2243020122894124685, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -2147,7 +2148,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4750419573833148750, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 32.34
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4750419573833148750, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -2183,7 +2184,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4750419574852684551, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 34.8
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4750419574852684551, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -2211,7 +2212,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4750419575382347206, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 61.4
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4750419575382347206, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -2239,7 +2240,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4750419575962273167, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 35.73
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4750419575962273167, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -2699,6 +2700,19 @@ MonoBehaviour:
   maxPointGenerationsPerFrame: 2
   maxPointLights: 32
   pointLightDistance: 120
+  villages: 1
+  villageCellSize: 256
+  villageChance: 0.0015
+  villageRadiusMin: 90
+  villageRadiusMax: 150
+  villageMaxReliefRatio: 0.07
+  villageRoadWidth: 4
+  villageHouseSpacing: 14
+  villageHouseSetback: 2.5
+  villageHouseSkipChance: 0.2
+  villageLandmarkChance: 0.7
+  villageRoadTreeClearance: 3
+  maxVillageBuildingsPerTile: 18
   occlusionCulling: 1
   occlusionMode: 0
   occlusionUpdateInterval: 0.12
@@ -3567,52 +3581,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1642254961
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1642254962}
-  - component: {fileID: 1642254963}
-  m_Layer: 0
-  m_Name: Birds
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1642254962
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1642254961}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1642254963
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1642254961}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cbec7c788cc1dee488d1f01c52c7b6a8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: ChasseGalerie.Gameplay::ChasseGalerie.Gameplay.FlockController
-  terrain: {fileID: 1167837121}
-  viewer: {fileID: 0}
 --- !u!1 &1670075997
 GameObject:
   m_ObjectHideFlags: 0
@@ -3720,6 +3688,13 @@ MonoBehaviour:
   ejectSideSpeed: 1.5
   ejectForwardSpeed: 1
   groundedHeadHeight: 0.6
+  spinSpeed: 180
+  spinVariance: 60
+  groundFriction: 6
+  cameraClearance: 0.2
+  deathLookUpDegrees: 80
+  deathLookUpDelay: 1.1
+  deathPoseSeconds: 1
 --- !u!4 &2038513455 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4808930728218325122, guid: 916cc1145e174ae4d966b99d8fe8d1f4, type: 3}
@@ -3753,8 +3728,8 @@ Transform:
   m_GameObject: {fileID: 2078172398}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 6.5564246, y: 4929.5, z: -13.502681}
-  m_LocalScale: {x: 2.7498255, y: 1, z: 2.7498255}
+  m_LocalPosition: {x: 521.8223, y: 4929.5, z: 61.571217}
+  m_LocalScale: {x: 3.2293649, y: 1, z: 3.2293649}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1558261365}
@@ -3907,4 +3882,3 @@ SceneRoots:
   - {fileID: 1617711648}
   - {fileID: 716342368}
   - {fileID: 1558261365}
-  - {fileID: 1642254962}

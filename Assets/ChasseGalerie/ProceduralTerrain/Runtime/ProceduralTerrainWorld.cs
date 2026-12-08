@@ -194,18 +194,6 @@ namespace ChasseGalerie.ProceduralTerrain
 
         public int ActiveTileCount => _activeTiles.Count;
 
-        public float FogCullDistance
-        {
-            get
-            {
-                var localDistance = driveHorizonFog
-                    ? Mathf.Max(1, ringRadius) * tileSize * Mathf.Clamp(fogEndRatio, 0.3f, 1f)
-                    : Mathf.Max(1, pointGenerationRadius) * tileSize;
-                var scale = Mathf.Max(Mathf.Abs(transform.lossyScale.x), Mathf.Abs(transform.lossyScale.z));
-                return localDistance * scale;
-            }
-        }
-
         public TerrainTile GetActiveTile(int index)
         {
             if (index < 0 || index >= _activeTiles.Count)
