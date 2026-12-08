@@ -281,6 +281,8 @@ MonoBehaviour:
   fogNightColor: {r: 0.16, g: 0.2, b: 0.27, a: 1}
   fogDensity: 0.01
   fogHaze: 0.45
+  exclusiveFog: 0
+  absoluteFogColor: 0
   appliedKind: 0
 --- !u!1 &104543939
 GameObject:
@@ -923,8 +925,8 @@ Transform:
   m_GameObject: {fileID: 329044201}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -194.94124, y: 6412, z: 29.535757}
-  m_LocalScale: {x: 4.3373265, y: 1, z: 4.3373265}
+  m_LocalPosition: {x: 6.5564246, y: 6412, z: -13.502681}
+  m_LocalScale: {x: 3.7875755, y: 1, z: 3.7875755}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1558261365}
@@ -3565,6 +3567,52 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1642254961
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1642254962}
+  - component: {fileID: 1642254963}
+  m_Layer: 0
+  m_Name: Birds
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1642254962
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1642254961}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1642254963
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1642254961}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cbec7c788cc1dee488d1f01c52c7b6a8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ChasseGalerie.Gameplay::ChasseGalerie.Gameplay.FlockController
+  terrain: {fileID: 1167837121}
+  viewer: {fileID: 0}
 --- !u!1 &1670075997
 GameObject:
   m_ObjectHideFlags: 0
@@ -3705,8 +3753,8 @@ Transform:
   m_GameObject: {fileID: 2078172398}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -194.94124, y: 4929.5, z: 29.535757}
-  m_LocalScale: {x: 3.2995765, y: 1, z: 3.2995765}
+  m_LocalPosition: {x: 6.5564246, y: 4929.5, z: -13.502681}
+  m_LocalScale: {x: 2.7498255, y: 1, z: 2.7498255}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1558261365}
@@ -3859,3 +3907,4 @@ SceneRoots:
   - {fileID: 1617711648}
   - {fileID: 716342368}
   - {fileID: 1558261365}
+  - {fileID: 1642254962}
