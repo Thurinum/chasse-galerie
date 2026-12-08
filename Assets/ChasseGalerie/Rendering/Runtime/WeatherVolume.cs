@@ -35,10 +35,16 @@ namespace ChasseGalerie.Rendering
         [Tooltip("Haze tint multiplied into the sky colour. The object fog matches the tinted sky.")]
         [SerializeField] Color fogColor = new Color(0.66f, 0.7f, 0.76f, 1f);
         [SerializeField] Color fogNightColor = new Color(0.16f, 0.2f, 0.27f, 1f);
+        [Tooltip("Colour of the fog looking down, used by absolute fog volumes.")]
+        [SerializeField] Color fogGroundColor = new Color(1f, 0.32f, 0.03f, 1f);
         [Tooltip("Extinction per metre added to the sky atmosphere's base fog density.")]
         [Min(0f)] [SerializeField] float fogDensity = 0.006f;
         [Tooltip("How strongly the weather greys out the sky and fog.")]
         [Range(0f, 1f)] [SerializeField] float fogHaze = 0.45f;
+        [Tooltip("Use this volume's fog instead of blending it with the other volumes, as long as it has the highest priority.")]
+        [SerializeField] bool exclusiveFog;
+        [Tooltip("Use the fog colour directly instead of multiplying it by the sky colour. Requires Exclusive Fog.")]
+        [SerializeField] bool absoluteFogColor;
 
         [SerializeField, HideInInspector] WeatherKind appliedKind = WeatherKind.Snow;
 
@@ -46,6 +52,21 @@ namespace ChasseGalerie.Rendering
         public bool OverridesFog => overrideFog;
         public float FogDensity => fogDensity;
         public float FogHaze => fogHaze;
+        public bool ExclusiveFog => exclusiveFog;
+        public bool AbsoluteFogColor => absoluteFogColor;
+        public Color FogGroundColor => fogGroundColor;
+
+        public void SetFogColors(Color color, Color groundColor)
+        {
+            fogColor = color;
+            fogNightColor = color;
+            fogGroundColor = groundColor;
+        }
+
+        public void SetFogDensity(float value)
+        {
+            fogDensity = Mathf.Max(0f, value);
+        }
 
         void OnEnable()
         {

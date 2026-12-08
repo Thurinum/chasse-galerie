@@ -9,6 +9,7 @@ namespace ChasseGalerie.Gameplay
     {
         [Inject] private GameLoopConfig _config;
         [Inject] private ScreenFader _fader;
+        [Inject] private Alcoholism _alcoholism;
 
         [SerializeField] private Rigidbody body;
         [SerializeField] private Transform hell;
@@ -17,6 +18,8 @@ namespace ChasseGalerie.Gameplay
         private CanoeDriver _driver;
         private TerrainCollisionProbe _probe;
         private PlayerEjection _playerEjection;
+        private Renderer[] _renderers;
+        private Light[] _lights;
         private TerrainSurfaceSampler _sampler;
         private bool _hasSampler;
         private bool _diving;
@@ -32,6 +35,8 @@ namespace ChasseGalerie.Gameplay
             _driver = GetComponent<CanoeDriver>();
             _probe = GetComponent<TerrainCollisionProbe>();
             _playerEjection = GetComponentInChildren<PlayerEjection>(true);
+            _renderers = GetComponentsInChildren<Renderer>(true);
+            _lights = GetComponentsInChildren<Light>(true);
         }
 
         public void Begin()
@@ -92,10 +97,27 @@ namespace ChasseGalerie.Gameplay
             _landing = true;
             body.useGravity = true;
 
+            if (_config.CrashBlurSeconds > 0f)
+                _alcoholism.Drink(1f);
+
             if (_playerEjection != null)
                 _playerEjection.Eject(body.linearVelocity);
 
+            ApplyImpactSpin();
             StartCoroutine(CrashRoutine());
+        }
+
+        private void ApplyImpactSpin()
+        {
+            var velocity = body.linearVelocity;
+            var flat = new Vector3(velocity.x, 0f, velocity.z);
+            var direction = flat.sqrMagnitude > 0.0001f ? flat.normalized : body.transform.right;
+            var axis = Vector3.Cross(Vector3.up, direction);
+
+            body.AddTorque(axis * _config.CrashImpactSpin, ForceMode.VelocityChange);
+
+            if (_config.CrashImpactSpinVariance > 0f)
+                body.angularVelocity += Random.insideUnitSphere * _config.CrashImpactSpinVariance;
         }
 
         private void ResolveGround()
@@ -177,8 +199,20 @@ namespace ChasseGalerie.Gameplay
         {
             yield return new WaitForSecondsRealtime(_config.CrashSettleSeconds);
 
+            var blurred = _config.CrashBlurSeconds > 0f;
+
+            if (blurred)
+                yield return new WaitForSecondsRealtime(_config.CrashBlurSeconds);
+
             yield return _fader.FadeTo(1f, _config.FadeOutSeconds);
             Teleport();
+
+            if (_playerEjection != null)
+                _playerEjection.Reboard();
+
+            if (blurred)
+                _alcoholism.Drink(-_alcoholism.Level);
+
             _diving = false;
             _landing = false;
 
@@ -201,6 +235,29 @@ namespace ChasseGalerie.Gameplay
             body.angularVelocity = Vector3.zero;
             body.position = destination + _config.TeleportOffset;
             body.rotation = rotation;
+
+            HideCanoe();
+        }
+
+        private void HideCanoe()
+        {
+            var player = _playerEjection != null ? _playerEjection.transform : null;
+
+            for (var i = 0; i < _renderers.Length; i++)
+            {
+                var renderer = _renderers[i];
+                if (renderer == null) continue;
+                if (player != null && renderer.transform.IsChildOf(player)) continue;
+                renderer.enabled = false;
+            }
+
+            for (var i = 0; i < _lights.Length; i++)
+            {
+                var light = _lights[i];
+                if (light == null) continue;
+                if (player != null && light.transform.IsChildOf(player)) continue;
+                light.enabled = false;
+            }
         }
 
         private float SampleGround(Vector3 position)

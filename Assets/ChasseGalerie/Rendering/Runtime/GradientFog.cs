@@ -7,6 +7,9 @@ namespace ChasseGalerie.Rendering
         static readonly int SunColorId = Shader.PropertyToID("_GradientFogSunColor");
         static readonly int OppositeColorId = Shader.PropertyToID("_GradientFogOppositeColor");
         static readonly int WeatherColorId = Shader.PropertyToID("_GradientFogWeatherColor");
+        static readonly int WeatherZenithColorId = Shader.PropertyToID("_GradientFogWeatherZenithColor");
+        static readonly int WeatherGroundColorId = Shader.PropertyToID("_GradientFogWeatherGroundColor");
+        static readonly int WeatherAbsoluteId = Shader.PropertyToID("_GradientFogWeatherAbsolute");
         static readonly int SunAzimuthId = Shader.PropertyToID("_GradientFogSunAzimuth");
         static readonly int SunDirectionId = Shader.PropertyToID("_GradientFogSunDirection");
         static readonly int ScatterTintId = Shader.PropertyToID("_GradientFogScatterTint");
@@ -30,6 +33,9 @@ namespace ChasseGalerie.Rendering
             Shader.SetGlobalColor(SunColorId, Color.white);
             Shader.SetGlobalColor(OppositeColorId, Color.white);
             Shader.SetGlobalColor(WeatherColorId, Color.white);
+            Shader.SetGlobalColor(WeatherZenithColorId, Color.white);
+            Shader.SetGlobalColor(WeatherGroundColorId, Color.white);
+            Shader.SetGlobalFloat(WeatherAbsoluteId, 0f);
             Shader.SetGlobalColor(ScatterTintId, new Color(1f, 0.92f, 0.8f, 1f));
             Shader.SetGlobalVector(SunAzimuthId, new Vector4(0f, 1f, 0f, 0f));
             Shader.SetGlobalVector(SunDirectionId, new Vector4(0f, 1f, 0f, 0f));
@@ -102,17 +108,22 @@ namespace ChasseGalerie.Rendering
             Shader.SetGlobalColor(ScatterTintId, ToShaderColor(scatterTint));
         }
 
-        public static void SetWeather(Color color, float addedDensity, float weight)
+        public static void SetWeather(Color color, Color zenithColor, Color groundColor, float addedDensity, float weight,
+            bool absolute)
         {
             Shader.SetGlobalColor(WeatherColorId, ToShaderColor(color));
+            Shader.SetGlobalColor(WeatherZenithColorId, ToShaderColor(zenithColor));
+            Shader.SetGlobalColor(WeatherGroundColorId, ToShaderColor(groundColor));
             Shader.SetGlobalFloat(WeatherDensityId, Mathf.Max(0f, addedDensity));
             Shader.SetGlobalFloat(WeatherWeightId, Mathf.Clamp01(weight));
+            Shader.SetGlobalFloat(WeatherAbsoluteId, absolute ? 1f : 0f);
         }
 
         public static void ClearWeather()
         {
             Shader.SetGlobalFloat(WeatherDensityId, 0f);
             Shader.SetGlobalFloat(WeatherWeightId, 0f);
+            Shader.SetGlobalFloat(WeatherAbsoluteId, 0f);
         }
 
         public static void SetDistance(float start, float end)

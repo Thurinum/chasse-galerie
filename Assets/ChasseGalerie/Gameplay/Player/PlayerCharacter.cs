@@ -9,6 +9,11 @@ namespace ChasseGalerie.Gameplay
 
         private Camera _headCamera;
         private bool _headingAligned;
+        private bool _lookLocked;
+        private float _lookBlendFrom;
+        private float _lookBlendTo;
+        private float _lookBlendStart;
+        private float _lookBlendDuration;
         private float _lookPitch;
         private Quaternion _headRestRotation;
 
@@ -40,7 +45,7 @@ namespace ChasseGalerie.Gameplay
                 flatHead = new Vector3(up.x, 0f, up.z);
             }
 
-            if (flatHead.sqrMagnitude < 0.0001f)
+            if (flatHead.sqrMagnitude < 0.0001f || transform.parent == null)
                 return;
 
             var forwardBoat = transform.parent.forward;
@@ -53,11 +58,51 @@ namespace ChasseGalerie.Gameplay
             transform.rotation = Quaternion.Euler(0f, delta, 0f) * transform.rotation;
         }
 
+        private void Update()
+        {
+            if (_lookBlendDuration <= 0f)
+                return;
+
+            var t = Mathf.Clamp01((Time.time - _lookBlendStart) / _lookBlendDuration);
+            var smooth = Mathf.SmoothStep(0f, 1f, t);
+
+            _lookPitch = Mathf.Lerp(_lookBlendFrom, _lookBlendTo, smooth);
+            ApplyLookPitch();
+
+            if (t >= 1f)
+                _lookBlendDuration = 0f;
+        }
+
+        public void ForceLookUp(float degrees, float duration)
+        {
+            _lookLocked = true;
+            _lookBlendFrom = _lookPitch;
+            _lookBlendTo = Mathf.Clamp(-Mathf.Abs(degrees), -_config.MaxLookPitch, 0f);
+            _lookBlendStart = Time.time;
+            _lookBlendDuration = Mathf.Max(0.01f, duration);
+        }
+
+        public void ReleaseLook()
+        {
+            _lookLocked = false;
+            _lookBlendDuration = 0f;
+            _lookPitch = 0f;
+            ApplyLookPitch();
+        }
+
         public void Look(float yawDegrees, float pitchDegrees)
         {
+            if (_lookLocked)
+                return;
+
             transform.Rotate(0f, yawDegrees, 0f, Space.Self);
 
             _lookPitch = Mathf.Clamp(_lookPitch - pitchDegrees, -_config.MaxLookPitch, _config.MaxLookPitch);
+            ApplyLookPitch();
+        }
+
+        private void ApplyLookPitch()
+        {
             Head.localRotation = _headRestRotation * Quaternion.Euler(_lookPitch, 0f, 0f);
         }
     }

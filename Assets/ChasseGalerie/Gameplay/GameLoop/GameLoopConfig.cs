@@ -34,16 +34,26 @@ namespace ChasseGalerie.Gameplay
         [Range(0f, 1f)] public float CrashRestitution = 0.18f;
 
         [Tooltip("Rate at which the wreck stops sliding along the ground.")]
-        [Min(0f)] public float CrashGroundFriction = 5f;
+        [Min(0f)] public float CrashGroundFriction = 12f;
 
         [Tooltip("Rate at which the wreck's spin is damped on the ground.")]
-        [Min(0f)] public float CrashAngularFriction = 4f;
+        [Min(0f)] public float CrashAngularFriction = 8f;
+
+        [Tooltip("Spin kicked into the wreck when it first hits the ground, in radians per second.")]
+        [Min(0f)] public float CrashImpactSpin = 3f;
+
+        [Tooltip("Random portion added to the impact spin.")]
+        [Min(0f)] public float CrashImpactSpinVariance = 1.2f;
 
         [Tooltip("Seconds the wreck and ejected player are shown before the game-over fade.")]
         [Min(0f)] public float CrashSettleSeconds = 1.5f;
 
         [Header("Teleport")]
         public Vector3 TeleportOffset = new(0f, 1.5f, 0f);
+
+        [Header("Death Vision")]
+        [Tooltip("Seconds the full drunkenness blur is shown after the crash before the death fade.")]
+        [Min(0f)] public float CrashBlurSeconds = 1.2f;
 
         [Header("Fade")]
         [Min(0f)] public float FadeOutSeconds = 1.4f;

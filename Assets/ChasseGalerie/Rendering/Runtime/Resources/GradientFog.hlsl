@@ -4,6 +4,9 @@
 float4 _GradientFogSunColor;
 float4 _GradientFogOppositeColor;
 float4 _GradientFogWeatherColor;
+float4 _GradientFogWeatherZenithColor;
+float4 _GradientFogWeatherGroundColor;
+float _GradientFogWeatherAbsolute;
 float4 _GradientFogSunDirection;
 float4 _GradientFogSunAzimuth;
 float4 _GradientFogScatterTint;
@@ -83,6 +86,14 @@ float3 GradientFogColor(float3 viewDirection)
 float3 GradientWeatherFogColor(float3 viewDirection)
 {
     float3 direction = -viewDirection;
+    float up = saturate(direction.y);
+    float down = saturate(-direction.y);
+    float3 weatherGradient = lerp(_GradientFogWeatherColor.rgb, _GradientFogWeatherZenithColor.rgb, pow(up, 1.6));
+    weatherGradient = lerp(weatherGradient, _GradientFogWeatherGroundColor.rgb, pow(down, 1.4));
+
+    if (_GradientFogWeatherAbsolute > 0.5)
+        return weatherGradient;
+
     return GradientApplyWeather(GradientFogColor(viewDirection), direction);
 }
 

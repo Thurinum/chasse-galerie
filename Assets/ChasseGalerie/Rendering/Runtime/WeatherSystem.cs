@@ -40,6 +40,7 @@ namespace ChasseGalerie.Rendering
         Camera _camera;
         Light _sun;
         Color _fogColor = Color.white;
+        Color _fogGroundColor = Color.white;
         float _fogDensity;
         float _fogHaze;
         float _nightFactor;
@@ -90,10 +91,6 @@ namespace ChasseGalerie.Rendering
 
             WeatherVolume dominant = null;
             var dominantWeight = 0f;
-            var fogWeight = 0f;
-            var fogColor = Color.black;
-            var fogDensity = 0f;
-            var fogHaze = 0f;
 
             for (var i = 0; i < Volumes.Count; i++)
             {
@@ -103,20 +100,49 @@ namespace ChasseGalerie.Rendering
                 var weight = volume.EvaluateWeight(cameraPosition);
                 if (weight <= 0f) continue;
 
-                if (volume.OverridesFog)
-                {
-                    fogWeight += weight;
-                    fogColor += volume.EvaluateFogColor(nightFactor) * weight;
-                    fogDensity += volume.FogDensity * weight;
-                    fogHaze += volume.FogHaze * weight;
-                }
-
                 if (dominant == null ||
                     volume.Priority > dominant.Priority ||
                     (volume.Priority == dominant.Priority && weight > dominantWeight))
                 {
                     dominant = volume;
                     dominantWeight = weight;
+                }
+            }
+
+            var fogWeight = 0f;
+            var fogColor = Color.black;
+            var fogGround = Color.black;
+            var fogDensity = 0f;
+            var fogHaze = 0f;
+            var absoluteFog = false;
+
+            if (dominant != null && dominant.ExclusiveFog)
+            {
+                if (dominant.OverridesFog && dominantWeight > 0f)
+                {
+                    fogWeight = dominantWeight;
+                    fogColor = dominant.EvaluateFogColor(nightFactor) * dominantWeight;
+                    fogGround = dominant.FogGroundColor * dominantWeight;
+                    fogDensity = dominant.FogDensity * dominantWeight;
+                    fogHaze = dominant.FogHaze * dominantWeight;
+                    absoluteFog = dominant.AbsoluteFogColor;
+                }
+            }
+            else
+            {
+                for (var i = 0; i < Volumes.Count; i++)
+                {
+                    var volume = Volumes[i];
+                    if (volume == null || !volume.isActiveAndEnabled || !volume.OverridesFog) continue;
+
+                    var weight = volume.EvaluateWeight(cameraPosition);
+                    if (weight <= 0f) continue;
+
+                    fogWeight += weight;
+                    fogColor += volume.EvaluateFogColor(nightFactor) * weight;
+                    fogGround += volume.EvaluateFogColor(nightFactor) * weight;
+                    fogDensity += volume.FogDensity * weight;
+                    fogHaze += volume.FogHaze * weight;
                 }
             }
 
@@ -129,20 +155,32 @@ namespace ChasseGalerie.Rendering
 
             var hasFog = fogWeight > 1e-4f;
             var fogColorTarget = hasFog ? fogColor / fogWeight : _fogColor;
+            var fogGroundTarget = hasFog ? fogGround / fogWeight : _fogColor;
             var fogDensityTarget = hasFog ? fogDensity / fogWeight : 0f;
             var fogHazeTarget = hasFog ? fogHaze / fogWeight : 0f;
             fogColorTarget.a = 1f;
+            fogGroundTarget.a = 1f;
 
             _fogColor = Color.Lerp(_fogColor, fogColorTarget, smoothing);
             _fogColor.a = 1f;
+            _fogGroundColor = Color.Lerp(_fogGroundColor, fogGroundTarget, smoothing);
+            _fogGroundColor.a = 1f;
             _fogDensity = Mathf.Lerp(_fogDensity, fogDensityTarget, smoothing);
             _fogHaze = Mathf.Lerp(_fogHaze, fogHazeTarget, smoothing);
             _nightFactor = Mathf.Lerp(_nightFactor, nightFactor, smoothing);
 
-            var fogTint = Color.Lerp(GradientFog.SkyColor, GradientFog.SkyOppositeColor, 0.5f) * _fogColor;
+            var fogTint = absoluteFog
+                ? _fogColor
+                : Color.Lerp(GradientFog.SkyColor, GradientFog.SkyOppositeColor, 0.5f) * _fogColor;
             fogTint.a = 1f;
 
-            GradientFog.SetWeather(fogTint, _fogDensity, _fogHaze);
+            var fogZenith = absoluteFog ? fogTint * 0.75f : fogTint;
+            fogZenith.a = 1f;
+
+            var fogGroundTint = absoluteFog ? _fogGroundColor : fogTint;
+            fogGroundTint.a = 1f;
+
+            GradientFog.SetWeather(fogTint, fogZenith, fogGroundTint, _fogDensity, _fogHaze, absoluteFog);
 
             _precipitation?.Render(_state, _nightFactor, cameraPosition);
         }
