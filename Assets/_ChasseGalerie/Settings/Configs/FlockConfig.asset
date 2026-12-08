@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e895845b6c8a06d4387863d231b9785f, type: 3}
+  m_Name: FlockConfig
+  m_EditorClassIdentifier: ChasseGalerie.Gameplay::ChasseGalerie.Gameplay.FlockConfig
+  MinInterval: 15
+  MaxInterval: 30
+  InitialDelay: 5
+  MaxActiveFlocks: 2
+  BirdPrefab: {fileID: 4292170788808701894, guid: db6e49a961a101a4fae060afa788aeaa, type: 3}
+  MinBirds: 1
+  MaxBirds: 25
+  BirdScale: 4
+  SpawnCubeScale: 1.1
+  SpawnOvershoot: 15
+  FallbackFogDistance: 240
+  SpawnAboveBias: 0.65
+  SpawnArcDegrees: 140
+  MinFlightPitch: 3
+  MaxFlightPitch: 28
+  TerrainClearance: 25
+  DirectHitChance: 0.2
+  MaxMissDistance: 50
+  DangerousMissDistance: 6
+  MissAboveBias: 0.6
+  MissVerticalFraction: 0.35
+  SpeedMin: 17
+  SpeedMax: 24
+  NoiseAmplitude: 16
+  NoiseCyclesMin: 0.8
+  NoiseCyclesMax: 2.2
+  GraceRadius: 65
+  GraceFade: 25
+  PathSamples: 160
+  SeparationRadius: 2
+  NeighborRadius: 7
+  SeparationWeight: 14
+  AlignmentWeight: 1.1
+  CohesionWeight: 0.35
+  SeekWeight: 1.2
+  Jitter: 2.5
+  MaxAcceleration: 24
+  MinSpeed: 10
+  MaxSpeed: 34
+  MaxAnchorLag: 30
+  GraceFormationScale: 0.55
+  DangerousFormationScale: 0.4
+  BankPerTurnRate: 2.2
+  MaxBank: 55
+  BankWobble: 7
+  RotationSmoothing: 9
+  AnimationDistance: 110
+  RenderDistanceMargin: 20
+  DespawnDelay: 1.5
+  HitRadius: 3.5
+  ImpactSpeed: 6
+  ImpactRoll: 1.2
+  ImpactPitch: 0.8
+  ImpactYaw: 0.5
+  ImpactSizeBonus: 0.5
