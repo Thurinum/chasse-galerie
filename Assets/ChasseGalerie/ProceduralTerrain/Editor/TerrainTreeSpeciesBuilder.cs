@@ -144,7 +144,6 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
             serialized.FindProperty("species").enumValueIndex = (int)species;
             serialized.FindProperty("minHeight").floatValue = info.MinHeight;
             serialized.FindProperty("maxHeight").floatValue = info.MaxHeight;
-            serialized.FindProperty("crownRatio").floatValue = info.CrownRatio;
             serialized.FindProperty("mesh").objectReferenceValue = lod0;
             serialized.FindProperty("material").objectReferenceValue = leaf;
 
@@ -174,9 +173,6 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
             lod2Materials.arraySize = 2;
             lod2Materials.GetArrayElementAtIndex(0).objectReferenceValue = leaf;
             lod2Materials.GetArrayElementAtIndex(1).objectReferenceValue = bark;
-
-            serialized.FindProperty("minScale").vector3Value = Vector3.one;
-            serialized.FindProperty("maxScale").vector3Value = Vector3.one;
             serialized.FindProperty("spawnWeight").floatValue = 1f;
             serialized.FindProperty("randomSpawn").boolValue = true;
             serialized.FindProperty("impostorTexture").objectReferenceValue = null;
@@ -273,3 +269,4 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
         }
     }
 }
+

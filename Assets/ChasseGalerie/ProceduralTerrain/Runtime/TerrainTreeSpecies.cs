@@ -32,16 +32,14 @@ namespace ChasseGalerie.ProceduralTerrain
         public readonly Color Color;
         public readonly float MinHeight;
         public readonly float MaxHeight;
-        public readonly float CrownRatio;
 
-        public TerrainTreeSpeciesInfo(string code, bool evergreen, Color color, float minHeight, float maxHeight, float crownRatio)
+        public TerrainTreeSpeciesInfo(string code, bool evergreen, Color color, float minHeight, float maxHeight)
         {
             Code = code;
             Evergreen = evergreen;
             Color = color;
             MinHeight = minHeight;
             MaxHeight = maxHeight;
-            CrownRatio = crownRatio;
         }
     }
 
@@ -72,24 +70,24 @@ namespace ChasseGalerie.ProceduralTerrain
 
         static readonly TerrainTreeSpeciesInfo[] Infos =
         {
-            new TerrainTreeSpeciesInfo(string.Empty, false, Color.clear, 0f, 0f, 0f),
-            new TerrainTreeSpeciesInfo("ES", false, Winter(new Color(0.72f, 0.62f, 0.46f), 0.82f), 18f, 28f, 0.45f),
-            new TerrainTreeSpeciesInfo("BJ", false, Winter(new Color(0.74f, 0.67f, 0.50f), 0.82f), 15f, 22f, 0.40f),
-            new TerrainTreeSpeciesInfo("SB", true, Winter(new Color(0.18f, 0.36f, 0.24f), 0.22f), 15f, 25f, 0.28f),
-            new TerrainTreeSpeciesInfo("BP", false, Winter(new Color(0.80f, 0.78f, 0.72f), 0.80f), 12f, 20f, 0.38f),
-            new TerrainTreeSpeciesInfo("PE", false, Winter(new Color(0.72f, 0.66f, 0.54f), 0.82f), 15f, 25f, 0.38f),
-            new TerrainTreeSpeciesInfo("EN", true, Winter(new Color(0.14f, 0.28f, 0.25f), 0.22f), 12f, 22f, 0.25f),
-            new TerrainTreeSpeciesInfo("EB", true, Winter(new Color(0.23f, 0.42f, 0.35f), 0.22f), 15f, 25f, 0.27f),
-            new TerrainTreeSpeciesInfo("TO", true, Winter(new Color(0.23f, 0.35f, 0.23f), 0.22f), 8f, 15f, 0.30f),
-            new TerrainTreeSpeciesInfo("HG", false, Winter(new Color(0.74f, 0.70f, 0.62f), 0.82f), 18f, 28f, 0.48f),
-            new TerrainTreeSpeciesInfo("ER", false, Winter(new Color(0.76f, 0.65f, 0.56f), 0.82f), 15f, 22f, 0.45f),
-            new TerrainTreeSpeciesInfo("PB", true, Winter(new Color(0.21f, 0.42f, 0.26f), 0.22f), 20f, 32f, 0.30f),
-            new TerrainTreeSpeciesInfo("PG", true, Winter(new Color(0.29f, 0.42f, 0.24f), 0.22f), 12f, 22f, 0.28f),
-            new TerrainTreeSpeciesInfo("PR", true, Winter(new Color(0.35f, 0.44f, 0.22f), 0.22f), 18f, 28f, 0.30f),
-            new TerrainTreeSpeciesInfo("ML", false, Winter(new Color(0.78f, 0.76f, 0.68f), 0.82f), 12f, 20f, 0.30f),
-            new TerrainTreeSpeciesInfo("FEU", false, Winter(new Color(0.76f, 0.73f, 0.65f), 0.82f), 15f, 25f, 0.42f),
-            new TerrainTreeSpeciesInfo("RES", true, Winter(new Color(0.23f, 0.35f, 0.27f), 0.22f), 12f, 22f, 0.28f),
-            new TerrainTreeSpeciesInfo("AUT", false, Winter(new Color(0.74f, 0.72f, 0.66f), 0.82f), 12f, 22f, 0.40f)
+            new TerrainTreeSpeciesInfo(string.Empty, false, Color.clear, 0f, 0f),
+            new TerrainTreeSpeciesInfo("ES", false, Winter(new Color(0.72f, 0.62f, 0.46f), 0.82f), 18f, 28f),
+            new TerrainTreeSpeciesInfo("BJ", false, Winter(new Color(0.74f, 0.67f, 0.50f), 0.82f), 15f, 22f),
+            new TerrainTreeSpeciesInfo("SB", true, Winter(new Color(0.18f, 0.36f, 0.24f), 0.22f), 15f, 25f),
+            new TerrainTreeSpeciesInfo("BP", false, Winter(new Color(0.80f, 0.78f, 0.72f), 0.80f), 12f, 20f),
+            new TerrainTreeSpeciesInfo("PE", false, Winter(new Color(0.72f, 0.66f, 0.54f), 0.82f), 15f, 25f),
+            new TerrainTreeSpeciesInfo("EN", true, Winter(new Color(0.14f, 0.28f, 0.25f), 0.22f), 12f, 22f),
+            new TerrainTreeSpeciesInfo("EB", true, Winter(new Color(0.23f, 0.42f, 0.35f), 0.22f), 15f, 25f),
+            new TerrainTreeSpeciesInfo("TO", true, Winter(new Color(0.23f, 0.35f, 0.23f), 0.22f), 8f, 15f),
+            new TerrainTreeSpeciesInfo("HG", false, Winter(new Color(0.74f, 0.70f, 0.62f), 0.82f), 18f, 28f),
+            new TerrainTreeSpeciesInfo("ER", false, Winter(new Color(0.76f, 0.65f, 0.56f), 0.82f), 15f, 22f),
+            new TerrainTreeSpeciesInfo("PB", true, Winter(new Color(0.21f, 0.42f, 0.26f), 0.22f), 20f, 32f),
+            new TerrainTreeSpeciesInfo("PG", true, Winter(new Color(0.29f, 0.42f, 0.24f), 0.22f), 12f, 22f),
+            new TerrainTreeSpeciesInfo("PR", true, Winter(new Color(0.35f, 0.44f, 0.22f), 0.22f), 18f, 28f),
+            new TerrainTreeSpeciesInfo("ML", false, Winter(new Color(0.78f, 0.76f, 0.68f), 0.82f), 12f, 20f),
+            new TerrainTreeSpeciesInfo("FEU", false, Winter(new Color(0.76f, 0.73f, 0.65f), 0.82f), 15f, 25f),
+            new TerrainTreeSpeciesInfo("RES", true, Winter(new Color(0.23f, 0.35f, 0.27f), 0.22f), 12f, 22f),
+            new TerrainTreeSpeciesInfo("AUT", false, Winter(new Color(0.74f, 0.72f, 0.66f), 0.82f), 12f, 22f)
         };
 
         static readonly Dictionary<string, TerrainTreeSpecies> Codes = new Dictionary<string, TerrainTreeSpecies>
@@ -157,3 +155,5 @@ namespace ChasseGalerie.ProceduralTerrain
         }
     }
 }
+
+

@@ -15,14 +15,9 @@ namespace ChasseGalerie.ProceduralTerrain
         [SerializeField] Material[] lod1Materials = new Material[0];
         [SerializeField] Material[] lod2Materials = new Material[0];
         [SerializeField] TerrainTreeSpecies species;
-        [SerializeField] float minHeight = 12f;
-        [SerializeField] float maxHeight = 22f;
-        [SerializeField] float crownRatio = 0.3f;
-        [SerializeField, HideInInspector] float minUniformScale = 0.85f;
-        [SerializeField, HideInInspector] float maxUniformScale = 1.15f;
-        [SerializeField, HideInInspector] bool axisScaleMigrated;
-        [SerializeField] Vector3 minScale = Vector3.one;
-        [SerializeField] Vector3 maxScale = Vector3.one;
+        [Tooltip("World height range in metres. Points scale uniformly into this range, so proportions are preserved.")]
+        [SerializeField, Min(0.01f)] float minHeight = 6f;
+        [SerializeField, Min(0.01f)] float maxHeight = 12f;
         [SerializeField, Min(0f)] float spawnWeight = 1f;
         [SerializeField] bool randomSpawn = true;
         [SerializeField] TerrainVillageRole villageRole = TerrainVillageRole.Any;
@@ -50,13 +45,28 @@ namespace ChasseGalerie.ProceduralTerrain
         public TerrainTreeSpecies Species => species;
         public float MinHeight => minHeight;
         public float MaxHeight => maxHeight;
-        public float CrownRatio => crownRatio;
-        public float MeshHeight => BaseMesh != null ? BaseMesh.bounds.size.y : 1f;
-        public float NativeWidth => BaseMesh != null ? BaseMesh.bounds.size.x : 1f;
+        public float MeshHeight => BaseMesh != null ? Mathf.Max(0.0001f, BaseMesh.bounds.size.y) : 1f;
         public float GroundOffset => BaseMesh != null ? -BaseMesh.bounds.min.y : 0f;
         public Vector3 MeshCenter => BaseMesh != null ? BaseMesh.bounds.center : Vector3.zero;
-        public Vector3 MinScale => minScale;
-        public Vector3 MaxScale => maxScale;
+        public float SpawnWeight => Mathf.Max(0f, spawnWeight);
+        public bool RandomSpawn => randomSpawn;
+        public TerrainVillageRole VillageRole => villageRole;
+        public bool UseImpostor => useImpostor;
+        public IReadOnlyList<TerrainPointLightAttachment> LightAttachments => lightAttachments;
+        public Texture2D ImpostorTexture => impostorTexture;
+        public Texture2D ImpostorEmissionTexture => impostorEmissionTexture;
+        public Vector2 ImpostorSize => impostorSize;
+        public bool HasImpostor => impostorTexture != null;
+
+        public float PickHeight(DeterministicRandom random)
+        {
+            return random.Range(minHeight, maxHeight);
+        }
+
+        public Vector3 GetScale(float height)
+        {
+            return Vector3.one * (Mathf.Max(0.01f, height) / MeshHeight);
+        }
 
         public Mesh GetLodMesh(int index)
         {
@@ -87,23 +97,6 @@ namespace ChasseGalerie.ProceduralTerrain
 
             return GetMaterial(submesh);
         }
-        public float SpawnWeight => Mathf.Max(0f, spawnWeight);
-        public bool RandomSpawn => randomSpawn;
-        public TerrainVillageRole VillageRole => villageRole;
-        public bool UseImpostor => useImpostor;
-        public IReadOnlyList<TerrainPointLightAttachment> LightAttachments => lightAttachments;
-        public Texture2D ImpostorTexture => impostorTexture;
-        public Texture2D ImpostorEmissionTexture => impostorEmissionTexture;
-        public Vector2 ImpostorSize => impostorSize;
-        public bool HasImpostor => impostorTexture != null;
-
-        public Vector3 PickScale(DeterministicRandom random)
-        {
-            return new Vector3(
-                random.Range(minScale.x, maxScale.x),
-                random.Range(minScale.y, maxScale.y),
-                random.Range(minScale.z, maxScale.z));
-        }
 
         public void SetImpostor(Texture2D texture, Vector2 size)
         {
@@ -127,25 +120,26 @@ namespace ChasseGalerie.ProceduralTerrain
             impostorEmissionTexture = texture;
         }
 
-        public Vector2 GetMeshFootprint()
+        public void SetHeightRange(float min, float max)
         {
-            if (mesh == null)
-                return Vector2.one;
-
-            var size = mesh.bounds.size;
-            return new Vector2(Mathf.Max(size.x, size.z), size.y);
+            minHeight = Mathf.Max(0.01f, min);
+            maxHeight = Mathf.Max(minHeight, max);
         }
 
-        void OnEnable()
+        public Vector2 GetMeshFootprint()
         {
-            MigrateLegacyScale();
+            var source = BaseMesh;
+            if (source == null)
+                return Vector2.one;
+
+            var size = source.bounds.size;
+            return new Vector2(Mathf.Max(size.x, size.z), size.y);
         }
 
         void OnValidate()
         {
-            MigrateLegacyScale();
-            minScale = SanitizeMinimum(minScale);
-            maxScale = SanitizeMaximum(minScale, maxScale);
+            minHeight = Mathf.Max(0.01f, minHeight);
+            maxHeight = Mathf.Max(minHeight, maxHeight);
 
             for (var i = 0; i < lightAttachments.Count; i++)
             {
@@ -162,32 +156,6 @@ namespace ChasseGalerie.ProceduralTerrain
                 var extent = Mathf.Max(mesh.bounds.size.x, mesh.bounds.size.y, mesh.bounds.size.z);
                 impostorSize = Vector2.one * Mathf.Max(0.1f, extent * 1.12f);
             }
-        }
-
-        void MigrateLegacyScale()
-        {
-            if (axisScaleMigrated)
-                return;
-
-            minScale = Vector3.one * Mathf.Max(0.01f, minUniformScale);
-            maxScale = Vector3.one * Mathf.Max(minUniformScale, maxUniformScale);
-            axisScaleMigrated = true;
-        }
-
-        static Vector3 SanitizeMinimum(Vector3 value)
-        {
-            return new Vector3(
-                Mathf.Max(0.001f, value.x),
-                Mathf.Max(0.001f, value.y),
-                Mathf.Max(0.001f, value.z));
-        }
-
-        static Vector3 SanitizeMaximum(Vector3 minimum, Vector3 value)
-        {
-            return new Vector3(
-                Mathf.Max(minimum.x, value.x),
-                Mathf.Max(minimum.y, value.y),
-                Mathf.Max(minimum.z, value.z));
         }
     }
 }

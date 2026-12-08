@@ -11,7 +11,8 @@ namespace ChasseGalerie.ProceduralTerrain
         public TerrainPointDefinition definition;
         public Vector2 offset;
         public float rotationY;
-        [Min(0.01f)] public float scale;
+        [Tooltip("World height in metres; the mesh scales uniformly to match it.")]
+        [Min(0.01f)] public float height;
     }
 
     [Serializable]
@@ -48,7 +49,7 @@ namespace ChasseGalerie.ProceduralTerrain
         [NonSerialized] Vector2[][] _polygons;
         [NonSerialized] Vector2[] _placementPositions;
         [NonSerialized] float[] _placementRotations;
-        [NonSerialized] float[] _placementScales;
+        [NonSerialized] Vector3[] _placementScales;
         [NonSerialized] float[] _placementRadii;
         [NonSerialized] Vector2 _boundsMin;
         [NonSerialized] Vector2 _boundsMax;
@@ -195,7 +196,7 @@ namespace ChasseGalerie.ProceduralTerrain
             var count = placements != null ? placements.Length : 0;
             _placementPositions = new Vector2[count];
             _placementRotations = new float[count];
-            _placementScales = new float[count];
+            _placementScales = new Vector3[count];
             _placementRadii = new float[count];
 
             var min = new Vector2(float.PositiveInfinity, float.PositiveInfinity);
@@ -222,9 +223,14 @@ namespace ChasseGalerie.ProceduralTerrain
                 var world = transform.TransformPoint(new Vector3(placement.offset.x, 0f, placement.offset.y));
                 var local = terrainRoot != null ? terrainRoot.InverseTransformPoint(world) : world;
                 var position = new Vector2(local.x, local.z);
-                var scale = PlacementScale(placement) * Mathf.Max(0.0001f, transformScale);
+                var height = placement.height > 0.01f
+                    ? placement.height
+                    : placement.definition != null ? placement.definition.MinHeight : 1f;
+                var scale = placement.definition != null
+                    ? placement.definition.GetScale(height) * Mathf.Max(0.0001f, transformScale)
+                    : Vector3.one * Mathf.Max(0.0001f, transformScale);
                 var radius = placement.definition != null
-                    ? placement.definition.GetMeshFootprint().x * scale * 0.5f
+                    ? placement.definition.GetMeshFootprint().x * scale.x * 0.5f
                     : 0f;
 
                 _placementPositions[i] = position;
@@ -401,7 +407,7 @@ namespace ChasseGalerie.ProceduralTerrain
                     position.y < tileOrigin.z || position.y >= tileOrigin.z + tileSize)
                     continue;
 
-                var scale = Vector3.one * _placementScales[i];
+                var scale = _placementScales[i];
                 if (!TryEmit(
                         placement.definition,
                         position,
@@ -484,7 +490,7 @@ namespace ChasseGalerie.ProceduralTerrain
                         if (IsNearPlacement(local))
                             continue;
 
-                        var scale = rule.definition.PickScale(random);
+                        var scale = rule.definition.GetScale(rule.definition.PickHeight(random));
                         var rotation = random.Range(0f, 360f);
                         if (!TryEmit(
                                 rule.definition,
@@ -572,11 +578,6 @@ namespace ChasseGalerie.ProceduralTerrain
             return float.IsPositiveInfinity(distance) ? 0f : distance;
         }
 
-        static float PlacementScale(TerrainAuthoredPlacement placement)
-        {
-            return placement.scale <= 0f ? 1f : placement.scale;
-        }
-
         static bool ContainsPoint(Vector2[] polygon, Vector2 point)
         {
             var inside = false;
@@ -613,3 +614,4 @@ namespace ChasseGalerie.ProceduralTerrain
         }
     }
 }
+

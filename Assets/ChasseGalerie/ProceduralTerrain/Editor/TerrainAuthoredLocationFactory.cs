@@ -80,12 +80,12 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
 
             var placements = new List<TerrainAuthoredPlacement>
             {
-                Placement(house, new Vector2(-20f, -6f), 25f, 3.4f),
-                Placement(house, new Vector2(14f, 16f), -60f, 3.1f),
-                Placement(logPile, new Vector2(2f, -14f), 15f, 1f),
-                Placement(logPile, new Vector2(9f, 22f), -25f, 0.9f),
-                Placement(campfire, new Vector2(-2f, 4f), 0f, 1f),
-                Placement(lantern, new Vector2(-12f, 2f), 0f, 1f)
+                Placement(house, new Vector2(-20f, -6f), 25f, 7.5f),
+                Placement(house, new Vector2(14f, 16f), -60f, 7.0f),
+                Placement(logPile, new Vector2(2f, -14f), 15f, 0.8f),
+                Placement(logPile, new Vector2(9f, 22f), -25f, 0.75f),
+                Placement(campfire, new Vector2(-2f, 4f), 0f, 0.5f),
+                Placement(lantern, new Vector2(-12f, 2f), 0f, 2.4f)
             };
 
             var surrounding = new[]
@@ -149,6 +149,9 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
             for (var slot = 0; slot <= slots; slot++)
             {
                 var along = -halfLength + slot * slotSpacing;
+                if (Mathf.Abs(along) < 30f)
+                    continue;
+
                 for (var sideIndex = 0; sideIndex < 2; sideIndex++)
                 {
                     if ((slot + sideIndex * 2) % 7 == 3)
@@ -158,18 +161,18 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
                     var offset = direction * along + normal * (side * 17f);
                     var forward = -normal * side;
                     var yaw = Mathf.Atan2(forward.x, forward.y) * Mathf.Rad2Deg;
-                    placements.Add(Placement(house, offset, yaw, 3.4f));
+                    placements.Add(Placement(house, offset, yaw, 7.5f));
                 }
             }
 
             var churchOffset = normal * 26f;
-            placements.Add(Placement(church, churchOffset, Mathf.Atan2(-normal.x, -normal.y) * Mathf.Rad2Deg, 1f));
+            placements.Add(Placement(church, churchOffset, Mathf.Atan2(-normal.x, -normal.y) * Mathf.Rad2Deg, 40f));
 
             for (var slot = 0; slot <= slots; slot += 2)
             {
                 var along = -halfLength + slot * slotSpacing;
                 var side = slot % 4 == 0 ? 1f : -1f;
-                placements.Add(Placement(lantern, direction * along + normal * (side * 9f), 0f, 1f));
+                placements.Add(Placement(lantern, direction * along + normal * (side * 9f), 0f, 2.4f));
             }
 
             var inside = new[]
@@ -195,14 +198,14 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
             TerrainPointDefinition definition,
             Vector2 offset,
             float rotationY,
-            float scale)
+            float height)
         {
             return new TerrainAuthoredPlacement
             {
                 definition = definition,
                 offset = offset,
                 rotationY = rotationY,
-                scale = scale
+                height = height
             };
         }
 
@@ -357,3 +360,4 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
         }
     }
 }
+

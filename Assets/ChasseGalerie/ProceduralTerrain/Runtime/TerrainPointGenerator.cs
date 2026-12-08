@@ -399,21 +399,13 @@ namespace ChasseGalerie.ProceduralTerrain
 
             var height = heightMap.SampleLocalHeight(localX, localZ) - skirtDepth * 0.02f;
             var rotation = Quaternion.Euler(0f, random.Range(0f, 360f), 0f);
-            var scale = definition.PickScale(random);
-
-            if (species != TerrainTreeSpecies.None)
-            {
-                var info = TerrainTreeSpeciesCatalog.Get(species);
-                var stand = standHeight > 0.1f
-                    ? standHeight
-                    : Mathf.Lerp(info.MinHeight, info.MaxHeight, random.NextFloat());
-                var targetHeight = Mathf.Clamp(stand * random.Range(0.85f, 1.15f), info.MinHeight, info.MaxHeight);
-                var vertical = targetHeight / Mathf.Max(0.1f, definition.MeshHeight);
-                var width = targetHeight * Mathf.Max(0.05f, info.CrownRatio);
-                var horizontal = width / Mathf.Max(0.1f, definition.NativeWidth);
-                var jitter = random.Range(0.9f, 1.1f);
-                scale = new Vector3(horizontal * jitter, vertical, horizontal * jitter);
-            }
+            var targetHeight = standHeight > 0.1f
+                ? Mathf.Clamp(
+                    standHeight * random.Range(0.85f, 1.15f),
+                    definition.MinHeight,
+                    definition.MaxHeight)
+                : definition.PickHeight(random);
+            var scale = definition.GetScale(targetHeight);
 
             var position = origin + new Vector3(localX, height + definition.GroundOffset * scale.y, localZ);
             point = new TerrainPoint(definition, position, rotation, scale);

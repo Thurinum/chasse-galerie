@@ -187,7 +187,7 @@ namespace ChasseGalerie.ProceduralTerrain
                         if (definition == null)
                             continue;
 
-                        var scale = definition.PickScale(random);
+                        var scale = definition.GetScale(definition.PickHeight(random));
                         var footprint = FootprintRadius(definition, scale);
                         var offset = road.HalfWidth + _settings.houseSetback + footprint + random.Range(0f, 2.5f);
                         var position = point + normal * (side * offset);
@@ -214,7 +214,7 @@ namespace ChasseGalerie.ProceduralTerrain
             if (definition == null)
                 return;
 
-            var scale = definition.PickScale(random);
+            var scale = definition.GetScale(definition.PickHeight(random));
             var footprint = FootprintRadius(definition, scale);
             var normal = new Vector2(-mainDirection.y, mainDirection.x);
             var side = random.NextFloat() < 0.5f ? -1f : 1f;
@@ -383,3 +383,4 @@ namespace ChasseGalerie.ProceduralTerrain
         }
     }
 }
+

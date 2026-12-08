@@ -32,10 +32,10 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
             var campfire = SaveMesh(BuildCampfire(), "SM_Prop_Campfire");
             var lantern = SaveMesh(BuildLantern(), "SM_Prop_Lantern");
 
-            CreateDefinition("Prop_Stump", stump, new[] { wood }, null, 1.2f, 1.8f);
-            CreateDefinition("Prop_LogPile", logs, new[] { darkWood }, null);
-            CreateDefinition("Prop_Crate", crate, new[] { wood }, null);
-            CreateDefinition("Prop_Barrel", barrel, new[] { metal }, null);
+            CreateDefinition("Prop_Stump", stump, new[] { wood }, null, 0.5f, 0.9f);
+            CreateDefinition("Prop_LogPile", logs, new[] { darkWood }, null, 0.7f, 1f);
+            CreateDefinition("Prop_Crate", crate, new[] { wood }, null, 0.55f, 0.75f);
+            CreateDefinition("Prop_Barrel", barrel, new[] { metal }, null, 0.75f, 0.95f);
             CreateDefinition("Prop_Campfire", campfire, new[] { darkWood, stone }, new TerrainPointLightAttachment
             {
                 localPosition = new Vector3(0f, 0.5f, 0f),
@@ -44,7 +44,7 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
                 range = 10f,
                 type = LightType.Point,
                 spotAngle = 60f
-            });
+            }, 0.35f, 0.5f);
             CreateDefinition("Prop_Lantern", lantern, new[] { metal }, new TerrainPointLightAttachment
             {
                 localPosition = new Vector3(0f, 2.1f, 0f),
@@ -53,7 +53,7 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
                 range = 13f,
                 type = LightType.Point,
                 spotAngle = 60f
-            });
+            }, 2.2f, 2.6f);
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -103,7 +103,7 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
             return existing;
         }
 
-        static void CreateDefinition(string name, Mesh mesh, Material[] materials, TerrainPointLightAttachment? light, float scaleMin = 1f, float scaleMax = 1f)
+        static void CreateDefinition(string name, Mesh mesh, Material[] materials, TerrainPointLightAttachment? light, float minHeight, float maxHeight)
         {
             var path = DefinitionFolder + "/" + name + ".asset";
             var definition = AssetDatabase.LoadAssetAtPath<TerrainPointDefinition>(path);
@@ -115,8 +115,8 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
             serialized.FindProperty("type").enumValueIndex = (int)TerrainPointType.Obstacle;
             serialized.FindProperty("mesh").objectReferenceValue = mesh;
             serialized.FindProperty("material").objectReferenceValue = materials[0];
-            serialized.FindProperty("minScale").vector3Value = Vector3.one * scaleMin;
-            serialized.FindProperty("maxScale").vector3Value = Vector3.one * scaleMax;
+            serialized.FindProperty("minHeight").floatValue = minHeight;
+            serialized.FindProperty("maxHeight").floatValue = maxHeight;
             serialized.FindProperty("spawnWeight").floatValue = 1f;
             serialized.FindProperty("randomSpawn").boolValue = false;
             serialized.FindProperty("useImpostor").boolValue = false;
@@ -398,5 +398,6 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
         }
     }
 }
+
 
 

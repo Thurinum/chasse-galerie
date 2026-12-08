@@ -15,13 +15,18 @@ MonoBehaviour:
   type: 1
   mesh: {fileID: 4300000, guid: 9d1d795eb925a3a49a16e1c4edb243f3, type: 2}
   material: {fileID: 2100000, guid: 31b3245ba6632bd428d81900ec6249bb, type: 2}
-  minUniformScale: 0.7
-  maxUniformScale: 1.35
-  axisScaleMigrated: 1
-  minScale: {x: 0.7, y: 0.5, z: 0.7}
-  maxScale: {x: 1.4, y: 1, z: 1.4}
+  lodMeshes: []
+  lodDistances: []
+  materials: []
+  lod1Materials: []
+  lod2Materials: []
+  species: 0
+  minHeight: 0.6
+  maxHeight: 2
   spawnWeight: 1
   randomSpawn: 1
+  villageRole: 0
+  useImpostor: 1
   lightAttachments: []
   impostorTexture: {fileID: 2800000, guid: 4a87a00600c4d274292487b6115202a4, type: 3}
   impostorEmissionTexture: {fileID: 0}

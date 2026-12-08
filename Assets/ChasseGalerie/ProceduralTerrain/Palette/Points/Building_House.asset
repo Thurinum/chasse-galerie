@@ -27,14 +27,8 @@ MonoBehaviour:
   lod1Materials: []
   lod2Materials: []
   species: 0
-  minHeight: 18
-  maxHeight: 25
-  crownRatio: 0.3
-  minUniformScale: 3.2
-  maxUniformScale: 3.8
-  axisScaleMigrated: 1
-  minScale: {x: 3.2, y: 3.2, z: 3.2}
-  maxScale: {x: 3.8, y: 3.8, z: 3.8}
+  minHeight: 6.5
+  maxHeight: 9
   spawnWeight: 1
   randomSpawn: 1
   villageRole: 1
