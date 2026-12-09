@@ -102,7 +102,7 @@ namespace ChasseGalerie.Gameplay
 
         private void ResolveDeadline()
         {
-            if (goalVolume.Reached)
+            if (goalVolume != null && goalVolume.Reached)
             {
                 _state = GameLoopState.Completed;
                 return;

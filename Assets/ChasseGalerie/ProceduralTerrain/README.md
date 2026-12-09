@@ -53,6 +53,16 @@ Roads are painted by the terrain material: each terrain chunk uploads up to eigh
 
 Tuning is on `ProceduralTerrainWorld` under **Villages** (`villageCellSize`, `villageChance`, radius range, road width, spacing, setback, skip chance, landmark chance, tree clearance, `maxVillageBuildingsPerTile`). `TerrainPointDefinition.VillageRole` decides whether a definition is used as a house, a landmark, or both (`Any`).
 
+## Cities
+
+A `TerrainCity` component turns one closed spline into a continuous street grid instead of individual villages. Each `blockSize` cell whose centre lands inside the spline gets one north/south and one east/west street, and houses line both sides of every street with the same spacing, setback, skip chance and landmark settings the villages use. Streets sit at the block centre and run edge to edge, so neighbour blocks join into continuous avenues; the avenue offset is hashed per column and row, so the grid is not perfectly regular.
+
+Cities reuse the village pipeline: `ProceduralTerrainWorld` prepares them alongside authored locations, merges them into `TerrainVillageGenerator` as `TerrainVillageRegion` entries, and they emit into the same `TerrainVillage` plot and road lists. They therefore share the eight-slot per-chunk road budget and `maxVillageBuildingsPerTile`. Procedural villages are suppressed inside a city, and non-tree default scatter (rocks, obstacles) is removed there.
+
+`Tools/Chasse Galerie/Terrain/Build Montreal City` builds the shipped pair under `Cities`: `Montreal Island` and `Montreal South Shore`, both traced from real coordinates through `TerrainGeoProjection`. Blocks are rejected when their centre falls outside the spline, on water, or across too much relief; individual houses are re-tested against water, so the shoreline comes out ragged.
+
+Buildings use baked impostors for night lights: the impostor material samples `_EmissionMap` (baked from the definition's light attachments by `TerrainImpostorBaker`), and `ProceduralTerrainWorld` pushes a global `_TerrainNightFactor` derived from the sun elevation every tick, so windows light up only after dusk and the effect also works in the Scene view. Building definitions keep their LOD meshes to 140/250/360 m and switch to the emissive impostor beyond that.
+
 ## Authored locations
 
 Each authored location is a scene GameObject with a `SplineContainer` (Unity Splines) and a `TerrainAuthoredLocation` component. The transform is the origin, the container's closed splines are the area, and the component holds the hand-placed placements plus two scatter rule lists:

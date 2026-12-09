@@ -159,6 +159,8 @@ namespace ChasseGalerie.ProceduralTerrain
         readonly List<Vector4> _pointExclusions = new List<Vector4>();
         readonly List<TerrainVillage> _villageScratch = new List<TerrainVillage>();
         readonly List<TerrainRoadSegment> _roadScratch = new List<TerrainRoadSegment>();
+        readonly List<TerrainCity> _cities = new List<TerrainCity>();
+        readonly List<TerrainVillageRegion> _cityRegions = new List<TerrainVillageRegion>();
 
         ITerrainHeightSource _heightField;
         TerrainMeshBuilder _meshBuilder;
@@ -181,6 +183,7 @@ namespace ChasseGalerie.ProceduralTerrain
         float _pointCellSize;
 
         static readonly int SkyHorizonDropId = Shader.PropertyToID("_SkyHorizonDrop");
+        static readonly int TerrainNightFactorId = Shader.PropertyToID("_TerrainNightFactor");
 
         Vector3 _viewerVelocity;
         Vector3 _lastViewerPosition;
@@ -299,8 +302,15 @@ namespace ChasseGalerie.ProceduralTerrain
 
             _meshBuilder = new TerrainMeshBuilder(tessellator, maxMeshBuildsInFlight);
             PrepareAuthoredLocations();
+            PrepareCities();
             _villageGenerator = villages
-                ? new TerrainVillageGenerator(_heightField, _waterTiles, palette, BuildVillageSettings(), BlocksVillageSite)
+                ? new TerrainVillageGenerator(
+                    _heightField,
+                    _waterTiles,
+                    palette,
+                    BuildVillageSettings(),
+                    BlocksVillageSite,
+                    _cityRegions)
                 : null;
             _pointGenerator = new TerrainPointGenerator(
                 palette,
@@ -367,9 +377,45 @@ namespace ChasseGalerie.ProceduralTerrain
             }
         }
 
+        void PrepareCities()
+        {
+            _cities.Clear();
+            _cityRegions.Clear();
+
+            var cities = FindObjectsByType<TerrainCity>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            for (var i = 0; i < cities.Length; i++)
+            {
+                var city = cities[i];
+                if (city == null)
+                    continue;
+
+                city.Prepare(transform, Mathf.Max(0.5f, villageRoadWidth) * 0.5f);
+                if (!city.IsPrepared || city.Regions.Count == 0)
+                {
+                    UnityEngine.Debug.LogWarning(
+                        $"City '{city.name}' has no closed spline with at least three knots.",
+                        city);
+                    continue;
+                }
+
+                _cities.Add(city);
+                for (var regionIndex = 0; regionIndex < city.Regions.Count; regionIndex++)
+                    _cityRegions.Add(city.Regions[regionIndex]);
+            }
+        }
+
         bool BlocksVillageSite(Vector2 center, float radius)
         {
-            return _authoredRegistry != null && _authoredRegistry.BlocksVillageSite(center, radius);
+            if (_authoredRegistry != null && _authoredRegistry.BlocksVillageSite(center, radius))
+                return true;
+
+            for (var i = 0; i < _cities.Count; i++)
+            {
+                if (_cities[i] != null && _cities[i].ContainsPoint(center))
+                    return true;
+            }
+
+            return false;
         }
 
         public void RefreshAuthoredLocations()
@@ -378,6 +424,8 @@ namespace ChasseGalerie.ProceduralTerrain
                 return;
 
             PrepareAuthoredLocations();
+            PrepareCities();
+            _villageGenerator?.SetRegions(_cityRegions);
 
             for (var i = 0; i < _activeTiles.Count; i++)
             {
@@ -598,6 +646,17 @@ namespace ChasseGalerie.ProceduralTerrain
             return mesh;
         }
 
+        static float ResolveNightFactor()
+        {
+            var sun = RenderSettings.sun;
+            if (sun == null)
+                return 0f;
+
+            var elevation = -sun.transform.forward.y;
+            var day = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.08f, 0.25f, elevation));
+            return 1f - day;
+        }
+
         void BuildRingOffsets()
         {
             _ringOffsets.Clear();
@@ -630,6 +689,8 @@ namespace ChasseGalerie.ProceduralTerrain
         {
             if (!EnsureInitialized())
                 return;
+
+            Shader.SetGlobalFloat(TerrainNightFactorId, ResolveNightFactor());
 
             Transform cameraTransform;
 

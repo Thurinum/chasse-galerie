@@ -118,6 +118,7 @@ namespace ChasseGalerie.ProceduralTerrain
 
             CollectAuthoredLocations(coordinate);
             RemovePointsInAuthoredAreas(points);
+            RemovePointsInCityRegions(points);
 
             AppendVillagePoints(points, origin, heightMap, skirtDepth);
             RemoveTreesNearRoads(points);
@@ -156,6 +157,22 @@ namespace ChasseGalerie.ProceduralTerrain
                     points.RemoveAt(i);
                     break;
                 }
+            }
+        }
+
+        void RemovePointsInCityRegions(List<TerrainPoint> points)
+        {
+            if (_villages == null || _villages.RegionCount == 0)
+                return;
+
+            for (var i = points.Count - 1; i >= 0; i--)
+            {
+                var point = points[i];
+                if (point.Definition != null && point.Definition.Type == TerrainPointType.Tree)
+                    continue;
+
+                if (_villages.ContainsRegionPoint(new Vector2(point.Position.x, point.Position.z)))
+                    points.RemoveAt(i);
             }
         }
 

@@ -45,6 +45,8 @@ Shader "ChasseGalerie/Procedural/Terrain Impostor"
             TEXTURE2D(_NormalMap); SAMPLER(sampler_NormalMap);
             TEXTURE2D(_EmissionMap); SAMPLER(sampler_EmissionMap);
 
+            float _TerrainNightFactor;
+
             CBUFFER_START(UnityPerMaterial)
                 float4 _Color;
                 float _Cutoff;
@@ -126,7 +128,7 @@ Shader "ChasseGalerie/Procedural/Terrain Impostor"
                 half3 direct = mainLight.color * saturate(dot(normalWS, mainLight.direction)) * mainLight.distanceAttenuation;
                 half3 color = sample.rgb * (ambient + direct) * _LightingScale;
                 half4 emission = SAMPLE_TEXTURE2D(_EmissionMap, sampler_EmissionMap, input.uv);
-                color += emission.rgb * emission.a;
+                color += emission.rgb * emission.a * saturate(_TerrainNightFactor) * 2.0h;
                 color *= CloudShadowAttenuation(input.positionWS);
                 float viewDepth = -TransformWorldToView(input.positionWS).z;
                 color = ApplyGradientFogDistance(color, input.positionWS, GetWorldSpaceNormalizeViewDir(input.positionWS), viewDepth);

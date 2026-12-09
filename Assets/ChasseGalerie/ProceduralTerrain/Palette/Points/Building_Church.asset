@@ -20,9 +20,9 @@ MonoBehaviour:
   - {fileID: 4300000, guid: 9036c1017e123054dbfcc92cfa6839b4, type: 2}
   - {fileID: 4300000, guid: cda2857b20a6e5548a0ebf085d2273a8, type: 2}
   lodDistances:
-  - 160
-  - 380
-  - 0
+  - 140
+  - 250
+  - 360
   materials: []
   lod1Materials: []
   lod2Materials: []
@@ -32,7 +32,7 @@ MonoBehaviour:
   spawnWeight: 0.3
   randomSpawn: 1
   villageRole: 2
-  useImpostor: 0
+  useImpostor: 1
   lightAttachments:
   - localPosition: {x: 0, y: 2.4, z: -5.7}
     localEulerAngles: {x: 0, y: 0, z: 0}

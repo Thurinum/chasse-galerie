@@ -98,6 +98,8 @@ namespace ChasseGalerie.Gameplay
 
         public event Action<float> TimeSeeked;
 
+        public float Hour => timeOfDay;
+
         private void Awake()
         {
             _cloudPhase = timeOfDay;

@@ -1,6 +1,5 @@
 ﻿using ChasseGalerie.ProceduralTerrain;
 using UnityEngine;
-using UnityEngine.Rendering;
 using Zenject;
 
 namespace ChasseGalerie.Gameplay
@@ -11,14 +10,16 @@ namespace ChasseGalerie.Gameplay
         private const int MAX_ATTEMPTS = 32;
 
         [Inject] private DestinationConfig _config;
+        [Inject] private GameLoopService _loop;
 
         [SerializeField] private ProceduralTerrainWorld world;
         [SerializeField] private Transform canoe;
-        [SerializeField] private GameObject buildingPrefab;
-        [SerializeField] private Material beaconMaterial;
+        [SerializeField] private Transform destinationCity;
 
         private Vector3 _position;
         private bool _reached;
+        private GoalVolume _volume;
+        private DestinationTrail _trail;
 
         public event System.Action Reached;
 
@@ -26,41 +27,44 @@ namespace ChasseGalerie.Gameplay
 
         private void Start()
         {
-            if (!TryPickPosition(out _position))
+            if (!TryResolvePosition(out _position))
             {
                 Debug.LogError("DestinationGoal: no valid destination found.", this);
                 enabled = false;
                 return;
             }
 
-            SpawnBeacon();
-            world.AddPointExclusion(_position, _config.TreeClearRadius, _config.OtherClearRadius);
+            transform.position = _position;
+
+            ConfigureVolume();
+            SpawnTree();
+            SpawnTrail();
+
+            if (world != null)
+                world.AddPointExclusion(_position, _config.TreeClearRadius, _config.OtherClearRadius);
         }
 
-        private void Update()
+        private void OnDestroy()
         {
-            if (_reached)
-            {
-                return;
-            }
-
-            Vector3 offset = canoe.position - _position;
-            float height = offset.y;
-            offset.y = 0f;
-
-            if (offset.sqrMagnitude > _config.ArrivalRadius * _config.ArrivalRadius ||
-                height > _config.ArrivalMaxHeight)
-            {
-                return;
-            }
-
-            _reached = true;
-            Reached?.Invoke();
+            if (_volume != null)
+                _volume.Landed -= OnLanded;
         }
 
-        private bool TryPickPosition(out Vector3 position)
+        private bool TryResolvePosition(out Vector3 position)
         {
-            // Seeded from the world seed so the destination is stable for a given map
+            if (destinationCity != null && world != null)
+            {
+                var center = destinationCity.position;
+                position = new Vector3(center.x, world.SampleHeight(center.x, center.z), center.z);
+                return true;
+            }
+
+            if (world == null || canoe == null)
+            {
+                position = default;
+                return false;
+            }
+
             System.Random random = new System.Random(world.seed ^ SEED_SALT);
             Vector3 origin = canoe.position;
 
@@ -72,9 +76,7 @@ namespace ChasseGalerie.Gameplay
                 float z = origin.z + Mathf.Sin(angle) * distance;
 
                 if (!world.HasData(x, z))
-                {
                     continue;
-                }
 
                 position = new Vector3(x, world.SampleHeight(x, z), z);
                 return true;
@@ -84,69 +86,56 @@ namespace ChasseGalerie.Gameplay
             return false;
         }
 
-        private void SpawnBeacon()
+        private void ConfigureVolume()
         {
-            GameObject root = new GameObject("Destination Beacon");
-            root.transform.SetParent(transform, false);
-            root.transform.position = _position;
+            _volume = GetComponentInChildren<GoalVolume>(true);
 
-            if (buildingPrefab != null)
+            if (_volume == null)
             {
-                Instantiate(buildingPrefab, _position, Quaternion.identity, root.transform);
+                var host = new GameObject("Goal Volume");
+                host.transform.SetParent(transform, false);
+                _volume = host.AddComponent<GoalVolume>();
             }
 
-            GameObject cone = new GameObject("Beacon Cone");
-            cone.transform.SetParent(root.transform, false);
-            cone.AddComponent<MeshFilter>().sharedMesh = BuildConeMesh(_config.BeaconHeight, _config.BeaconRadius, _config.BeaconSegments);
-            MeshRenderer coneRenderer = cone.AddComponent<MeshRenderer>();
-            coneRenderer.sharedMaterial = beaconMaterial;
-            coneRenderer.shadowCastingMode = ShadowCastingMode.Off;
-            coneRenderer.receiveShadows = false;
+            _volume.transform.position = _position;
 
-            GameObject lightObject = new GameObject("Beacon Light");
-            lightObject.transform.SetParent(root.transform, false);
-            lightObject.transform.localPosition = new Vector3(0f, _config.BeaconHeight, 0f);
-            lightObject.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-
-            Light beaconLight = lightObject.AddComponent<Light>();
-            beaconLight.type = LightType.Spot;
-            beaconLight.color = _config.LightColor;
-            beaconLight.intensity = _config.LightIntensity;
-            beaconLight.range = _config.BeaconHeight * 1.1f;
-            beaconLight.spotAngle = Mathf.Clamp(2f * Mathf.Atan(_config.BeaconRadius / _config.BeaconHeight) * Mathf.Rad2Deg, 1f, 179f);
-            beaconLight.shadows = LightShadows.None;
+            Rigidbody body = canoe != null ? canoe.GetComponent<Rigidbody>() : null;
+            _volume.Configure(body, world, _config, _loop);
+            _volume.Landed += OnLanded;
         }
 
-        private static Mesh BuildConeMesh(float height, float radius, int segments)
+        private void SpawnTree()
         {
-            Vector3[] vertices = new Vector3[segments + 1];
-            int[] triangles = new int[segments * 3];
-
-            vertices[0] = new Vector3(0f, height, 0f);
-            for (int i = 0; i < segments; i++)
-            {
-                float angle = i / (float)segments * Mathf.PI * 2f;
-                vertices[i + 1] = new Vector3(Mathf.Cos(angle) * radius, 0f, Mathf.Sin(angle) * radius);
-            }
-
-            for (int i = 0; i < segments; i++)
-            {
-                triangles[i * 3] = 0;
-                triangles[i * 3 + 1] = 1 + (i + 1) % segments;
-                triangles[i * 3 + 2] = 1 + i;
-            }
-
-            Mesh mesh = new Mesh { name = "Destination Beacon Cone" };
-            mesh.SetVertices(vertices);
-            mesh.SetTriangles(triangles, 0);
-            mesh.RecalculateBounds();
-            return mesh;
+            var seed = world != null ? world.seed ^ SEED_SALT : SEED_SALT;
+            GoalTree.Build(transform, _position, _config, seed);
         }
+
+        private void SpawnTrail()
+        {
+            if (canoe == null)
+                return;
+
+            _trail = DestinationTrail.Create(canoe, _position, _config);
+        }
+
+        private void OnLanded()
+        {
+            if (_reached)
+                return;
+
+            _reached = true;
+
+            if (_trail != null)
+                _trail.gameObject.SetActive(false);
+
+            Reached?.Invoke();
+        }
+
 #if UNITY_EDITOR
         [ContextMenu("Debug/Teleport Canoe Near Destination")]
         private void DebugTeleportNear()
         {
-            TeleportCanoe(_position + new Vector3(0f, 60f, -_config.BeaconRadius * 3f));
+            TeleportCanoe(_position + new Vector3(0f, 60f, -_config.ArrivalRadius * 3f));
         }
 
         [ContextMenu("Debug/Teleport Canoe Onto Destination")]
@@ -182,7 +171,7 @@ namespace ChasseGalerie.Gameplay
 
             Gizmos.color = Color.green;
             Gizmos.DrawWireSphere(_position, _config.ArrivalRadius);
-            Gizmos.DrawLine(_position, _position + Vector3.up * _config.BeaconHeight);
+            Gizmos.DrawLine(_position, _position + Vector3.up * _config.TreeHeight);
         }
 #endif
     }
