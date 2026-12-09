@@ -23,3 +23,4 @@ MonoBehaviour:
   LightIntensity: 30
   TreeClearRadius: 64
   OtherClearRadius: 128
+  VictoryFloatSeconds: 10

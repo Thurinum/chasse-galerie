@@ -29,7 +29,17 @@ namespace ChasseGalerie.Gameplay
             var rightDevice = InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
 
             ApplyControllerPositions(headDevice, leftDevice, rightDevice);
-            ApplyAttitude(leftDevice, rightDevice);
+
+            if (_player.MovementLocked)
+            {
+                _attitude.PitchInput = 0f;
+                _attitude.RollInput = 0f;
+            }
+            else
+            {
+                ApplyAttitude(leftDevice, rightDevice);
+            }
+
             UpdateRecenter(rightDevice);
         }
 

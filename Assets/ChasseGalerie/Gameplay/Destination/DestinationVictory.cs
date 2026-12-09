@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using ChasseGalerie.Rendering;
 using UnityEngine;
 using Zenject;
 
@@ -62,19 +63,32 @@ namespace ChasseGalerie.Gameplay
 
             var player = _player != null ? _player.transform : null;
 
+            if (_player != null)
+                _player.MovementLocked = true;
+
             if (player != null)
                 player.SetParent(null, true);
 
             var start = player != null ? player.position : transform.position;
-            var end = space != null ? space.position : start + Vector3.up * 7000f;
+            var ceiling = space != null ? space.position.y : start.y + 7000f;
+            var end = new Vector3(start.x, Mathf.Max(ceiling, start.y), start.z);
             var duration = Mathf.Max(0.1f, _config.VictoryFloatSeconds);
 
             var startHour = _timeOfDay != null ? _timeOfDay.Hour : 0f;
             var nightHour = Mathf.Repeat(_config.VictoryNightHour, 24f);
             var hourDelta = Mathf.Repeat(nightHour - startHour + 12f, 24f) - 12f;
 
-            if (_player != null)
-                _player.ForceLookUp(80f, duration);
+            SpaceEnvironment environment = null;
+
+            if (space != null)
+            {
+                environment = space.GetComponent<SpaceEnvironment>();
+
+                if (environment == null)
+                    environment = space.gameObject.AddComponent<SpaceEnvironment>();
+
+                environment.Begin(duration);
+            }
 
             var elapsed = 0f;
 
@@ -83,7 +97,7 @@ namespace ChasseGalerie.Gameplay
                 elapsed += Time.deltaTime;
 
                 var t = Mathf.Clamp01(elapsed / duration);
-                var eased = 1f - Mathf.Pow(1f - t, 3f);
+                var eased = Mathf.SmoothStep(0f, 1f, t);
 
                 if (player != null)
                     player.position = Vector3.Lerp(start, end, eased);

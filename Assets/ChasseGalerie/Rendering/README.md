@@ -4,7 +4,7 @@ Weather, fog, clouds and precipitation layer built on URP 17.3 (Unity 6000.3.26f
 
 ## Contents
 
-- `Runtime/` — assembly `ChasseGalerie.Rendering` (`rootNamespace` `ChasseGalerie.Rendering`, no assembly references, `autoReferenced` on). Contains `WeatherSystem`, `WeatherVolume`, `WeatherNightSource`, `GradientFog`, `GradientFogSettings`, `CloudSystem`, `CloudLayer`, `CloudShadows`, `CloudState`, `PrecipitationRenderer`, `PrecipitationMeshBuilder`, `PrecipitationState`, `FogVolumeAnimator`.
+- `Runtime/` — assembly `ChasseGalerie.Rendering` (`rootNamespace` `ChasseGalerie.Rendering`, no assembly references, `autoReferenced` on). Contains `WeatherSystem`, `WeatherVolume`, `WeatherNightSource`, `GradientFog`, `GradientFogSettings`, `CloudSystem`, `CloudLayer`, `CloudShadows`, `CloudState`, `PrecipitationRenderer`, `PrecipitationMeshBuilder`, `PrecipitationState`, `FogVolumeAnimator`, `SpaceEnvironment`.
 - `Editor/` — assembly `ChasseGalerie.Rendering.Editor` (editor-only, references `ChasseGalerie.Rendering` and both Artifice Toolkit assemblies). Contains `ChasseGalerieLitShaderGUI`, `ChasseGalerieMaterialMigration` (plus the `ChasseGalerieMaterialPolicy` postprocessor) and `ChasseGalerieMaterialValidatorModule`.
 - `Runtime/Resources/` — `GradientFog.hlsl`, `CloudShadows.hlsl`, `CloudPlane.shader` + `CloudPlane.mat`, `WeatherPrecipitation.shader`, `ChasseGalerieLit.shader`.
 - `Resources/` — `DrunkenVision.shader` + `M_DrunkenVision.mat`, a full-screen blit effect driven by the `FullScreenPassRendererFeature` entries inside `Standalone Preset.asset` and `Android Preset.asset`. It sits outside both asmdefs and is not referenced by any code in this assembly.
@@ -48,6 +48,17 @@ Consumers: `ChasseGalerie.Gameplay` and `ChasseGalerie.ProceduralTerrain` refere
 - `CloudSystem` ticks children from `Update` in play mode and from `EditorApplication.update` in edit mode (using `timeSinceStartup` deltas), so cloud drift is visible in the scene view.
 - `CloudShadows` publishes a low-frequency shadow mask derived from the lowest `CloudLayer` (`LayerHeight`): noise texture, scale, drift, rotation, plus `CloudState.Coverage`, `Density`, `Opacity * layer opacity` and the `shadowStrength` field. `castShadows = false`, a null layer or zero strength calls `Disable`. Consumers sample `CloudShadowAttenuation(positionWS)` from `CloudShadows.hlsl`.
 - Renderers are configured with shadow casting off, receive-shadows off, and light/reflection probes off.
+
+## Space
+
+`SpaceEnvironment` (`Runtime/SpaceEnvironment.cs`) is a `MonoBehaviour` placed on the `Space` object in `MainScene` and shipped disabled. `DestinationVictory` calls `Begin(VictoryFloatSeconds)` when the win climb starts.
+
+- It writes four `StylizedSky` properties on `RenderSettings.skybox` every `LateUpdate` while enabled: `_StarDensity`, `_AtmosphereColor`, `_AtmosphereIntensity` and `_AtmosphereSharpness`.
+- Stars blend in over the duration passed to `Begin` (or `fadeSeconds` when the component is simply enabled), so they light up during the climb instead of popping once space is reached.
+- `_StarDensity` (0..1) lowers the star smoothstep cutoff in the shader, so more cells of the same star field pass the test and become visible without reshuffling the stars already on screen.
+- The atmospheric limb is altitude-gated: it stays at zero up to the highest `CloudLayer.LayerHeight` found at enable time, then ramps to full over `atmosphereRiseHeight` metres above it, so it never shows while the player is below the clouds.
+- `_AtmosphereIntensity` / `_AtmosphereSharpness` draw a thin blue line at the horizon with a soft halo, the stylized stand-in for a planetary atmosphere seen from orbit. It picks up `0.6..1` of the current sun elevation, so it dims slightly at night.
+- `OnDisable` restores `_StarDensity` and `_AtmosphereIntensity` to 0, so disabling the component returns the sky to its normal look.
 
 ## Precipitation
 
@@ -111,6 +122,7 @@ To author a zone: place a `Weather Volume`, size the box around the area, raise 
 | `Runtime/CloudLayer.cs` | Plane mesh, camera follow, material property block, `CloudState` binding |
 | `Runtime/CloudShadows.cs` | Global cloud shadow mask |
 | `Runtime/CloudState.cs` | Static cloud appearance/drift state written by time of day |
+| `Runtime/SpaceEnvironment.cs` | Space-only sky overrides: extra stars and an atmospheric limb glow |
 | `Runtime/PrecipitationRenderer.cs` | Owns the precipitation mesh, material and renderer; writes shader globals |
 | `Runtime/PrecipitationMeshBuilder.cs` | Deterministic fan mesh with seed and meta UV channels |
 | `Runtime/PrecipitationState.cs` | Precipitation parameter struct and interpolation |

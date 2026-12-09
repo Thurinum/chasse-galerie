@@ -19,6 +19,8 @@ namespace ChasseGalerie.Gameplay
 
         public Transform Head => _headCamera.transform;
 
+        public bool MovementLocked { get; set; }
+
         private void Awake()
         {
             _headCamera = GetComponentInChildren<Camera>();

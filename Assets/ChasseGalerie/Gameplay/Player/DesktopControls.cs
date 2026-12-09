@@ -50,6 +50,15 @@ namespace ChasseGalerie.Gameplay
                 _player.Look(delta.x * _config.MouseSensitivity, delta.y * _config.MouseSensitivity);
             }
 
+            if (_player.MovementLocked)
+            {
+                _controls.Paddle = 0f;
+                _controls.Steer = 0f;
+                _attitude.PitchInput = 0f;
+                _attitude.RollInput = 0f;
+                return;
+            }
+
             var paddle = 0f;
             if (keyboard.wKey.isPressed) paddle += 1f;
             if (keyboard.sKey.isPressed) paddle -= 1f;

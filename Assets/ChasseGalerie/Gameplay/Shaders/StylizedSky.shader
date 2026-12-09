@@ -9,16 +9,22 @@ Shader "ChasseGalerie/Gameplay/StylizedSky"
         _GroundColor ("Ground Color", Color) = (0.16, 0.15, 0.12, 1)
         _SunColor ("Sun Color", Color) = (1, 0.96, 0.88, 1)
         _MoonColor ("Moon Color", Color) = (0.55, 0.65, 0.95, 1)
+        _MoonTexture ("Moon Texture", 2D) = "white" {}
         _SunDirection ("Sun Direction", Vector) = (0, 1, 0, 0)
         _MoonDirection ("Moon Direction", Vector) = (0, -1, 0, 0)
         _StarIntensity ("Star Intensity", Range(0, 1)) = 0
+        _StarDensity ("Star Density", Range(0, 1)) = 0
         _StarPoleDirection ("Star Pole Direction", Vector) = (0, 0.73, 0.68, 0)
         _StarRotation ("Star Rotation", Float) = 0
+        _AtmosphereColor ("Atmosphere Color", Color) = (0.36, 0.62, 1, 1)
+        _AtmosphereIntensity ("Atmosphere Intensity", Range(0, 2)) = 0
+        _AtmosphereSharpness ("Atmosphere Sharpness", Range(1, 16)) = 4
         _NorthStarColor ("North Star Color", Color) = (1, 0.98, 0.92, 1)
         _NorthStarSize ("North Star Size", Range(0.0005, 0.02)) = 0.006
         _NorthStarIntensity ("North Star Intensity", Float) = 1.5
         _SunDiscIntensity ("Sun Disc Intensity", Float) = 1.3
         _MoonDiscIntensity ("Moon Disc Intensity", Float) = 0.9
+        _MoonTextureGain ("Moon Texture Gain", Float) = 2.2
         _SunSize ("Sun Size", Range(0.002, 0.1)) = 0.014
         _MoonSize ("Moon Size", Range(0.002, 0.1)) = 0.02
         _GradientPower ("Gradient Power", Range(0.1, 2)) = 0.45
@@ -87,6 +93,9 @@ Shader "ChasseGalerie/Gameplay/StylizedSky"
             SAMPLER(sampler_CloudNoise);
             float4 _CloudNoise_TexelSize;
 
+            TEXTURE2D(_MoonTexture);
+            SAMPLER(sampler_MoonTexture);
+
             float4 _ZenithColor;
             float4 _HorizonColor;
             float4 _HorizonOppositeColor;
@@ -97,13 +106,18 @@ Shader "ChasseGalerie/Gameplay/StylizedSky"
             float4 _SunDirection;
             float4 _MoonDirection;
             float _StarIntensity;
+            float _StarDensity;
             float4 _StarPoleDirection;
             float _StarRotation;
+            float4 _AtmosphereColor;
+            float _AtmosphereIntensity;
+            float _AtmosphereSharpness;
             float4 _NorthStarColor;
             float _NorthStarSize;
             float _NorthStarIntensity;
             float _SunDiscIntensity;
             float _MoonDiscIntensity;
+            float _MoonTextureGain;
             float _SunSize;
             float _MoonSize;
             float _GradientPower;
@@ -191,8 +205,21 @@ Shader "ChasseGalerie/Gameplay/StylizedSky"
                 sky += _SunColor.rgb * sunDisc;
 
                 float moonCos = dot(viewDir, moonDir);
-                float moonDisc = Disc(moonCos, _MoonSize) * _MoonDiscIntensity;
-                sky += _MoonColor.rgb * moonDisc;
+                float moonShape = smoothstep(cos(_MoonSize), cos(_MoonSize * 0.92), moonCos);
+                float3 moonTexture = 0.0;
+
+                if (moonShape > 0.0)
+                {
+                    float3 moonUp = abs(moonDir.y) > 0.99 ? float3(0.0, 0.0, 1.0) : float3(0.0, 1.0, 0.0);
+                    float3 moonRight = normalize(cross(moonUp, moonDir));
+                    float3 moonTangent = cross(moonDir, moonRight);
+                    float2 moonUv = float2(dot(viewDir, moonRight), dot(viewDir, moonTangent))
+                                    / max(_MoonSize, 0.0001) * 0.5 + 0.5;
+
+                    moonTexture = SAMPLE_TEXTURE2D(_MoonTexture, sampler_MoonTexture, moonUv).rgb;
+                }
+
+                sky += _MoonColor.rgb * moonTexture * moonShape * _MoonDiscIntensity * _MoonTextureGain;
                 sky += _MoonColor.rgb * pow(saturate(moonCos), 64.0) * _MoonDiscIntensity * 0.15;
 
                 float3 starPole = normalize(_StarPoleDirection.xyz);
@@ -200,14 +227,16 @@ Shader "ChasseGalerie/Gameplay/StylizedSky"
 
                 float3 cell = floor(starDir * 420.0);
                 float starNoise = Hash13(cell);
-                float star = smoothstep(0.9982, 1.0, starNoise) * _StarIntensity * saturate(viewDir.y * 6.0);
+                float starCutoff = lerp(0.9982, 0.9865, saturate(_StarDensity));
+                float star = smoothstep(starCutoff, 1.0, starNoise) * _StarIntensity * saturate(viewDir.y * 6.0);
 
                 float poleCos = dot(viewDir, starPole);
                 float poleMask = 1.0 - smoothstep(0.9994, 0.9998, poleCos);
                 float northStar = Disc(poleCos, _NorthStarSize) * _NorthStarIntensity * _StarIntensity * saturate(viewDir.y * 6.0);
+                float moonOcclusion = 1.0 - moonShape;
 
-                sky += star * poleMask;
-                sky += _NorthStarColor.rgb * northStar;
+                sky += star * poleMask * moonOcclusion;
+                sky += _NorthStarColor.rgb * northStar * moonOcclusion;
 
                 if (_SkyClouds > 0.5 && viewDir.y > 0.0)
                 {
@@ -266,7 +295,15 @@ Shader "ChasseGalerie/Gameplay/StylizedSky"
                 float fogBand = saturate(1.0 - smoothstep(0.0, _HorizonFogBand, horizonElevation));
                 finalSky = lerp(finalSky, fogBandColor, fogBand);
 
-                return half4(GradientApplyWeather(finalSky, viewDir), 1.0);
+                float limbElevation = viewDir.y;
+                float limbWidth = 0.06 / max(_AtmosphereSharpness, 1.0);
+                float limbCore = 1.0 - smoothstep(0.0, limbWidth, abs(limbElevation));
+                float limbGlow = pow(saturate(1.0 - abs(limbElevation) * 3.0), 3.0);
+                float atmosphere = (limbCore * 1.6 + limbGlow * 0.5) * _AtmosphereIntensity;
+                float3 finalColor = GradientApplyWeather(finalSky, viewDir)
+                                    + _AtmosphereColor.rgb * atmosphere * saturate(0.6 + sunAboveHorizon * 0.4);
+
+                return half4(finalColor, 1.0);
             }
             ENDHLSL
         }

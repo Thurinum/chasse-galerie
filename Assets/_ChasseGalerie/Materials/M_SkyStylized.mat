@@ -27,6 +27,10 @@ Material:
         m_Texture: {fileID: 2800000, guid: 78a0b636ba5cb818b79cb59fd9f59765, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _MoonTexture:
+        m_Texture: {fileID: 2800000, guid: 3d7782d1fb3ba9a46b605f5e98523e02, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
     - _AerosolHeight: 0.12

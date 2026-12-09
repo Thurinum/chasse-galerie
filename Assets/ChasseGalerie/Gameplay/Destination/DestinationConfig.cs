@@ -68,8 +68,8 @@ namespace ChasseGalerie.Gameplay
         [Min(0f)] public float LandingRestHeight = 1.1f;
 
         [Header("Victory")]
-        [Tooltip("Seconds the player takes to float up to the Space object.")]
-        [Min(0.1f)] public float VictoryFloatSeconds = 5f;
+        [Tooltip("Seconds the player takes to rise from the canoe to the Space object.")]
+        [Min(0.1f)] public float VictoryFloatSeconds = 10f;
 
         [Tooltip("Hour the clock is pushed to while the player floats above the clouds.")]
         [Range(0f, 24f)] public float VictoryNightHour = 22f;
