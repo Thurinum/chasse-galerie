@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ChasseGalerie.Terrain;
 using UnityEngine;
 
 namespace ChasseGalerie.ProceduralTerrain
@@ -33,6 +34,8 @@ namespace ChasseGalerie.ProceduralTerrain
         readonly float _pointMargin;
         readonly float _buildingClearanceMin;
         readonly float _buildingClearancePadding;
+        readonly TerrainMonolithField _monoliths;
+        readonly List<TerrainVillage> _monolithVillages = new List<TerrainVillage>();
         readonly List<TerrainPointDefinition> _definitions = new List<TerrainPointDefinition>();
         readonly Dictionary<TerrainTreeSpecies, TerrainPointDefinition> _treeDefinitions =
             new Dictionary<TerrainTreeSpecies, TerrainPointDefinition>();
@@ -62,7 +65,9 @@ namespace ChasseGalerie.ProceduralTerrain
             float grassPatchThreshold,
             int brushPointsPerTile,
             float brushPatchFrequency,
-            float brushPatchThreshold)
+            float brushPatchThreshold,
+            ITerrainHeightSource heightSource,
+            TerrainMonolithSettings monolithSettings)
         {
             _palette = palette;
             _forest = forest;
@@ -82,6 +87,12 @@ namespace ChasseGalerie.ProceduralTerrain
             _pointMargin = Mathf.Max(0.5f, pointMargin);
             _buildingClearanceMin = Mathf.Max(0f, buildingClearanceMin);
             _buildingClearancePadding = Mathf.Max(0f, buildingClearancePadding);
+            _monoliths = new TerrainMonolithField(
+                heightSource,
+                palette,
+                tileSize,
+                monolithSettings,
+                MonolithSiteBlocked);
             BuildTypeTables();
         }
 
@@ -145,6 +156,9 @@ namespace ChasseGalerie.ProceduralTerrain
 
             RemoveCoverNearTrees(points, coverStart);
 
+            if (_monoliths.HasDefinitions)
+                _monoliths.Emit(points, coordinate, origin, heightMap, skirtDepth);
+
             CollectAuthoredLocations(coordinate);
             RemovePointsInAuthoredAreas(points);
             RemovePointsInCityRegions(points);
@@ -203,6 +217,32 @@ namespace ChasseGalerie.ProceduralTerrain
                 if (_villages.ContainsRegionPoint(new Vector2(point.Position.x, point.Position.z)))
                     points.RemoveAt(i);
             }
+        }
+
+        bool MonolithSiteBlocked(Vector2 center, float radius)
+        {
+            if (_villages == null)
+                return false;
+
+            if (_villages.ContainsRegionPoint(center))
+                return true;
+
+            _villages.GetVillages(
+                center.x - radius,
+                center.y - radius,
+                center.x + radius,
+                center.y + radius,
+                _monolithVillages);
+
+            for (var i = 0; i < _monolithVillages.Count; i++)
+            {
+                var village = _monolithVillages[i];
+                var limit = radius + village.Radius + 24f;
+                if ((village.Center - center).sqrMagnitude < limit * limit)
+                    return true;
+            }
+
+            return false;
         }
 
         void AppendAuthoredPoints(List<TerrainPoint> points, Vector3 origin, TerrainHeightMap heightMap, float skirtDepth)

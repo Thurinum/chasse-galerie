@@ -30,6 +30,8 @@ All audio below was downloaded from [Pixabay](https://pixabay.com/sound-effects/
 | `dragon-studio-freezing-winter-wind-499654.mp3` | Freezing Winter Wind | DRAGON-STUDIO | [link](https://pixabay.com/sound-effects/nature-freezing-winter-wind-499654/) |
 | `dragon-studio-winter-wind-402331.mp3` | Winter Wind | DRAGON-STUDIO | [link](https://pixabay.com/sound-effects/nature-winter-wind-402331/) |
 | `dragon-studio-blizzard-wind-463217.mp3` | Blizzard Wind | DRAGON-STUDIO | [link](https://pixabay.com/sound-effects/nature-blizzard-wind-463217/) |
+| `dragon-studio-impact-thud-372473.mp3` | Impact Thud | DRAGON-STUDIO | [link](https://pixabay.com/sound-effects/film-special-effects-impact-thud-372473/) |
+| `dragon-studio-heavy-boulder-thud-515257.mp3` | Heavy Boulder Thud | DRAGON-STUDIO | [link](https://pixabay.com/sound-effects/film-special-effects-heavy-boulder-thud-515257/) |
 
 ## Creators
 
@@ -60,6 +62,7 @@ Added to the project with the Unity CLI's Asset Library command (`unity assetlib
 | `CrowAssets/Assets/Stylized Sailing Boat Set` | Stylized Sailboat Set | [CrowAssets](https://assetstore.unity.com/publishers/112691) | [link](https://assetstore.unity.com/packages/slug/349720) |
 | `Davidweber01/Stylized Medieval Thatched Roof House` | Stylized Medieval Thatched Roof House | [Davidweber01](https://assetstore.unity.com/publishers/120366) | [link](https://assetstore.unity.com/packages/slug/327565) |
 | `PolyKebap/Candles` | Animated Candles & Lanterns | [PolyKebap](https://assetstore.unity.com/publishers/126336) | [link](https://assetstore.unity.com/packages/slug/358032) |
+| `Polytope Studio/Lowpoly_Environments` | Low Poly Environment - Nature Free (menhir rocks) | [Polytope Studio](https://assetstore.unity.com/publishers/35251) | [link](https://assetstore.unity.com/packages/3d/environments/low-poly-environment-nature-free-low-poly-medieval-fantasy-serie-187052) |
 | `StylArts/StylizedHouseInterior` | Stylized House Interior | [StylArts](https://assetstore.unity.com/publishers/60654) | [link](https://assetstore.unity.com/packages/slug/224331) |
 | `Zacxophone/Birds` | Bird | [Zacxophone](https://assetstore.unity.com/publishers/120771) | [link](https://assetstore.unity.com/packages/slug/330238) |
 

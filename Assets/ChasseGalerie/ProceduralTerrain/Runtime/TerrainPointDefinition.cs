@@ -34,6 +34,8 @@ namespace ChasseGalerie.ProceduralTerrain
         [SerializeField, Min(0f)] float distanceFalloffEnd;
         [Range(0f, 1f), SerializeField] float distanceFalloffMin = 1f;
         [SerializeField] bool castsShadows = true;
+        [Tooltip("Keeps far, tall landmarks visible when the surrounding terrain is occlusion-culled.")]
+        [SerializeField] bool ignoreOcclusion;
         [SerializeField] List<TerrainPointLightAttachment> lightAttachments = new List<TerrainPointLightAttachment>();
         [SerializeField] Texture2D impostorTexture;
         [SerializeField] Texture2D impostorEmissionTexture;
@@ -72,6 +74,7 @@ namespace ChasseGalerie.ProceduralTerrain
         public float DistanceFalloffEnd => distanceFalloffEnd;
         public float DistanceFalloffMin => distanceFalloffMin;
         public bool CastsShadows => castsShadows;
+        public bool IgnoresOcclusion => ignoreOcclusion;
         public IReadOnlyList<TerrainPointLightAttachment> LightAttachments => lightAttachments;
         public Texture2D ImpostorTexture => impostorTexture;
         public Texture2D ImpostorEmissionTexture => impostorEmissionTexture;

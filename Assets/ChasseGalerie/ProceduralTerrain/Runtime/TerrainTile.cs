@@ -43,6 +43,7 @@ namespace ChasseGalerie.ProceduralTerrain
         public bool HasMesh => Mesh != null;
         public bool HasWater => WaterMesh != null;
         public bool PointsGenerated;
+        public bool HasOcclusionExemptPoints;
         public TerrainChunkMesh Chunk;
 
         public static TerrainTile Create(Vector2Int coordinate, float tileSize)
@@ -73,6 +74,17 @@ namespace ChasseGalerie.ProceduralTerrain
         {
             Points = points;
             PointGrid = grid;
+
+            HasOcclusionExemptPoints = false;
+            for (var i = 0; i < points.Count; i++)
+            {
+                var definition = points[i].Definition;
+                if (definition == null || !definition.IgnoresOcclusion)
+                    continue;
+
+                HasOcclusionExemptPoints = true;
+                break;
+            }
         }
 
         public void AssignMesh(Mesh mesh, int resolution, Vector4 edgeResolutions)
@@ -129,6 +141,7 @@ namespace ChasseGalerie.ProceduralTerrain
             Version++;
             Points.Clear();
             PointGrid.Clear();
+            HasOcclusionExemptPoints = false;
 
             if (Mesh != null)
             {

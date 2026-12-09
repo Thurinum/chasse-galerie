@@ -40,6 +40,14 @@ Each tile has:
 
 For each tile, points are placed with a uniform distribution and the palette's Markov sampler chooses each point's type. Base probabilities are normalized and the previous point's type gets a persistence boost. Trees, rocks and obstacles come from that sampler; buildings do not (see below), and a clearing removes trees around buildings and along roads.
 
+## Monoliths
+
+`TerrainMonolithField` scatters deterministic clusters of giant obsidian columns. One candidate is seeded per `monolithCellSize` cell, and a kept cluster places three to seven monoliths in a ring of `monolithClusterRadiusMin`..`max` metres. Heights come from the `Monolith` point definition (50-150 m), so a cluster reads as a landmark from anywhere inside the streamed ring. Cluster sites are rejected inside villages, cities and authored locations.
+
+Monoliths use the `Monolith` point definition: the menhir mesh from the Polytope Studio pack with its three baked LODs, the `ChasseGalerie/Monolith` shader (a textureless procedural obsidian material), no impostor, no render-distance cap, and `ignoreOcclusion` so their tops stay visible over ridges. Their type is `Obstacle`, so `TerrainPointHitDetector` reports them as flight obstacles.
+
+Tuning is under **Monoliths** on `ProceduralTerrainWorld` (`monoliths`, `monolithCellSize`, `monolithChance`, cluster radius and count, `monolithMinSpacing`).
+
 ## Villages
 
 Buildings are placed by `TerrainVillageGenerator`, which is deterministic in world space and independent of tile boundaries:

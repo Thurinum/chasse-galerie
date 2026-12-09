@@ -117,6 +117,22 @@ namespace ChasseGalerie.ProceduralTerrain
         [Range(0.1f, 0.85f)] [Tooltip("Perlin threshold for brush islands. Higher values keep brush in fewer, denser islands.")]
         public float brushPatchCoverage = 0.5f;
 
+        [Header("Monoliths")]
+        [Tooltip("Scatters clusters of giant obsidian columns that read as landmarks across the valley.")]
+        public bool monoliths = true;
+        [Min(64f), Tooltip("Cluster candidates are seeded one per cell of this size, in metres.")]
+        public float monolithCellSize = 700f;
+        [Range(0f, 1f), Tooltip("Fraction of cells that hold a monolith cluster.")]
+        public float monolithChance = 0.5f;
+        [Min(8f), Tooltip("Smallest cluster radius, in metres.")]
+        public float monolithClusterRadiusMin = 70f;
+        [Min(8f), Tooltip("Largest cluster radius, in metres.")]
+        public float monolithClusterRadiusMax = 140f;
+        [Min(1)] public int monolithMinPerCluster = 3;
+        [Min(1)] public int monolithMaxPerCluster = 7;
+        [Min(0f), Tooltip("Extra gap between monolith footprints inside a cluster, in metres.")]
+        public float monolithMinSpacing = 14f;
+
         [Header("Point Lights")]
         [Range(0, 64)] public int maxPointLights = 32;
         public float pointLightDistance = 120f;
@@ -346,7 +362,19 @@ namespace ChasseGalerie.ProceduralTerrain
                 grassPatchCoverage,
                 brushPerTile,
                 1f / Mathf.Max(8f, brushPatchScale),
-                brushPatchCoverage);
+                brushPatchCoverage,
+                _heightField,
+                new TerrainMonolithSettings
+                {
+                    seed = seed,
+                    cellSize = monolithCellSize,
+                    chance = monoliths ? monolithChance : 0f,
+                    clusterRadiusMin = monolithClusterRadiusMin,
+                    clusterRadiusMax = monolithClusterRadiusMax,
+                    minPerCluster = monolithMinPerCluster,
+                    maxPerCluster = monolithMaxPerCluster,
+                    minSpacing = monolithMinSpacing
+                });
 
             var impostorShader = Resources.Load<Shader>("TerrainImpostor");
 
@@ -1083,6 +1111,7 @@ namespace ChasseGalerie.ProceduralTerrain
             tile.Points.Clear();
             tile.PointGrid.Clear();
             tile.PointsGenerated = false;
+            tile.HasOcclusionExemptPoints = false;
         }
 
         void UpdateHeightMapUpgrades(Vector3 cameraPosition)

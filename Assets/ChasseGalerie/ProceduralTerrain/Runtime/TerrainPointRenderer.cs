@@ -66,7 +66,11 @@ namespace ChasseGalerie.ProceduralTerrain
                 if (tile == null || !tile.HasMesh || tile.Points.Count == 0)
                     continue;
 
-                if (!ignoreCulling && !tile.IsVisible)
+                if (!ignoreCulling && !tile.FrustumVisible)
+                    continue;
+
+                var tileOccluded = !ignoreCulling && tile.Occluded;
+                if (tileOccluded && !tile.HasOcclusionExemptPoints)
                     continue;
 
                 var tileDistanceSq = (tile.WorldBounds.center - cameraPosition).sqrMagnitude;
@@ -79,9 +83,6 @@ namespace ChasseGalerie.ProceduralTerrain
                     if (!cell.HasBounds)
                         continue;
 
-                    if (!ignoreCulling && cell.Occluded)
-                        continue;
-
                     if (!GeometryUtility.TestPlanesAABB(planes, cell.WorldBounds))
                         continue;
 
@@ -90,6 +91,9 @@ namespace ChasseGalerie.ProceduralTerrain
                         var point = tile.Points[cell.PointIndices[pointIndex]];
                         var definition = point.Definition;
                         if (definition == null || definition.BaseMesh == null)
+                            continue;
+
+                        if (!ignoreCulling && !definition.IgnoresOcclusion && (tileOccluded || cell.Occluded))
                             continue;
 
                         var batch = GetBatch(definition);
