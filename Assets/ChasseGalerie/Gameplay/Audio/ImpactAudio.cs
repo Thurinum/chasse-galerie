@@ -108,6 +108,11 @@ namespace ChasseGalerie.Gameplay.Audio
             return source;
         }
 
+        public void PlayObstacleImpact(Vector3 position, float speed)
+        {
+            PlayThud(_obstacle, ref _nextObstacle, position, Strength(speed));
+        }
+
         private void OnObstacleImpacted(Vector3 position, float speed)
         {
             var strength = Strength(speed);
