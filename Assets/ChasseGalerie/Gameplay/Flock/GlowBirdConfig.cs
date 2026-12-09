@@ -111,7 +111,7 @@ namespace ChasseGalerie.Gameplay.Flock
 
         [Header("Grab")]
         [Tooltip("World-space grab collider radius, in metres.")]
-        [Min(0.1f)] public float GrabRadius = 2.5f;
+        [Min(0.1f)] public float GrabRadius = 3.75f;
 
         [Tooltip("Distance at which the grab collider and interactable are created, in metres. Keeps far birds cheap.")]
         [Min(0f)] public float GrabSetupDistance = 12f;

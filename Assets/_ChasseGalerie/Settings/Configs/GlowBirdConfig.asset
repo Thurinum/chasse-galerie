@@ -44,8 +44,9 @@ MonoBehaviour:
   BrakeLeadDistance: 25
   StateLeadDistance: 12
   StateTrailDistance: 4
+  BrakeHoldTime: 1.5
   ArriveRadius: 12
-  GrabRadius: 2.5
+  GrabRadius: 3.75
   GrabSetupDistance: 12
   SideRollImpulse: 22.5
   SidePitchImpulse: 14.14
