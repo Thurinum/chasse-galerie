@@ -88,13 +88,13 @@ The model itself supplies `StrokeMultiplier`, `SpeedLimitMultiplier`, `SteerAuth
 
 ## Audio
 
-- `SoundAmbience` builds one looping `AudioSource` per stem (first-order ambisonic, 4 channels, warns otherwise), non-spatial with random start offsets, per-stem volume and drift. It follows the listener position with identity rotation so head tracking rotates the soundfield. Stems from `overlayFirstStem` onward form an overlay layer crossfaded against the base bed with equal-power `cos`/`sin` weights, driven by an `AmbienceVolume` or `SetOverlayTarget`.
-- `LocationAmbience` plays a single looping 2D clip scaled by `gain` × region weight (`AmbienceVolume`) with `fadeSeconds` and a slow drift.
+- `SoundAmbience` builds one looping `AudioSource` per stem (first-order ambisonic, 4 channels, warns otherwise), non-spatial with random start offsets, per-stem volume and drift. It follows the listener position with identity rotation so head tracking rotates the soundfield. Stems from `overlayFirstStem` onward form an overlay layer crossfaded against the base bed with equal-power `cos`/`sin` weights, driven by an `AmbienceVolume` or `SetOverlayTarget`. Its sources use priority 0 so the 32-real-voice budget never virtualizes the bed.
+- `LocationAmbience` plays a single looping 2D clip scaled by `gain` × region weight (`AmbienceVolume`) with `fadeSeconds` and a slow drift, at priority 16.
 - `AmbienceVolume` is the audio region primitive: a local box with `blendDistance` returning `EvaluateWeight` 0–1, plus a `Priority` value and gizmos.
 - `RoomAcoustics` drives the single scene `MetaXRAudioRoomAcousticProperties` (listener-locked), switching between serialized `exterior` and `interior` presets (size, six material presets, clutter) when an `AmbienceVolume` weight crosses `switchThreshold`; `IsInterior` reports the state.
 - `PaddleAudio` is an `IInitializable`/`IDisposable` service that creates two air and two accent 3D sources and plays them on `OarController.StrokeStarted(int side, float speed)`, positioned by `PaddleSideOffset`/`PaddleForwardOffset` with speed-mapped pitch and volume; the accent is skipped below `PaddleAccentThreshold`.
 - `DrinkAudio` plays a 3D clip at `AlcoholismComponent.MouthPosition` on `DrinkStarted`, throttled by `DrinkCooldown` with `DrinkPitchJitter`.
-- `AudioConfig` holds the clips, ambience fade/drift tuning, paddle and drink values, and crow/whoosh fields intended for the flock; no class in this folder reads the crow/whoosh values yet.
+- `ImpactAudio` also owns the flock audio: a small pooled set of crow and whoosh sources (`BirdVoices`), throttled globally by `BirdCrowCooldown` / `BirdWhooshCooldown` and played at priority 200. The flock no longer creates one source per bird, so bird count cannot exhaust the voice budget; when voices run out, birds are virtualized before ambience or impacts. `AudioConfig` holds the clips and tuning.
 
 `PaddleAudio` and `DrinkAudio` are bound with `BindInterfacesAndSelfTo(...).AsSingle().NonLazy()`; `SoundAmbience` is bound from the hierarchy.
 
@@ -110,11 +110,9 @@ Interplay: in play mode the loop is the only clock writer through `SetTimeOfDay`
 
 ## Obstacles (Flock)
 
-New system, uncommitted at the time of writing; the folder holds only the two scripts below.
+`FlyingObstacle` requires an `Animator`, plays the "Fly" state on enable, and injects `PlayerCharacter` (with a `FindFirstObjectByType` fallback). It either takes a velocity from `Launch(Vector3)` or joins its `BirdFlock` orbit: every bird seeks a moving orbit slot around the player head (`OrbitRadius`, `OrbitHeight`, `OrbitSpeed`) with `OrbitArriveRadius` easing, plus boid separation, alignment and cohesion (`NeighborRadius`, `SeparationDistance` and the three weights). Speed follows three bands relative to the canoe's `Rigidbody`: beyond `MatchDistance` it outruns the canoe by `CatchUpSpeedBonus`, inside `MatchDistance` it matches the canoe speed, and inside `LungeDistance` it lunges (aims straight at the head) at `LungeSpeedFactor` of the canoe speed, slower on purpose so the player can dodge. The grab `Rigidbody`, `SphereCollider` and `XRGrabInteractable` are created lazily at `GrabSetupDistance`, so far birds carry no physics or interaction cost; grabbing destroys the bird with no VFX. A hit within `HitRadius` applies side roll/pitch, top pitch, linear and downward impulses to the player's parent `Rigidbody`, spawns a small black smoke pop (`BirdPopVfx`) and destroys that bird only. There is no lifetime despawn; birds leave by hitting the canoe or being grabbed. Renderers cast no shadows and the animator uses `CullCompletely` for the Quest 3S budget.
 
-`FlyingObstacle` requires an `Animator`, plays the "Fly" state on enable, and injects `PlayerCharacter` (with a `FindFirstObjectByType` fallback). It either takes a velocity from `Launch(Vector3)` or steers from spawn toward the player's head with a quadratic intercept solve (`AimPoint`, `PositiveIntercept`), clamped by `_speed` and `_maxAcceleration`. It faces its velocity with `_facingOffsetEuler`, destroys itself after `_lifetime`, and on contact within `_hitRadius` applies side roll/pitch, top pitch, linear and downward impulses to the player's parent `Rigidbody` before destroying itself.
-
-`FlyingObstacleController` is an empty `IInitializable` stub (its namespace is `ChasseGalerie.Gameplay.ChasseGalerie.Gameplay.Flock`); nothing binds or references it yet.
+`FlyingObstacleController` is bound non-lazily by `GameplayInstaller` and ticks on a random interval (`MinSpawnInterval`..`MaxSpawnInterval`). Each tick spawns a flock of `MinFlockSize`..`MaxFlockSize` birds on the `FogClipSphere` circumference, spread across an arc by `FlockSpacing` and vertically across the canopy-to-max height band, then gives each bird its orbit and boid offsets. Every flock rotates at least `MinDirectionChange` degrees from the previous one, and the live count is capped by `MaxBirds`. `SpawnOnSphere(ClipSphere)` still spawns a single bird at a random point. Birds are instantiated from `GlowBirdConfig.Prefab` through the container and auto-launch toward the player.
 
 ## Configuration & DI
 
@@ -181,8 +179,10 @@ Event flow:
 | `TimeOfDay/TimeOfDayController.cs` | Sky, sun, moon, stars, clouds, ambient, fog. |
 | `Feedback/ScreenFader.cs` | Unscaled-time camera fade. |
 | `Feedback/CandleBurn.cs` | Candle shrink and dim from clock progress. |
-| `Flock/FlyingObstacle.cs` | Homing flying obstacle and player impulse. |
-| `Flock/FlyingObstacleController.cs` | Empty stub. |
+| `Flock/FlyingObstacle.cs` | Boid-orbit flying obstacle, grab, smoke pop and player impulse. |
+| `Flock/FlyingObstacleController.cs` | Spawns capped flocks on the horizon fog clip sphere. |
+| `Flock/BirdFlock.cs` | Shared orbit state and bird list. |
+| `Flock/BirdPopVfx.cs` | Runtime black smoke pop. |
 | `Editor/TimeOfDayControllerEditor.cs` | Time slider and presets. |
 
 ## Related docs

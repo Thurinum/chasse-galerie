@@ -15,14 +15,46 @@ MonoBehaviour:
   Prefab: {fileID: 5477496828000630097, guid: e7cb98ddc23bec045bc4eb02828337cc, type: 3}
   MaxSpawnHeightAbovePlayer: 50
   CanopyHeight: 35
+  MinSpawnInterval: 1
+  MaxSpawnInterval: 3
+  MinFlockSize: 1
+  MaxFlockSize: 10
+  FlockSpacing: 12
+  MinDirectionChange: 120
+  MaxBirds: 15
   Speed: 22
   MaxAcceleration: 120
   SteeringResponsiveness: 8
-  Lifetime: 15
   HitRadius: 1.5
   FacingOffsetEuler: {x: 0, y: 0, z: 0}
-  SideRollImpulse: 9
-  SidePitchImpulse: 5
-  TopPitchImpulse: 7
+  AttackArcDegrees: 120
+  NeighborRadius: 20
+  SeparationDistance: 8
+  SeparationWeight: 1.8
+  AlignmentWeight: 0.8
+  CohesionWeight: 0.6
+  RushSpeedMultiplier: 1.6
+  RushSpeedBonus: 12
+  RushClearance: 5
+  RushClearanceJitter: 2
+  RushLeadDistance: 40
+  BrakeSpeedMultiplier: 0.3
+  MinBrakeSpeed: 2
+  BrakeClearance: 0
+  BrakeLeadDistance: 25
+  StateLeadDistance: 12
+  StateTrailDistance: 4
+  ArriveRadius: 12
+  GrabRadius: 2.5
+  GrabSetupDistance: 12
+  SideRollImpulse: 22.5
+  SidePitchImpulse: 14.14
+  TopPitchImpulse: 18.78
   LinearImpulse: 24
-  TopDownImpulse: 12
+  TopDownImpulse: 28.9
+  ImpactForceMultiplier: 2
+  MaxImpactSpeed: 90
+  YawSpinImpulse: 10
+  RandomSpinImpulse: 6
+  DestabilizeDuration: 3
+  DestabilizeLevelScale: 0.15

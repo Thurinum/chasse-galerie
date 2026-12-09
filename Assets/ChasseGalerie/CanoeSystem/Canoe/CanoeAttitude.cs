@@ -9,6 +9,8 @@ namespace ChasseGalerie
         [Inject] private CanoeLiftConfig _control;
 
         private float _lastRollInput = float.NegativeInfinity;
+        private float _destabilizedUntil;
+        private float _destabilizeLevelScale = 1f;
 
         public float PitchInput { get; set; }
         public float RollInput { get; set; }
@@ -20,8 +22,27 @@ namespace ChasseGalerie
         public float MaxAngularSpeed => _config.MaxAngularSpeed;
         public Vector3 InertiaTensor => _config.InertiaTensor;
 
+        public bool IsDestabilized => Time.time < _destabilizedUntil;
+
+        public void Destabilize(Rigidbody body, float duration, float levelScale)
+        {
+            _destabilizedUntil = Mathf.Max(_destabilizedUntil, Time.time + Mathf.Max(0f, duration));
+            _destabilizeLevelScale = Mathf.Clamp01(levelScale);
+
+            if (body != null)
+                body.maxAngularVelocity = _config.MaxAngularSpeed * Mathf.Max(1f, _config.DestabilizeAngularMultiplier);
+        }
+
         public void Tick(Rigidbody body, float dt)
         {
+            var destabilized = Time.time < _destabilizedUntil;
+            var angularLimit = _config.MaxAngularSpeed;
+
+            if (destabilized || body.angularVelocity.magnitude > angularLimit)
+                angularLimit *= Mathf.Max(1f, _config.DestabilizeAngularMultiplier);
+
+            body.maxAngularVelocity = angularLimit;
+
             float blend = 1f - Mathf.Exp(-_control.InputSmoothing * dt);
             SmoothedPitch = Mathf.Clamp(Mathf.Lerp(SmoothedPitch, PitchInput, blend), -1f, 1f);
             SmoothedRoll = Mathf.Clamp(Mathf.Lerp(SmoothedRoll, RollInput, blend), -1f, 1f);
@@ -29,11 +50,12 @@ namespace ChasseGalerie
             LastLevelTorque = 0f;
 
             Vector3 localAngular = body.transform.InverseTransformDirection(body.angularVelocity);
+            float dragScale = destabilized ? Mathf.Clamp01(_config.DestabilizeDragScale) : 1f;
 
             Vector3 angularDrag = new Vector3(
                 -localAngular.x * _config.PitchDrag,
                 -localAngular.y * _config.YawDrag,
-                -localAngular.z * _config.RollDrag);
+                -localAngular.z * _config.RollDrag) * dragScale;
 
             body.AddTorque(body.transform.TransformDirection(angularDrag), ForceMode.Acceleration);
 
@@ -76,7 +98,8 @@ namespace ChasseGalerie
             float angle = Vector3.Angle(up, Vector3.up) * Mathf.Deg2Rad;
             float levelSpeed = Vector3.Dot(body.angularVelocity, axis);
 
-            LastLevelTorque = angle * _config.LevelSpring - levelSpeed * _config.LevelDamping;
+            float levelScale = destabilized ? _destabilizeLevelScale : 1f;
+            LastLevelTorque = (angle * _config.LevelSpring - levelSpeed * _config.LevelDamping) * levelScale;
             body.AddTorque(axis * LastLevelTorque, ForceMode.Acceleration);
         }
     }

@@ -46,7 +46,7 @@ namespace ChasseGalerie.Gameplay.Audio
             _source.spatialize = false;
             _source.dopplerLevel = 0f;
             _source.volume = 0f;
-            _source.priority = 128;
+            _source.priority = 16;
 
             _phase = Random.value * Mathf.PI * 2f;
             _source.Play();

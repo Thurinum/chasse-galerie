@@ -229,6 +229,24 @@ namespace ChasseGalerie.ProceduralTerrain
 
         public int ActiveTileCount => _activeTiles.Count;
 
+        public float FogClipRadius
+        {
+            get
+            {
+                var nominal = Mathf.Max(1, ringRadius) * tileSize;
+                return driveHorizonFog ? nominal * Mathf.Clamp(fogEndRatio, 0.3f, 1f) : nominal;
+            }
+        }
+
+        public ClipSphere FogClipSphere
+        {
+            get
+            {
+                var center = viewer != null ? viewer.position : transform.position;
+                return new ClipSphere(center, FogClipRadius);
+            }
+        }
+
         public TerrainTile GetActiveTile(int index)
         {
             if (index < 0 || index >= _activeTiles.Count)
@@ -1155,7 +1173,7 @@ namespace ChasseGalerie.ProceduralTerrain
             {
                 if (driveHorizonFog)
                 {
-                    var fogEnd = Mathf.Max(1, ringRadius) * tileSize * Mathf.Clamp(fogEndRatio, 0.3f, 1f);
+                    var fogEnd = FogClipRadius;
                     if (fogEnd > 0f)
                         return fogEnd;
                 }
@@ -1502,8 +1520,7 @@ namespace ChasseGalerie.ProceduralTerrain
             if (!driveHorizonFog)
                 return;
 
-            var nominal = Mathf.Max(1, ringRadius) * tileSize;
-            var end = nominal * Mathf.Clamp(fogEndRatio, 0.3f, 1f);
+            var end = FogClipRadius;
             var start = end * Mathf.Clamp01(fogStartRatio);
 
             if (Mathf.Approximately(end, _fogEnd) && Mathf.Approximately(start, _fogStart))
@@ -1522,7 +1539,7 @@ namespace ChasseGalerie.ProceduralTerrain
             {
                 var groundHeight = SampleHeight(cameraWorldPosition.x, cameraWorldPosition.z);
                 var heightAboveGround = Mathf.Max(0f, viewerPosition.y - groundHeight);
-                var horizonDistance = Mathf.Max(1f, Mathf.Max(1, ringRadius) * tileSize * Mathf.Clamp(fogEndRatio, 0.3f, 1f));
+                var horizonDistance = Mathf.Max(1f, FogClipRadius);
                 horizonDistance *= 1.4142f;
                 drop = Mathf.Clamp(Mathf.Atan2(heightAboveGround, horizonDistance), 0f, 1.2f);
             }

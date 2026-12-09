@@ -28,6 +28,9 @@ MonoBehaviour:
   CrowAudibleDistance: 400
   CrowVolume: 0.9
   CrowPitchJitter: 0.12
+  BirdVoices: 2
+  BirdCrowCooldown: 0.6
+  BirdWhooshCooldown: 0.12
   WhooshAudibleDistance: 70
   WhooshMinMissDistance: 2
   WhooshMaxMissDistance: 55

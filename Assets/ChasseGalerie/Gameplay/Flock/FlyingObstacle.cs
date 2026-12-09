@@ -1,5 +1,8 @@
 ﻿using ChasseGalerie.Gameplay.Audio;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using Zenject;
 
 namespace ChasseGalerie.Gameplay.Flock
@@ -11,9 +14,12 @@ namespace ChasseGalerie.Gameplay.Flock
         [Inject] private GlowBirdConfig _config;
         [Inject] private AudioConfig _audioConfig;
         [Inject] private ImpactAudio _impactAudio;
+        [Inject] private CanoeDriver _canoe;
 
         private Animator _animator;
-        private AudioSource _crowSource;
+        private Rigidbody _playerBody;
+        private SphereCollider _grabCollider;
+        private BirdFlock _flock;
         private Vector3 _velocity;
         private Vector3 _previousTargetPosition;
         private Vector3 _targetVelocity;
@@ -21,26 +27,68 @@ namespace ChasseGalerie.Gameplay.Flock
         private bool _launched;
         private bool _crowPlayed;
         private bool _whooshPlayed;
+        private bool _grabReady;
+        private bool _braking;
         private float _lastDistance = -1f;
-        private float _age;
+        private float _currentSpeed;
+        private float _brakeUntil;
+        private float _attackSide = 1f;
+        private float _clearanceOffset;
+        private float _lateralOffset;
+
+        public Vector3 Velocity => _velocity;
 
         private void Awake()
         {
             _animator = GetComponent<Animator>();
+
+            if (_animator != null)
+                _animator.cullingMode = AnimatorCullingMode.CullCompletely;
+
+            var renderers = GetComponentsInChildren<Renderer>(true);
+            for (var i = 0; i < renderers.Length; i++)
+            {
+                renderers[i].shadowCastingMode = ShadowCastingMode.Off;
+                renderers[i].receiveShadows = false;
+            }
         }
 
         private void OnEnable()
         {
-            _age = 0f;
             _launched = false;
             _hasTargetSample = false;
             _crowPlayed = false;
             _whooshPlayed = false;
+            _grabReady = false;
+            _braking = false;
+            _brakeUntil = 0f;
             _lastDistance = -1f;
             _targetVelocity = Vector3.zero;
+            _playerBody = null;
+            _currentSpeed = 0f;
+            _attackSide = 1f;
+            _clearanceOffset = 0f;
+            _lateralOffset = 0f;
 
             if (_animator != null)
                 _animator.Play("Fly", 0, 0f);
+        }
+
+        public void Configure(BirdFlock flock, float attackSide, float clearanceOffset, float lateralOffset)
+        {
+            _flock = flock;
+            _attackSide = attackSide >= 0f ? 1f : -1f;
+            _clearanceOffset = clearanceOffset;
+            _lateralOffset = lateralOffset;
+
+            if (_playerBody == null && _player != null)
+                _playerBody = _player.GetComponentInParent<Rigidbody>();
+
+            _braking = !IsBehind(transform.position, TargetPosition());
+            _brakeUntil = _braking ? Time.time + Mathf.Max(0f, _config.BrakeHoldTime) : 0f;
+
+            if (flock != null && !flock.Birds.Contains(this))
+                flock.Birds.Add(this);
         }
 
         public void Launch(Vector3 initialVelocity)
@@ -62,15 +110,7 @@ namespace ChasseGalerie.Gameplay.Flock
             if (dt <= 0f)
                 return;
 
-            _age += dt;
-
-            if (_age >= _config.Lifetime)
-            {
-                Destroy(gameObject);
-                return;
-            }
-
-            var target = _player.Head != null ? _player.Head.position : _player.transform.position;
+            var target = TargetPosition();
 
             if (!_hasTargetSample)
             {
@@ -81,9 +121,12 @@ namespace ChasseGalerie.Gameplay.Flock
             _targetVelocity = (target - _previousTargetPosition) / dt;
             _previousTargetPosition = target;
 
+            if (_playerBody == null)
+                _playerBody = _player.GetComponentInParent<Rigidbody>();
+
             if (!_launched)
             {
-                var direction = target + _targetVelocity * 0.25f - transform.position;
+                var direction = target - transform.position;
 
                 if (direction.sqrMagnitude < 0.0001f)
                     direction = transform.forward;
@@ -93,45 +136,248 @@ namespace ChasseGalerie.Gameplay.Flock
             }
 
             if (!_crowPlayed)
-                PlayCrow();
+            {
+                _crowPlayed = true;
+                _impactAudio?.PlayBirdCrow(transform.position);
+            }
 
             var position = transform.position;
-            var acceleration = Steering(position, _velocity, target, _targetVelocity);
+            var distance = (target - position).magnitude;
+
+            if (!_grabReady && distance <= _config.GrabSetupDistance)
+                SetupGrab();
+
+            UpdateAttackState(position, target);
+
+            var targetSpeed = ResolveSpeed();
+            _currentSpeed = _currentSpeed <= 0f
+                ? targetSpeed
+                : Mathf.MoveTowards(_currentSpeed, targetSpeed, _config.MaxAcceleration * dt);
+
+            var acceleration = Steering(position, _velocity, target, _currentSpeed);
             var nextPosition = position + _velocity * dt + acceleration * (0.5f * dt * dt);
-            var nextAcceleration = Steering(nextPosition, _velocity + acceleration * dt, target, _targetVelocity);
+            var nextAcceleration = Steering(nextPosition, _velocity + acceleration * dt, target, _currentSpeed);
 
             _velocity += (acceleration + nextAcceleration) * (0.5f * dt);
 
-            if (_velocity.sqrMagnitude > _config.Speed * _config.Speed)
-                _velocity = _velocity.normalized * _config.Speed;
+            if (_velocity.sqrMagnitude > _currentSpeed * _currentSpeed)
+                _velocity = _velocity.normalized * _currentSpeed;
 
             transform.position = nextPosition;
 
             if (_velocity.sqrMagnitude > 0.0001f)
                 transform.rotation = Quaternion.LookRotation(_velocity, Vector3.up) * Quaternion.Euler(_config.FacingOffsetEuler);
 
-            var distance = (nextPosition - target).magnitude;
-
-            if (distance * distance <= _config.HitRadius * _config.HitRadius)
+            if (IsInAttackArc(position, target) &&
+                SegmentHitsSphere(position, nextPosition, target, _config.HitRadius))
             {
                 ApplyImpact();
+                BirdPopVfx.Spawn(transform.position);
+                _flock?.Remove(this);
                 Destroy(gameObject);
                 return;
             }
 
+            var newDistance = (nextPosition - target).magnitude;
+
+            if (_audioConfig != null && _whooshPlayed && newDistance > _audioConfig.WhooshAudibleDistance)
+                _whooshPlayed = false;
+
             if (!_whooshPlayed && _audioConfig != null && _lastDistance >= 0f &&
-                _lastDistance <= _audioConfig.WhooshAudibleDistance && distance > _lastDistance)
+                _lastDistance <= _audioConfig.WhooshAudibleDistance && newDistance > _lastDistance)
             {
                 _whooshPlayed = true;
-                PlayWhoosh(transform.position, _lastDistance, _velocity.magnitude);
+                _impactAudio?.PlayBirdWhoosh(transform.position, _lastDistance, _velocity.magnitude);
             }
 
-            _lastDistance = distance;
+            _lastDistance = newDistance;
+        }
+
+        private void UpdateAttackState(Vector3 position, Vector3 target)
+        {
+            var ahead = AheadDistance(position, target);
+
+            if (_braking)
+            {
+                if (Time.time >= _brakeUntil && ahead < -_config.StateTrailDistance)
+                    _braking = false;
+                return;
+            }
+
+            if (ahead <= _config.StateLeadDistance)
+                return;
+
+            _braking = true;
+            _brakeUntil = Time.time + Mathf.Max(0f, _config.BrakeHoldTime);
+        }
+
+        private float ResolveSpeed()
+        {
+            var playerSpeed = _playerBody != null ? _playerBody.linearVelocity.magnitude : _targetVelocity.magnitude;
+
+            if (_braking)
+                return Mathf.Max(_config.MinBrakeSpeed, playerSpeed * _config.BrakeSpeedMultiplier);
+
+            return Mathf.Max(_config.Speed, playerSpeed * _config.RushSpeedMultiplier + _config.RushSpeedBonus);
+        }
+
+        private Vector3 Steering(Vector3 position, Vector3 velocity, Vector3 target, float speed)
+        {
+            var desired = AttackDesired(position, velocity, target, speed);
+            var acceleration = (desired - velocity) * _config.SteeringResponsiveness;
+            return Vector3.ClampMagnitude(acceleration, _config.MaxAcceleration);
+        }
+
+        private Vector3 AttackDesired(Vector3 position, Vector3 velocity, Vector3 target, float speed)
+        {
+            var forward = FlatForward();
+            var right = Vector3.Cross(Vector3.up, forward);
+            var lead = _braking ? _config.BrakeLeadDistance : _config.RushLeadDistance;
+            var clearance = _braking
+                ? _config.BrakeClearance
+                : Mathf.Max(_config.BrakeClearance, _config.RushClearance + _clearanceOffset);
+            var aim = target
+                + forward * lead
+                + right * _lateralOffset
+                + Vector3.up * (_attackSide * clearance);
+
+            var toAim = aim - position;
+            var distance = toAim.magnitude;
+            var arrive = Mathf.Max(1f, _config.ArriveRadius);
+            var arriveSpeed = speed * Mathf.Clamp01(distance / arrive);
+            var direction = distance > 0.001f ? toAim / distance : velocity.normalized;
+            direction += BoidsDirection(position);
+
+            if (direction.sqrMagnitude < 0.0001f)
+                direction = velocity.sqrMagnitude > 0.0001f ? velocity.normalized : forward;
+
+            var playerVelocity = _playerBody != null ? _playerBody.linearVelocity : _targetVelocity;
+            var desired = playerVelocity + direction.normalized * arriveSpeed;
+
+            if (desired.sqrMagnitude > speed * speed)
+                desired = desired.normalized * speed;
+
+            return desired;
+        }
+
+        private Vector3 BoidsDirection(Vector3 position)
+        {
+            if (_flock == null || _flock.Birds.Count <= 1)
+                return Vector3.zero;
+
+            var neighborRadiusSquared = _config.NeighborRadius * _config.NeighborRadius;
+            var separationRadiusSquared = _config.SeparationDistance * _config.SeparationDistance;
+            var separation = Vector3.zero;
+            var alignment = Vector3.zero;
+            var cohesion = Vector3.zero;
+            var count = 0;
+
+            for (var i = 0; i < _flock.Birds.Count; i++)
+            {
+                var other = _flock.Birds[i];
+
+                if (other == null || other == this)
+                    continue;
+
+                var offset = position - other.transform.position;
+                var squaredDistance = offset.sqrMagnitude;
+
+                if (squaredDistance > neighborRadiusSquared || squaredDistance < 0.000001f)
+                    continue;
+
+                if (squaredDistance < separationRadiusSquared)
+                    separation += offset / Mathf.Sqrt(squaredDistance);
+
+                alignment += other.Velocity;
+                cohesion += other.transform.position;
+                count++;
+            }
+
+            if (count == 0)
+                return Vector3.zero;
+
+            var direction = Vector3.zero;
+
+            if (separation.sqrMagnitude > 0.000001f)
+                direction += separation.normalized * _config.SeparationWeight;
+
+            var averageVelocity = alignment / count;
+
+            if (averageVelocity.sqrMagnitude > 0.000001f)
+                direction += averageVelocity.normalized * _config.AlignmentWeight;
+
+            var cohesionDirection = cohesion / count - position;
+
+            if (cohesionDirection.sqrMagnitude > 0.000001f)
+                direction += cohesionDirection.normalized * _config.CohesionWeight;
+
+            return direction;
+        }
+
+        private void SetupGrab()
+        {
+            _grabReady = true;
+
+            var body = GetComponent<Rigidbody>();
+
+            if (body == null)
+            {
+                body = gameObject.AddComponent<Rigidbody>();
+                body.isKinematic = true;
+                body.useGravity = false;
+                body.interpolation = RigidbodyInterpolation.None;
+                body.collisionDetectionMode = CollisionDetectionMode.Discrete;
+            }
+
+            _grabCollider = GetComponent<SphereCollider>();
+
+            if (_grabCollider == null)
+                _grabCollider = gameObject.AddComponent<SphereCollider>();
+
+            var scale = Mathf.Max(0.0001f, transform.lossyScale.x);
+            _grabCollider.radius = Mathf.Max(0.1f, _config.GrabRadius / scale);
+
+            var grab = gameObject.AddComponent<XRGrabInteractable>();
+            grab.movementType = XRBaseInteractable.MovementType.Instantaneous;
+            grab.throwOnDetach = false;
+            grab.addDefaultGrabTransformers = false;
+            grab.selectEntered.AddListener(OnGrabbed);
+
+            IgnorePlayerCollisions();
+        }
+
+        private void OnGrabbed(SelectEnterEventArgs args)
+        {
+            _flock?.Remove(this);
+            Destroy(gameObject);
+        }
+
+        private void IgnorePlayerCollisions()
+        {
+            var mine = _grabCollider;
+
+            if (mine == null)
+                return;
+
+            var body = _player != null ? _player.GetComponentInParent<Rigidbody>() : null;
+
+            if (body == null)
+                return;
+
+            var colliders = body.GetComponentsInChildren<Collider>(true);
+
+            for (var i = 0; i < colliders.Length; i++)
+            {
+                var other = colliders[i];
+
+                if (other != null && other != mine)
+                    Physics.IgnoreCollision(mine, other);
+            }
         }
 
         private void ApplyImpact()
         {
-            var impactPosition = _player.Head != null ? _player.Head.position : _player.transform.position;
+            var impactPosition = TargetPosition();
             _impactAudio?.PlayObstacleImpact(impactPosition, _velocity.magnitude);
 
             var body = _player.GetComponentInParent<Rigidbody>();
@@ -145,187 +391,77 @@ namespace ChasseGalerie.Gameplay.Flock
             var forward = localDirection.z;
             var top = Mathf.Max(0f, -localDirection.y);
 
+            _canoe?.Attitude.Destabilize(body, _config.DestabilizeDuration, _config.DestabilizeLevelScale);
+
             var pitch = forward * _config.SidePitchImpulse + Mathf.Abs(side) * _config.SidePitchImpulse * 0.5f + top * _config.TopPitchImpulse;
             var roll = -side * _config.SideRollImpulse;
-            var angular = new Vector3(pitch, 0f, roll);
+            var randomSpin = new Vector3(
+                UnityEngine.Random.Range(-1f, 1f),
+                UnityEngine.Random.Range(-1f, 1f),
+                UnityEngine.Random.Range(-1f, 1f)) * _config.RandomSpinImpulse;
+            var angular = new Vector3(pitch, -side * _config.YawSpinImpulse, roll) + randomSpin;
             var impulse = direction * _config.LinearImpulse + Vector3.down * (top * _config.TopDownImpulse);
+            var impactScale = Mathf.Max(0f, _config.ImpactForceMultiplier);
 
-            body.angularVelocity += body.transform.TransformDirection(angular);
-            body.linearVelocity += impulse;
+            var currentSpeed = body.linearVelocity.magnitude;
+            body.angularVelocity += body.transform.TransformDirection(angular) * impactScale;
+            body.linearVelocity = Vector3.ClampMagnitude(
+                body.linearVelocity + impulse * impactScale,
+                Mathf.Max(currentSpeed, _config.MaxImpactSpeed));
         }
 
-        private void PlayCrow()
+        private Vector3 TargetPosition()
         {
-            _crowPlayed = true;
+            if (_player == null)
+                return transform.position + transform.forward * 100f;
 
-            if (_audioConfig == null)
-                return;
-
-            if (_crowSource == null)
-                _crowSource = CreateCrowSource();
-
-            if (_crowSource == null)
-                return;
-
-            var clip = _audioConfig.CrowClip;
-
-            if (clip == null)
-                return;
-
-            var pitchJitter = Mathf.Clamp(_audioConfig.CrowPitchJitter, 0f, 0.5f);
-
-            _crowSource.clip = clip;
-            _crowSource.pitch = 1f + UnityEngine.Random.Range(-pitchJitter, pitchJitter);
-            _crowSource.volume = Mathf.Clamp01(_audioConfig.CrowVolume) * UnityEngine.Random.Range(0.9f, 1f);
-            _crowSource.Play();
+            return _player.Head != null ? _player.Head.position : _player.transform.position;
         }
 
-        private AudioSource CreateCrowSource()
+        private Vector3 FlatForward()
         {
-            if (_audioConfig.CrowClip == null)
-                return null;
-
-            var host = new GameObject("Crow Voice");
-            host.transform.SetParent(transform, false);
-
-            var source = host.AddComponent<AudioSource>();
-            ConfigureSpatial(source, 12f, _audioConfig.CrowAudibleDistance);
-            return source;
+            var source = _playerBody != null
+                ? _playerBody.transform.forward
+                : (_player != null ? _player.transform.forward : transform.forward);
+            var flat = new Vector3(source.x, 0f, source.z);
+            return flat.sqrMagnitude > 0.0001f ? flat.normalized : Vector3.forward;
         }
 
-        private void PlayWhoosh(Vector3 position, float missDistance, float speed)
+        private bool IsBehind(Vector3 position, Vector3 target)
         {
-            var clip = SelectWhooshClip(speed);
-
-            if (clip == null)
-                return;
-
-            var strength = WhooshStrength(missDistance);
-
-            if (strength <= 0f)
-                return;
-
-            var host = new GameObject("Bird Whoosh");
-            host.transform.position = position;
-
-            var source = host.AddComponent<AudioSource>();
-            ConfigureSpatial(source, _audioConfig.WhooshMinMissDistance, _audioConfig.WhooshAudibleDistance);
-
-            source.clip = clip;
-            source.pitch = UnityEngine.Random.Range(_audioConfig.WhooshPitchMin, _audioConfig.WhooshPitchMax);
-            source.volume = Mathf.Clamp01(_audioConfig.WhooshVolume * strength);
-            source.Play();
-
-            Destroy(host, clip.length / Mathf.Max(0.01f, source.pitch) + 0.1f);
+            return AheadDistance(position, target) < 0f;
         }
 
-        private float WhooshStrength(float missDistance)
+        private float AheadDistance(Vector3 position, Vector3 target)
         {
-            var min = Mathf.Max(0f, _audioConfig.WhooshMinMissDistance);
-            var mid = Mathf.Max(min, _audioConfig.WhooshMidMissDistance);
-            var max = Mathf.Max(mid, _audioConfig.WhooshMaxMissDistance);
-
-            if (missDistance <= min)
-                return 1f;
-
-            if (missDistance <= mid)
-                return Mathf.Lerp(1f, 0.65f, Mathf.InverseLerp(min, mid, missDistance));
-
-            if (missDistance <= max)
-                return Mathf.Lerp(0.65f, 0f, Mathf.InverseLerp(mid, max, missDistance));
-
-            return 0f;
+            var offset = position - target;
+            offset.y = 0f;
+            return Vector3.Dot(offset, FlatForward());
         }
 
-        private AudioClip SelectWhooshClip(float speed)
+        private bool IsInAttackArc(Vector3 position, Vector3 target)
         {
-            var minSpeed = Mathf.Max(0.01f, _audioConfig.WhooshSpeedMin);
-            var maxSpeed = Mathf.Max(minSpeed, _audioConfig.WhooshSpeedMax);
-            var t = Mathf.InverseLerp(minSpeed, maxSpeed, speed);
+            var offset = position - target;
+            offset.y = 0f;
 
-            if (t < 0.34f && _audioConfig.WhooshLowerClip != null)
-                return _audioConfig.WhooshLowerClip;
+            if (offset.sqrMagnitude < 0.0001f)
+                return true;
 
-            if (t < 0.67f && _audioConfig.WhooshLowClip != null)
-                return _audioConfig.WhooshLowClip;
-
-            if (_audioConfig.WhooshHighClip != null)
-                return _audioConfig.WhooshHighClip;
-
-            return _audioConfig.WhooshLowClip != null ? _audioConfig.WhooshLowClip : _audioConfig.WhooshLowerClip;
+            var arc = Mathf.Clamp(_config.AttackArcDegrees, 0f, 180f) * Mathf.Deg2Rad;
+            return Vector3.Dot(offset.normalized, FlatForward()) >= Mathf.Cos(arc);
         }
 
-        private static void ConfigureSpatial(AudioSource source, float minDistance, float maxDistance)
+        private static bool SegmentHitsSphere(Vector3 from, Vector3 to, Vector3 center, float radius)
         {
-            source.playOnAwake = false;
-            source.loop = false;
-            source.spatialize = true;
-            source.spatialBlend = 1f;
-            source.dopplerLevel = 0f;
-            source.rolloffMode = AudioRolloffMode.Linear;
-            source.minDistance = Mathf.Max(0.1f, minDistance);
-            source.maxDistance = Mathf.Max(source.minDistance, maxDistance);
-            source.priority = 60;
-            source.volume = 0f;
-        }
+            var segment = to - from;
+            var lengthSquared = segment.sqrMagnitude;
 
-        private Vector3 Steering(Vector3 position, Vector3 velocity, Vector3 target, Vector3 targetVelocity)
-        {
-            var aim = AimPoint(position, velocity, target, targetVelocity);
-            var desired = (aim - position).normalized * _config.Speed;
-            var acceleration = (desired - velocity) * _config.SteeringResponsiveness;
+            if (lengthSquared < 0.0000001f)
+                return (to - center).sqrMagnitude <= radius * radius;
 
-            return Vector3.ClampMagnitude(acceleration, _config.MaxAcceleration);
-        }
-
-        private Vector3 AimPoint(Vector3 position, Vector3 velocity, Vector3 target, Vector3 targetVelocity)
-        {
-            var relativePosition = target - position;
-            var relativeVelocity = targetVelocity - velocity;
-            var a = Vector3.Dot(relativeVelocity, relativeVelocity) - _config.Speed * _config.Speed;
-            var b = 2f * Vector3.Dot(relativePosition, relativeVelocity);
-            var c = Vector3.Dot(relativePosition, relativePosition);
-            var time = PositiveIntercept(a, b, c);
-
-            if (time <= 0f)
-                time = Mathf.Sqrt(c) / Mathf.Max(_config.Speed, 0.01f);
-
-            return target + targetVelocity * time;
-        }
-
-        private static float PositiveIntercept(float a, float b, float c)
-        {
-            if (Mathf.Abs(a) < 0.0001f)
-            {
-                if (Mathf.Abs(b) < 0.0001f)
-                    return -1f;
-
-                float linear = -c / b;
-
-                return linear > 0f ? linear : -1f;
-            }
-
-            float discriminant = b * b - 4f * a * c;
-
-            if (discriminant < 0f)
-                return -1f;
-
-            float root = Mathf.Sqrt(discriminant);
-            float first = (-b - root) / (2f * a);
-            float second = (-b + root) / (2f * a);
-            bool firstPositive = first > 0f;
-            bool secondPositive = second > 0f;
-
-            if (firstPositive && secondPositive)
-                return Mathf.Min(first, second);
-
-            if (firstPositive)
-                return first;
-
-            if (secondPositive)
-                return second;
-
-            return -1f;
+            var t = Mathf.Clamp01(Vector3.Dot(center - from, segment) / lengthSquared);
+            var closest = from + segment * t;
+            return (closest - center).sqrMagnitude <= radius * radius;
         }
     }
 }

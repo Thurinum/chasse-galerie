@@ -130,7 +130,7 @@ namespace ChasseGalerie.Gameplay.Audio
                 source.spatialBlend = 0f;
                 source.dopplerLevel = 0f;
                 source.volume = 0f;
-                source.priority = 96;
+                source.priority = 0;
                 source.time = count > 1 ? UnityEngine.Random.Range(0f, Mathf.Max(0.01f, clip.length)) : 0f;
                 source.Play();
 

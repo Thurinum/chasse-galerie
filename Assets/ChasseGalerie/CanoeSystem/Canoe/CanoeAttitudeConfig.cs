@@ -29,5 +29,11 @@ namespace ChasseGalerie
 
         [Tooltip("Damping applied while the boat is righting itself.")]
         [Min(0f)] public float LevelDamping = 4.5f;
+
+        [Tooltip("Angular speed multiplier while recovering from a bird hit, so the canoe can actually spin.")]
+        [Min(1f)] public float DestabilizeAngularMultiplier = 4f;
+
+        [Tooltip("Angular drag multiplier while destabilized. Lower values let the spin persist.")]
+        [Range(0f, 1f)] public float DestabilizeDragScale = 0.25f;
     }
 }

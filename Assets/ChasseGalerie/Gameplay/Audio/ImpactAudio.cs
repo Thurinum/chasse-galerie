@@ -14,13 +14,19 @@ namespace ChasseGalerie.Gameplay.Audio
         private AudioSource[] _obstacle = Array.Empty<AudioSource>();
         private AudioSource[] _ground = Array.Empty<AudioSource>();
         private AudioSource[] _leaves = Array.Empty<AudioSource>();
+        private AudioSource[] _birdCrow = Array.Empty<AudioSource>();
+        private AudioSource[] _birdWhoosh = Array.Empty<AudioSource>();
         private CanoeObstacleCollision _obstacleCollision;
         private CanoeTerrainCollision _terrainCollision;
         private int _nextObstacle;
         private int _nextGround;
         private int _nextLeaf;
+        private int _nextBirdCrow;
+        private int _nextBirdWhoosh;
         private float _nextGroundAt;
         private float _nextLeafAt;
+        private float _nextBirdCrowAt;
+        private float _nextBirdWhooshAt;
 
         public void Initialize()
         {
@@ -32,6 +38,14 @@ namespace ChasseGalerie.Gameplay.Audio
             _obstacle = CreatePool("Obstacle Impact", _config.ObstacleImpactClip, voices);
             _ground = CreatePool("Ground Impact", _config.GroundImpactClip, voices);
             _leaves = CreateLeafPool(_config.LeafRustleClips);
+
+            var birdVoices = Mathf.Clamp(_config.BirdVoices, 1, 4);
+
+            if (_config.CrowClip != null)
+                _birdCrow = CreateBirdPool("Bird Crow", birdVoices, 8f, _config.CrowAudibleDistance);
+
+            if (_config.WhooshLowClip != null || _config.WhooshHighClip != null || _config.WhooshLowerClip != null)
+                _birdWhoosh = CreateBirdPool("Bird Whoosh", birdVoices, _config.WhooshMinMissDistance, _config.WhooshAudibleDistance);
 
             _obstacleCollision = _canoe != null ? _canoe.GetComponent<CanoeObstacleCollision>() : null;
             _terrainCollision = _canoe != null ? _canoe.GetComponent<CanoeTerrainCollision>() : null;
@@ -106,6 +120,112 @@ namespace ChasseGalerie.Gameplay.Audio
             source.priority = 64;
             source.volume = 0f;
             return source;
+        }
+
+        private AudioSource[] CreateBirdPool(string name, int voices, float minDistance, float maxDistance)
+        {
+            var pool = new AudioSource[voices];
+
+            for (var i = 0; i < voices; i++)
+            {
+                var host = new GameObject($"{name} {i + 1}");
+                var source = host.AddComponent<AudioSource>();
+                source.playOnAwake = false;
+                source.loop = false;
+                source.spatialize = true;
+                source.spatialBlend = 1f;
+                source.dopplerLevel = 0f;
+                source.rolloffMode = AudioRolloffMode.Linear;
+                source.minDistance = Mathf.Max(0.1f, minDistance);
+                source.maxDistance = Mathf.Max(source.minDistance, maxDistance);
+                source.priority = 200;
+                source.volume = 0f;
+                pool[i] = source;
+            }
+
+            return pool;
+        }
+
+        public void PlayBirdCrow(Vector3 position)
+        {
+            if (_config == null || _birdCrow.Length == 0 || _config.CrowClip == null || Time.time < _nextBirdCrowAt)
+                return;
+
+            _nextBirdCrowAt = Time.time + Mathf.Max(0f, _config.BirdCrowCooldown);
+
+            var source = _birdCrow[_nextBirdCrow];
+            _nextBirdCrow = (_nextBirdCrow + 1) % _birdCrow.Length;
+
+            var pitchJitter = Mathf.Clamp(_config.CrowPitchJitter, 0f, 0.5f);
+
+            source.transform.position = position;
+            source.clip = _config.CrowClip;
+            source.pitch = 1f + UnityEngine.Random.Range(-pitchJitter, pitchJitter);
+            source.volume = Mathf.Clamp01(_config.CrowVolume) * UnityEngine.Random.Range(0.9f, 1f);
+            source.Play();
+        }
+
+        public void PlayBirdWhoosh(Vector3 position, float missDistance, float speed)
+        {
+            if (_config == null || _birdWhoosh.Length == 0 || Time.time < _nextBirdWhooshAt)
+                return;
+
+            var clip = SelectWhooshClip(speed);
+
+            if (clip == null)
+                return;
+
+            var strength = WhooshStrength(missDistance);
+
+            if (strength <= 0f)
+                return;
+
+            _nextBirdWhooshAt = Time.time + Mathf.Max(0f, _config.BirdWhooshCooldown);
+
+            var source = _birdWhoosh[_nextBirdWhoosh];
+            _nextBirdWhoosh = (_nextBirdWhoosh + 1) % _birdWhoosh.Length;
+
+            source.transform.position = position;
+            source.clip = clip;
+            source.pitch = UnityEngine.Random.Range(_config.WhooshPitchMin, _config.WhooshPitchMax);
+            source.volume = Mathf.Clamp01(_config.WhooshVolume * strength);
+            source.Play();
+        }
+
+        private float WhooshStrength(float missDistance)
+        {
+            var min = Mathf.Max(0f, _config.WhooshMinMissDistance);
+            var mid = Mathf.Max(min, _config.WhooshMidMissDistance);
+            var max = Mathf.Max(mid, _config.WhooshMaxMissDistance);
+
+            if (missDistance <= min)
+                return 1f;
+
+            if (missDistance <= mid)
+                return Mathf.Lerp(1f, 0.65f, Mathf.InverseLerp(min, mid, missDistance));
+
+            if (missDistance <= max)
+                return Mathf.Lerp(0.65f, 0f, Mathf.InverseLerp(mid, max, missDistance));
+
+            return 0f;
+        }
+
+        private AudioClip SelectWhooshClip(float speed)
+        {
+            var minSpeed = Mathf.Max(0.01f, _config.WhooshSpeedMin);
+            var maxSpeed = Mathf.Max(minSpeed, _config.WhooshSpeedMax);
+            var t = Mathf.InverseLerp(minSpeed, maxSpeed, speed);
+
+            if (t < 0.34f && _config.WhooshLowerClip != null)
+                return _config.WhooshLowerClip;
+
+            if (t < 0.67f && _config.WhooshLowClip != null)
+                return _config.WhooshLowClip;
+
+            if (_config.WhooshHighClip != null)
+                return _config.WhooshHighClip;
+
+            return _config.WhooshLowClip != null ? _config.WhooshLowClip : _config.WhooshLowerClip;
         }
 
         public void PlayObstacleImpact(Vector3 position, float speed)

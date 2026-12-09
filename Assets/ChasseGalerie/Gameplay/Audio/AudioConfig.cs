@@ -40,6 +40,15 @@ namespace ChasseGalerie.Gameplay.Audio
 
         [Range(0f, 0.5f)] public float CrowPitchJitter = 0.12f;
 
+        [Tooltip("Pooled bird audio voices. Kept small and low priority so birds cannot starve ambience.")]
+        [Range(1, 4)] public int BirdVoices = 2;
+
+        [Tooltip("Seconds between bird calls across the whole flock.")]
+        [Min(0f)] public float BirdCrowCooldown = 0.6f;
+
+        [Tooltip("Seconds between bird whooshes across the whole flock.")]
+        [Min(0f)] public float BirdWhooshCooldown = 0.12f;
+
         [Tooltip("Distance at which a passing whoosh becomes inaudible.")]
         [Min(1f)] public float WhooshAudibleDistance = 70f;
 
