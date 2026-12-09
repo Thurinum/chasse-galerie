@@ -183,7 +183,7 @@ namespace ChasseGalerie.Gameplay.Flock
                 SegmentHitsSphere(position, nextPosition, target, _config.HitRadius))
             {
                 ApplyImpact();
-                BirdPopVfx.Spawn(transform.position);
+                BirdPopVfx.Spawn(transform.position, _config.BirdPopMaterial);
                 _flock?.Remove(this);
                 Destroy(gameObject);
                 return;

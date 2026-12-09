@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: GlowBirdConfig
   m_EditorClassIdentifier: ChasseGalerie.Gameplay::ChasseGalerie.Gameplay.Flock.GlowBirdConfig
   Prefab: {fileID: 5477496828000630097, guid: e7cb98ddc23bec045bc4eb02828337cc, type: 3}
+  BirdPopMaterial: {fileID: 2100000, guid: cc1964171d480d244810e433902840a1, type: 2}
   MaxSpawnHeightAbovePlayer: 50
   CanopyHeight: 35
   MinSpawnInterval: 1

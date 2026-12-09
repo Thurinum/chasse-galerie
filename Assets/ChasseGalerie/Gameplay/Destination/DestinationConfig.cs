@@ -46,6 +46,9 @@ namespace ChasseGalerie.Gameplay
         };
 
         [Header("Guidance Trail")]
+        [Tooltip("Material used for the guidance motes. Needs Universal Render Pipeline/Particles/Unlit with additive blending.")]
+        public Material TrailMaterial;
+
         [Tooltip("Length of the mote trail ahead of the canoe, in metres.")]
         [Min(10f)] public float TrailLength = 260f;
 

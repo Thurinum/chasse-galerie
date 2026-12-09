@@ -5487,6 +5487,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ChasseGalerie.Gameplay::ChasseGalerie.Gameplay.CanoeObstacleCollision
   impactVfx: {fileID: 0}
+  impactMaterial: {fileID: 2100000, guid: 8324940e09c0a284c945f252fcf133ce, type: 2}
   armDelay: 1
   minImpactSpeed: 2
   vfxLifetime: 2

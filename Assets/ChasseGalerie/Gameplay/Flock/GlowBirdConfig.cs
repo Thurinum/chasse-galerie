@@ -10,6 +10,10 @@ namespace ChasseGalerie.Gameplay.Flock
         [Tooltip("Prefab spawned by the flying obstacle controller.")]
         public FlyingObstacle Prefab;
 
+        [Header("VFX")]
+        [Tooltip("Material used for the bird pop smoke. Needs Universal Render Pipeline/Particles/Unlit with alpha blending.")]
+        public Material BirdPopMaterial;
+
         [Tooltip("Highest spawn height above the player, in metres.")]
         [Min(0f)] public float MaxSpawnHeightAbovePlayer = 50f;
 

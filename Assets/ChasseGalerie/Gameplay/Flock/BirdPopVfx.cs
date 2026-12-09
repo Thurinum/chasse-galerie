@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace ChasseGalerie.Gameplay.Flock
 {
@@ -8,7 +7,7 @@ namespace ChasseGalerie.Gameplay.Flock
         private static Material _material;
         private static Texture2D _texture;
 
-        public static void Spawn(Vector3 position)
+        public static void Spawn(Vector3 position, Material source)
         {
             var host = new GameObject("Bird Pop");
             host.transform.position = position;
@@ -62,36 +61,25 @@ namespace ChasseGalerie.Gameplay.Flock
             size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 0.5f, 1f, 2.2f));
 
             var renderer = host.GetComponent<ParticleSystemRenderer>();
-            renderer.sharedMaterial = SmokeMaterial();
+            renderer.sharedMaterial = SmokeMaterial(source);
 
             particles.Play();
             Object.Destroy(host, 1.2f);
         }
 
-        private static Material SmokeMaterial()
+        private static Material SmokeMaterial(Material source)
         {
             if (_material != null)
                 return _material;
 
-            var shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
-
-            if (shader == null)
-                shader = Shader.Find("Particles/Standard Unlit");
-
-            if (shader == null)
+            if (source == null)
+            {
+                Debug.LogError("BirdPopVfx: GlowBirdConfig.BirdPopMaterial is not assigned.");
                 return null;
+            }
 
-            _material = new Material(shader) { name = "Bird Pop Smoke (Runtime)" };
-            _material.SetTexture("_BaseMap", SmokeTexture());
-            _material.SetFloat("_Surface", 1f);
-            _material.SetFloat("_Blend", 0f);
-            _material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
-            _material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-            _material.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
-            _material.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
-            _material.SetFloat("_ZWrite", 0f);
-            _material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            _material.renderQueue = (int)RenderQueue.Transparent;
+            _material = new Material(source) { name = "Bird Pop Smoke (Runtime)" };
+            _material.mainTexture = SmokeTexture();
             return _material;
         }
 
