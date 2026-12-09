@@ -41,7 +41,10 @@ namespace ChasseGalerie.Gameplay
             SpawnTrail();
 
             if (world != null)
-                world.AddPointExclusion(_position, _config.TreeClearRadius, _config.OtherClearRadius);
+            {
+                float buildingRadius = destinationCity != null ? 0f : _config.OtherClearRadius;
+                world.AddPointExclusion(_position, _config.TreeClearRadius, buildingRadius);
+            }
         }
 
         private void OnDestroy()
