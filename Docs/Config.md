@@ -16,6 +16,7 @@ Category `Player`:
 | --- | --- |
 | `PlayerConfig` | optional spawn heading alignment (off by default), desktop control scheme and its throttle / turn / wheel tuning |
 | `PaddleMotionConfig` | desk vs realistic presets, stroke gain, minimum and full stroke speed, steering arm / tolerance / smoothing, force and brake caps, backstroke margin |
+| `AlcoholismConfig` | drink/sober rates, control modifiers, wobble, vision amounts, bottle containment and failsafe distances |
 
 Category `Canoe`:
 
@@ -24,13 +25,37 @@ Category `Canoe`:
 | `OarConfig` | hand smoothing, return speeds, hand-distance safety limit, stroke smoothing |
 | `CanoeAttitudeConfig` | hull inertia tensor, yaw / pitch / roll drag, max angular speed, restabilize delay, self-righting spring and damping |
 | `CanoeFlightConfig` | forward / lateral / vertical drag, gravity |
-| `CanoeLiftConfig` | thumbstick pitch / roll tuning, deadzones, tether pull range, lift force, input smoothing, return speed |
+| `CanoeLiftConfig` | thumbstick pitch / roll tuning, pitch spring and damping, roll response, pitch and roll deadzones, input smoothing |
 
-Both oars share `OarConfig` and `PaddleMotionConfig`, both strings share `CanoeLiftConfig`.
+Category `Game Loop`:
+
+| Config | Controls |
+| --- | --- |
+| `GameLoopConfig` | start/deadline hour, clock duration, crash dive and landing, teleport offset, fade timings, candle minimums |
+
+Category `Destination`:
+
+| Config | Controls |
+| --- | --- |
+| `DestinationConfig` | placement distance range, arrival radius and height, clear radii, goal tree dimensions/colors, guidance trail, landing and victory timings |
+
+Category `Storm`:
+
+| Config | Controls |
+| --- | --- |
+| `StormConfig` | safe altitude, tumble and descent forces, timeout, gusts, level torque and angular damping |
+
+Category `Audio`:
+
+| Config | Controls |
+| --- | --- |
+| `AudioConfig` | clips, ambience fades/drift, crow and whoosh tuning, paddle one-shots, drink cooldown |
+
+Both oars share `OarConfig` and `PaddleMotionConfig`; `CanoeLiftConfig` is read by `CanoeAttitude` and `StationaryControls`.
 
 ## Wiring
 
-`ConfigInstaller` (MonoInstaller on the `DI` GameObject in `Canoe.unity`) reads the registry, creates a `ConfigService`, and binds every config by type. `Canoe`, `CanoeFlight`, `Oar`, `CanoeAttitude`, `CanoeControlService`, `OarControls`, `DesktopControls`, `CanoeTether`, and `StationaryControls` receive their config through `[Inject]`.
+`ConfigInstaller` (MonoInstaller on the `DI` GameObject in both `Canoe.unity` and `MainScene.unity`) reads the registry, creates a `ConfigService`, and binds every config by type. `CanoeDriver`, `CanoePropulsion`, `CanoeFlight`, `CanoeAttitude`, `Oar`, `OarController`, `Alcoholism`, `StationaryControls`, `DesktopControls` and the gameplay services receive their config through `[Inject]`.
 
 ## Adding a config
 

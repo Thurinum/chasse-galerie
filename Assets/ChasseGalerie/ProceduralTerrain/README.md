@@ -7,6 +7,7 @@ Runtime, streaming, GPU-tessellated terrain with deterministic decoration and im
 - Runtime: `Runtime/` (`ChasseGalerie.ProceduralTerrain`).
 - Editor tools: `Editor/` (world inspector, point definition/palette inspectors, impostor baker, live editor streaming).
 - Runtime data: `Palette/` (palette, point definitions, meshes, materials, textures, impostors).
+- Docs: `Docs/AuthoredLocations.md` (authoring workflow, field reference, limits and troubleshooting).
 
 ## Runtime overview
 
@@ -62,6 +63,8 @@ Each authored location is a scene GameObject with a `SplineContainer` (Unity Spl
 The transform can be snapped to the site's real latitude/longitude through `TerrainGeoProjection` (EPSG:3979 Lambert Conformal Conic) with the inspector button. `TerrainAuthoredLocationRegistry` buckets every location by the terrain tiles its bounds touch, so the point generator resolves the locations for a tile with a dictionary lookup instead of a scene scan. Locations suppress default scatter inside their areas and block procedural village sites that overlap them; placements and scatter are drawn through the terrain's instanced point batches in terrain-local space.
 
 `Tools/Chasse Galerie/Terrain/Build Authored Locations` recreates the shipped pair at their geographic anchors; the prop definitions come from `TerrainPropFactory` (stump 24, crate 12, lantern 36, barrel 50, log pile 72, campfire 112 triangles, all instanced).
+
+The painted street is a single straight segment derived from the polygon's principal axis (`paintStreet`, `streetWidth`, `streetInset`); multi-road authoring is not implemented. Authored points share a 48-point per-tile budget per location and a 72-point global authored budget, and their roads share the eight per-chunk road slots with procedural villages. See `Docs/AuthoredLocations.md` for the authoring workflow, field reference, refresh behavior and troubleshooting.
 
 ## Terrain pack
 

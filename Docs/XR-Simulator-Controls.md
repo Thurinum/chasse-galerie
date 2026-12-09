@@ -1,6 +1,6 @@
 # XR Simulator Testing
 
-The XR Interaction Simulator is disabled by default so Play mode can use a connected headset. To test without a headset, select `Assets/XRI/Settings/Resources/XRDeviceSimulatorSettings.asset` and enable **Automatically Instantiate Simulator Prefab**, then open `Assets/Scenes/Canoe.unity` and press Play.
+The XR Interaction Simulator is disabled by default so Play mode can use a connected headset. To test without a headset, select `Assets/XRI/Settings/Resources/XRDeviceSimulatorSettings.asset` and enable **Automatically Instantiate Simulator Prefab**, then open `Assets/_ChasseGalerie/Scenes/Canoe.unity` and press Play.
 
 ## Simulator controls
 
@@ -51,7 +51,7 @@ If `Trigger` does not grab, cycle to `Grip` with `` ` `` and try again.
 
 ## Desktop controls
 
-Set `PlayerConfig.UseDesktopControls` on `Assets/_ChasseGalerie/Settings/Configs/PlayerConfig.asset` to fly without a headset. `StationaryControls` and the oar input stop running, and `DesktopControls` takes over through the same `CanoeControlService`.
+Set `PlayerConfig.UseDesktopControls` on `Assets/_ChasseGalerie/Settings/Configs/PlayerConfig.asset` to fly without a headset. `StationaryControls` stops driving attitude, `CanoeControlMode.UseOars` becomes false in `GameplayInstaller`, and `DesktopControls` drives `CanoePropulsion` and `CanoeAttitude` directly.
 
 | Input | Action |
 | --- | --- |
