@@ -35,6 +35,9 @@ namespace ChasseGalerie.Gameplay.Flock
         private float _attackSide = 1f;
         private float _clearanceOffset;
         private float _lateralOffset;
+        private float _stateLead;
+        private float _brakeAltitude;
+        private Vector3 _brakeDirection = Vector3.forward;
 
         public Vector3 Velocity => _velocity;
 
@@ -69,6 +72,9 @@ namespace ChasseGalerie.Gameplay.Flock
             _attackSide = 1f;
             _clearanceOffset = 0f;
             _lateralOffset = 0f;
+            _stateLead = 0f;
+            _brakeAltitude = 0f;
+            _brakeDirection = Vector3.forward;
 
             if (_animator != null)
                 _animator.Play("Fly", 0, 0f);
@@ -84,8 +90,13 @@ namespace ChasseGalerie.Gameplay.Flock
             if (_playerBody == null && _player != null)
                 _playerBody = _player.GetComponentInParent<Rigidbody>();
 
-            _braking = !IsBehind(transform.position, TargetPosition());
-            _brakeUntil = _braking ? Time.time + Mathf.Max(0f, _config.BrakeHoldTime) : 0f;
+            var target = TargetPosition();
+            var jitter = Mathf.Max(0f, _config.StateLeadJitter);
+            _stateLead = Mathf.Max(0f, _config.StateLeadDistance + Random.Range(-jitter, jitter));
+            _braking = !IsBehind(transform.position, target);
+
+            if (_braking)
+                BeginBrake(target);
 
             if (flock != null && !flock.Birds.Contains(this))
                 flock.Birds.Add(this);
@@ -204,11 +215,18 @@ namespace ChasseGalerie.Gameplay.Flock
                 return;
             }
 
-            if (ahead <= _config.StateLeadDistance)
+            if (ahead <= _stateLead)
                 return;
 
+            BeginBrake(target);
+        }
+
+        private void BeginBrake(Vector3 target)
+        {
             _braking = true;
             _brakeUntil = Time.time + Mathf.Max(0f, _config.BrakeHoldTime);
+            _brakeDirection = FlatForward();
+            _brakeAltitude = target.y + _attackSide * Mathf.Max(0f, _config.BrakeClearance);
         }
 
         private float ResolveSpeed()
@@ -223,21 +241,20 @@ namespace ChasseGalerie.Gameplay.Flock
 
         private Vector3 Steering(Vector3 position, Vector3 velocity, Vector3 target, float speed)
         {
-            var desired = AttackDesired(position, velocity, target, speed);
+            var desired = _braking
+                ? BrakeDesired(position, velocity, speed)
+                : RushDesired(position, velocity, target, speed);
             var acceleration = (desired - velocity) * _config.SteeringResponsiveness;
             return Vector3.ClampMagnitude(acceleration, _config.MaxAcceleration);
         }
 
-        private Vector3 AttackDesired(Vector3 position, Vector3 velocity, Vector3 target, float speed)
+        private Vector3 RushDesired(Vector3 position, Vector3 velocity, Vector3 target, float speed)
         {
             var forward = FlatForward();
             var right = Vector3.Cross(Vector3.up, forward);
-            var lead = _braking ? _config.BrakeLeadDistance : _config.RushLeadDistance;
-            var clearance = _braking
-                ? _config.BrakeClearance
-                : Mathf.Max(_config.BrakeClearance, _config.RushClearance + _clearanceOffset);
+            var clearance = Mathf.Max(_config.BrakeClearance, _config.RushClearance + _clearanceOffset);
             var aim = target
-                + forward * lead
+                + forward * _config.RushLeadDistance
                 + right * _lateralOffset
                 + Vector3.up * (_attackSide * clearance);
 
@@ -258,6 +275,23 @@ namespace ChasseGalerie.Gameplay.Flock
                 desired = desired.normalized * speed;
 
             return desired;
+        }
+
+        private Vector3 BrakeDesired(Vector3 position, Vector3 velocity, float speed)
+        {
+            var lookAhead = Mathf.Max(1f, _config.BrakeLeadDistance);
+            var aim = new Vector3(
+                position.x + _brakeDirection.x * lookAhead,
+                _brakeAltitude,
+                position.z + _brakeDirection.z * lookAhead);
+
+            var direction = aim - position;
+            direction += BoidsDirection(position);
+
+            if (direction.sqrMagnitude < 0.0001f)
+                direction = velocity.sqrMagnitude > 0.0001f ? velocity.normalized : _brakeDirection;
+
+            return direction.normalized * speed;
         }
 
         private Vector3 BoidsDirection(Vector3 position)

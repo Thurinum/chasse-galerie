@@ -94,17 +94,20 @@ namespace ChasseGalerie.Gameplay.Flock
         [Tooltip("Vertical offset above or below the canoe while braking. 0 puts the bird directly in the path.")]
         [Min(0f)] public float BrakeClearance = 0f;
 
-        [Tooltip("How far ahead of the canoe the slow obstacle holds, in metres.")]
-        [Min(0f)] public float BrakeLeadDistance = 25f;
+        [Tooltip("Look-ahead used to fly the braking bird in a straight line, in metres.")]
+        [Min(1f)] public float BrakeLeadDistance = 30f;
 
         [Tooltip("How far ahead the bird must get before it stops rushing and brakes, in metres.")]
-        [Min(0f)] public float StateLeadDistance = 35f;
+        [Min(0f)] public float StateLeadDistance = 40f;
+
+        [Tooltip("Per-bird jitter on the brake lead, so a flock does not brake as one wall.")]
+        [Min(0f)] public float StateLeadJitter = 10f;
 
         [Tooltip("How far behind the canoe the bird must fall before it rushes again, in metres.")]
         [Min(0f)] public float StateTrailDistance = 4f;
 
         [Tooltip("Minimum seconds spent braking before the bird can rush again, so the pass has a readable dodge window.")]
-        [Min(0f)] public float BrakeHoldTime = 1.5f;
+        [Min(0f)] public float BrakeHoldTime = 2f;
 
         [Tooltip("Distance at which a bird eases into its attack point instead of overshooting, in metres.")]
         [Min(1f)] public float ArriveRadius = 12f;

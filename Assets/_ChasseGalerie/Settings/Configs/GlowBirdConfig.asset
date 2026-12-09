@@ -41,10 +41,11 @@ MonoBehaviour:
   BrakeSpeedMultiplier: 0.3
   MinBrakeSpeed: 2
   BrakeClearance: 0
-  BrakeLeadDistance: 25
-  StateLeadDistance: 12
+  BrakeLeadDistance: 30
+  StateLeadDistance: 40
+  StateLeadJitter: 10
   StateTrailDistance: 4
-  BrakeHoldTime: 1.5
+  BrakeHoldTime: 2
   ArriveRadius: 12
   GrabRadius: 3.75
   GrabSetupDistance: 12
