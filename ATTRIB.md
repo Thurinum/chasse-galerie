@@ -28,7 +28,6 @@ All audio below was downloaded from [Pixabay](https://pixabay.com/sound-effects/
 | `freesound_community-rustling-leaves-6875.mp3` | Rustling leaves | freesound_community | [link](https://pixabay.com/sound-effects/nature-rustling-leaves-6875/) |
 | `loswin23-wind-gust-and-blowing-leaves-503905.mp3` | Wind Gust and Blowing Leaves | loswin23 | [link](https://pixabay.com/sound-effects/nature-wind-gust-and-blowing-leaves-503905/) |
 | `dragon-studio-freezing-winter-wind-499654.mp3` | Freezing Winter Wind | DRAGON-STUDIO | [link](https://pixabay.com/sound-effects/nature-freezing-winter-wind-499654/) |
-| `dragon-studio-freezing-winter-wind-499654 (1).mp3` | Freezing Winter Wind (duplicate download) | DRAGON-STUDIO | [link](https://pixabay.com/sound-effects/nature-freezing-winter-wind-499654/) |
 | `dragon-studio-winter-wind-402331.mp3` | Winter Wind | DRAGON-STUDIO | [link](https://pixabay.com/sound-effects/nature-winter-wind-402331/) |
 | `dragon-studio-blizzard-wind-463217.mp3` | Blizzard Wind | DRAGON-STUDIO | [link](https://pixabay.com/sound-effects/nature-blizzard-wind-463217/) |
 
@@ -65,3 +64,26 @@ Added to the project with the Unity CLI's Asset Library command (`unity assetlib
 | `Zacxophone/Birds` | Bird | [Zacxophone](https://assetstore.unity.com/publishers/120771) | [link](https://assetstore.unity.com/packages/slug/330238) |
 
 Some imported folder names differ from the pack names on the Asset Store: `AA 3D` is the brand of publisher AHMET ALP, `Candles` ships as *Animated Candles & Lanterns*, `Birds` ships as *Bird*, and `Stylized Sailing Boat Set` ships as *Stylized Sailboat Set*.
+
+## Geospatial datasets (terrain and forest)
+
+The terrain pack, water mask, and forest grid used by `MainScene` under `Assets/ChasseGalerie/ProceduralTerrain` are derived from open geospatial datasets. The full licence texts and required notices are in [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt), which should be shipped with builds.
+
+| Dataset | Used for | Publisher / owner | Licence | Source |
+| --- | --- | --- | --- | --- |
+| Copernicus DEM GLO-30 | `Heightmaps/ChasseGalerie Story.pack.bytes` (terrain heights) and `ChasseGalerie Story.water.bytes` (water surfaces) | ESA / European Union Copernicus programme; WorldDEM produced by Airbus Defence and Space | [Free and open Copernicus DEM GLO-30 licence](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf) | [Copernicus DEM GLO-30](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM) |
+| ESA WorldCover 10 m 2021 v200 | `Forest/ChasseGalerie Story.forest.bytes` (tree density from land-cover classes) | European Space Agency, WorldCover consortium | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [ESA WorldCover 2021](https://esa-worldcover.org/) ([DOI](https://doi.org/10.5281/zenodo.7254221)) |
+
+### Required notices
+
+**Copernicus DEM GLO-30** (adapted for this project):
+
+> produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+
+> The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.
+
+**ESA WorldCover 2021 v200**:
+
+> © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium
+
+Zanaga, D., Van De Kerckhove, R., Daems, D., De Keersmaecker, W., Brockmann, C., Kirches, G., Wevers, J., Cartus, O., Santoro, M., Fritz, S., Lesiv, M., Herold, M., Tsendbazar, N. E., Xu, P., Ramoino, F., Arino, O. (2022). *ESA WorldCover 10 m 2021 v200*. https://doi.org/10.5281/zenodo.7254221
