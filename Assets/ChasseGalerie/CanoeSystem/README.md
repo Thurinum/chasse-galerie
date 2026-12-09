@@ -1,6 +1,6 @@
 # Canoe System
 
-The canoe is a single dynamic `Rigidbody` driven by two hand-held oars in VR or by keyboard and mouse on desktop. Oar hand motion becomes forward thrust, braking and steering; thumbsticks or the mouse wheel set pitch and roll targets. The drive model is deliberately low-drag so speed stacks across strokes, the oars are kinematic levers rather than simulated bodies, and an optional drunkenness model scales stroke strength, speed cap, steering authority and wobble.
+The canoe is a single dynamic `Rigidbody` driven by two hand-held oars in VR or by keyboard and mouse on desktop. Oar hand motion becomes forward thrust, braking and steering; thumbsticks or the mouse wheel set pitch and roll targets. The drive model is deliberately low-drag so speed stacks across strokes, extra idle drag gradually brings the canoe to rest once the oars stop, the oars are kinematic levers rather than simulated bodies, and an optional drunkenness model scales stroke strength, speed cap, steering authority and wobble.
 
 ## Contents
 
@@ -27,7 +27,7 @@ CanoeAttitude.PitchInput/RollInput (StationaryControls or DesktopControls)
                 ├─ Alcoholism multipliers
                 ├─ CanoeAttitude.Tick   (pitch spring, roll rate, self-righting, angular drag)
                 ├─ CanoeFlight.Tick     (drag, constant gravity)
-                └─ CanoePropulsion.Tick (thrust or brake, steering torque)
+                └─ CanoePropulsion.Tick (idle drag, thrust or brake, steering torque)
                           ▼
                     canoe Rigidbody
 ```
@@ -38,9 +38,11 @@ CanoeAttitude.PitchInput/RollInput (StationaryControls or DesktopControls)
 
 Forward thrust (`CanoePropulsion.Tick`): when `paddle > 0` and forward speed is below `MaxForwardSpeed * SpeedLimitScale`, force is applied along `transform.forward`. `StrokeForce` uses `speed = paddle * FullStrokeSpeed * StrokeGain` and `force = BladeGrip * speed + BladeDrag * speed²`, capped at `MaxBladeForce`. `BladeGrip` and `BladeDrag` come from the `PaddleMotionPreset` on `PaddleMotionConfig` (Desk or Realistic).
 
+Idle coast (`CanoePropulsion.ApplyIdleDrag`): while `paddle` stays within ±0.01 the canoe builds an idle timer. Once `IdleDragDelay` seconds pass without a stroke, an extra linear drag on the local forward and lateral axes ramps in over `IdleDragRamp` and reaches `IdleDrag` (1/s) at full strength, applied with `ForceMode.Acceleration`; vertical motion is left to `CanoeFlight` drag. Any stroke resets the timer immediately, so stroke recovery and momentum stacking between paddles are unaffected, and the canoe glides to a stop instead of drifting forever.
+
 Brake and reverse: when `paddle < 0` and forward speed is above `-MaxReverseSpeed * SpeedLimitScale`, force is applied along `-transform.forward` with `BrakeGrip` and `MaxBrakeForce`.
 
-Steering (`CanoePropulsion.SteerFromOars`): returns 0 when both oars are effectively equal (the weaker at least `TurnTolerance` of the stronger) and when neither oar is working. Otherwise `net = StrokeForce(left) - StrokeForce(right)`; magnitudes below `MinSteerForce` are ignored, and the rest is scaled by `SteerArm`, clamped to `MaxSteerTorque` and normalized back to -1..1. `CanoePropulsion.Tick` smooths the value into `_steerTorque` with a `SteerSmoothing` time constant and applies `AddTorque(Vector3.up * _steerTorque)` — world up, so heading is not auto-corrected and an inverted boat still steers the same way. Desktop uses the `Steer` property on the same torque path.
+Steering (`CanoePropulsion.SteerFromOars`): returns 0 when both oars are effectively equal (the weaker at least `TurnTolerance` of the stronger) and when neither oar is working. Otherwise `net = StrokeForce(left) - StrokeForce(right)`; magnitudes below `MinSteerForce` are ignored, and the rest is scaled by `SteerArm`, clamped to `MaxSteerTorque`, multiplied by `OarSteerAuthority` and normalized back to -1..1. `CanoePropulsion.Tick` smooths the value into `_steerTorque` with a `SteerSmoothing` time constant and applies `AddTorque(Vector3.up * _steerTorque)` — world up, so heading is not auto-corrected and an inverted boat still steers the same way. Desktop uses the `Steer` property on the same torque path.
 
 Pitch (`CanoeAttitude.Tick`): pitch input is smoothed with `InputSmoothing`, `TargetPitch = input * MaxPitch` (degrees converted to radians), and torque is `(PitchAngle - TargetPitch) * PitchSpring - localAngular.x * PitchDamping`, where `PitchAngle = asin(transform.forward.y)`. The nose therefore springs back to level when the stick is released.
 
@@ -81,7 +83,7 @@ Configuration: `AlcoholismConfig` (registry category `Player`, `Assets/_ChasseGa
 
 | Config | Asset | Controls |
 | --- | --- | --- |
-| `PaddleMotionConfig` | `PaddleMotionConfig.asset` | Desk/Realistic preset, `StrokeGain`, `MinStrokeSpeed`, `FullStrokeSpeed`, `SteerArm`, `TurnTolerance`, `MinSteerForce`, `SteerSmoothing`, `MaxBladeForce`, `MaxForwardSpeed`, `MaxSteerTorque`, backstroke margin, brake grip and cap, reverse cap, per-preset blade grip/drag |
+| `PaddleMotionConfig` | `PaddleMotionConfig.asset` | Desk/Realistic preset, `StrokeGain`, `MinStrokeSpeed`, `FullStrokeSpeed`, `SteerArm`, `TurnTolerance`, `MinSteerForce`, `SteerSmoothing`, `MaxBladeForce`, `MaxForwardSpeed`, `MaxSteerTorque`, `OarSteerAuthority`, backstroke margin, brake grip and cap, reverse cap, idle coast drag/delay/ramp, per-preset blade grip/drag |
 | `OarConfig` | `OarConfig.asset` | hand smoothing, released-oar return position/rotation speed, `MaxHandDistance`, `GrabSettleTime`, hand velocity smoothing |
 | `CanoeFlightConfig` | `CanoeFlightConfig.asset` | forward quadratic and linear drag, lateral drag, vertical drag, constant gravity |
 | `CanoeAttitudeConfig` | `CanoeAttitudeConfig.asset` | inertia tensor, yaw/pitch/roll drag, max angular speed, restabilize delay, level spring and damping |
@@ -95,8 +97,8 @@ Supply chain: `ConfigInstaller` (on the `DI` object) builds a `ConfigService` fr
 
 ## Tuning & extension points
 
-- Acceleration and turn feel: `PaddleMotionConfig` — `StrokeGain` and the preset grip/drag set force per hand speed, `MaxBladeForce` and `MaxForwardSpeed` cap it, `SteerArm`, `MaxSteerTorque`, `TurnTolerance` and `SteerSmoothing` shape turning. `DesktopThrottle` and `DesktopTurn` scale the keyboard path.
-- Momentum and sink: `CanoeFlightConfig.ForwardDrag` and `ForwardLinearDrag`; `Gravity` is the only downward acceleration since rigidbody gravity is off.
+- Acceleration and turn feel: `PaddleMotionConfig` — `StrokeGain` and the preset grip/drag set force per hand speed, `MaxBladeForce` and `MaxForwardSpeed` cap it, `SteerArm`, `MaxSteerTorque`, `OarSteerAuthority`, `TurnTolerance` and `SteerSmoothing` shape turning. `DesktopThrottle` and `DesktopTurn` scale the keyboard path.
+- Momentum and sink: `CanoeFlightConfig.ForwardDrag` and `ForwardLinearDrag` shape the glide while paddling; `PaddleMotionConfig.IdleDrag`, `IdleDragDelay` and `IdleDragRamp` control how quickly the canoe comes to rest once the oars go quiet (higher `IdleDrag` or shorter delay/ramp stops sooner); `Gravity` is the only downward acceleration since rigidbody gravity is off.
 - Stability: `CanoeAttitudeConfig` inertia and drags, `RestabilizeDelay`, `LevelSpring`/`LevelDamping`; `CanoeLiftConfig` pitch authority, spring and roll rate.
 - Oar feel: `OarConfig.HandSmoothing` (tracking tightness), `BladeVelocitySmoothing` (stroke smoothness), `GrabSettleTime` (grab-jitter window), `MaxHandDistance` (reach safety).
 - New tuning values: add a `ScriptableObject` in `Canoe/` or `Config/` with `[RegisterConfig("Canoe")]`, compile, and inject it; the asset is created and synced into the registry automatically. See `Docs/Config.md`.

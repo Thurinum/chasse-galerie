@@ -15,7 +15,7 @@ Category `Player`:
 | Config | Controls |
 | --- | --- |
 | `PlayerConfig` | optional spawn heading alignment (off by default), desktop control scheme and its throttle / turn / wheel tuning |
-| `PaddleMotionConfig` | desk vs realistic presets, stroke gain, minimum and full stroke speed, steering arm / tolerance / smoothing, force and brake caps, backstroke margin |
+| `PaddleMotionConfig` | desk vs realistic presets, stroke gain, minimum and full stroke speed, steering arm / tolerance / smoothing, force and brake caps, backstroke margin, idle coast drag / delay / ramp |
 | `AlcoholismConfig` | drink/sober rates, control modifiers, wobble, vision amounts, bottle containment and failsafe distances |
 
 Category `Canoe`:

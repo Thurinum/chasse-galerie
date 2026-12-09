@@ -43,7 +43,7 @@ Grabbing works near and at range. Put the controller at the oar handle before pr
 - **Roll:** either thumbstick's X axis sets a roll rate. Hold it long enough and the canoe rolls upside down. After 1 s without roll input the canoe rights itself to Y up. Yaw is not auto-corrected, so your heading is kept.
 - **Lift:** the string tethers still work as a direct lift.
 
-The canoe keeps its momentum. Forward drag is low, so speed stacks across strokes and carries you a long way; a couple of gentle paddles do not bleed off. The backstroke brake is the reliable way to slow down, so plan ahead before obstacles.
+The canoe keeps its momentum while you paddle. Forward drag is low, so speed stacks across strokes and carries you a long way; a couple of gentle paddles do not bleed off. Once you stop stroking, idle drag ramps in after a short grace period and the canoe glides to a stop over a few seconds, so the backstroke brake is still the quick way to shed speed before obstacles.
 
 The player rig stays at the seat position and rotation configured in the scene, then moves with the canoe. The camera's position tracking is disabled, so the eye stays at `FixedHeadPosition.Local Position` instead of following the room; only its rotation tracks the headset. The hand controllers are shifted by the headset's physical offset relative to that fixed eye — including height — so they keep their physical relation to your eyes. **Press B on the right controller to recenter**: the direction you are currently facing becomes the canoe's forward, and the Player position does not move. `PlayerConfig.AlignSpawnHeading` is off by default; enabling it performs one automatic yaw recenter when play starts.
 
