@@ -35,6 +35,12 @@ namespace ChasseGalerie.Gameplay
             if (keyboard == null)
                 return;
 
+            if (keyboard.rKey.wasPressedThisFrame)
+            {
+                GameRestarter.Restart();
+                return;
+            }
+
             if (keyboard.escapeKey.wasPressedThisFrame)
                 UnlockCursor();
 

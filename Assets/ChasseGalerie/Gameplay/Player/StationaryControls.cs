@@ -18,6 +18,7 @@ namespace ChasseGalerie.Gameplay
 
         private bool _recenterHeld;
         private bool _recenterRequested;
+        private bool _restartHeld;
 
         private void Update()
         {
@@ -29,6 +30,8 @@ namespace ChasseGalerie.Gameplay
             var rightDevice = InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
 
             ApplyControllerPositions(headDevice, leftDevice, rightDevice);
+
+            UpdateRestart(leftDevice);
 
             if (_player.MovementLocked)
             {
@@ -127,6 +130,22 @@ namespace ChasseGalerie.Gameplay
 
             leftController.localPosition = controllerParent.InverseTransformPoint(leftWorld) - offset;
             rightController.localPosition = controllerParent.InverseTransformPoint(rightWorld) - offset;
+        }
+        private void UpdateRestart(InputDevice leftDevice)
+        {
+            bool pressed = false;
+
+            if (leftDevice.isValid)
+            {
+                leftDevice.TryGetFeatureValue(CommonUsages.secondaryButton, out pressed);
+            }
+
+            if (pressed && !_restartHeld)
+            {
+                GameRestarter.Restart();
+            }
+
+            _restartHeld = pressed;
         }
     }
 }
