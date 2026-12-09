@@ -916,8 +916,8 @@ Transform:
   m_GameObject: {fileID: 329044201}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 67.66145, y: 6412, z: -139.17245}
-  m_LocalScale: {x: 4.3240943, y: 1, z: 4.3240943}
+  m_LocalPosition: {x: -4137.2065, y: 6412, z: 3495.111}
+  m_LocalScale: {x: 4.2671967, y: 1, z: 4.2671967}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1558261365}
@@ -5490,6 +5490,15 @@ MonoBehaviour:
   armDelay: 1
   minImpactSpeed: 2
   vfxLifetime: 2
+  treeSpeedRetention: 0.92
+  treeAngularKick: 0.75
+  treeCooldown: 0.3
+  treePitchKick: 0.75
+  treeMaxStacks: 6
+  treeStackRecoverSeconds: 1.5
+  treeRetentionLossPerStack: 0.03
+  treePitchGainPerStack: 0.35
+  treePitchDownBias: 0.8
 --- !u!114 &1569096458
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6533,8 +6542,8 @@ Transform:
   m_GameObject: {fileID: 2078172398}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 67.66145, y: 4929.5, z: -139.17245}
-  m_LocalScale: {x: 3.286344, y: 1, z: 3.286344}
+  m_LocalPosition: {x: -4137.2065, y: 4929.5, z: 3495.111}
+  m_LocalScale: {x: 3.2294464, y: 1, z: 3.2294464}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1558261365}
