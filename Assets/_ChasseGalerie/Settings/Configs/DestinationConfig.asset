@@ -16,11 +16,34 @@ MonoBehaviour:
   MaxDistance: 2500
   ArrivalRadius: 40
   ArrivalMaxHeight: 60
-  BeaconHeight: 400
-  BeaconRadius: 60
-  BeaconSegments: 32
-  LightColor: {r: 0.55, g: 1, b: 0.65, a: 1}
-  LightIntensity: 30
   TreeClearRadius: 64
   OtherClearRadius: 128
+  TreeHeight: 34
+  TreeRadius: 7
+  TreeTiers: 6
+  BaubleCount: 54
+  BaubleSize: 0.55
+  LightCount: 14
+  LightRange: 45
+  LightIntensity: 30
+  BaubleGlow: 1.6
+  TrunkColor: {r: 0.24, g: 0.15, b: 0.08, a: 1}
+  FoliageColor: {r: 0.04, g: 0.2, b: 0.09, a: 1}
+  StarColor: {r: 1, g: 0.92, b: 0.62, a: 1}
+  BaubleColors:
+  - {r: 0.95, g: 0.12, b: 0.16, a: 1}
+  - {r: 1, g: 0.72, b: 0.16, a: 1}
+  - {r: 0.18, g: 0.55, b: 1, a: 1}
+  - {r: 0.95, g: 0.95, b: 0.95, a: 1}
+  TrailMaterial: {fileID: 2100000, guid: 2fbec00352323c142a2d8926b35daa75, type: 2}
+  TrailLength: 260
+  TrailMotes: 72
+  TrailMoteSize: 0.55
+  TrailSpeed: 16
+  TrailColor: {r: 0.4, g: 0.9, b: 1, a: 0.45}
+  TrailColorAlt: {r: 0.72, g: 0.45, b: 1, a: 0.45}
+  LandingDescentSpeed: 11
+  LandingSettleSeconds: 1.4
+  LandingRestHeight: 1.1
   VictoryFloatSeconds: 10
+  VictoryNightHour: 22

@@ -6,6 +6,7 @@ namespace ChasseGalerie.Gameplay
     public sealed class CanoeObstacleCollision : MonoBehaviour, ITerrainPointHitHandler
     {
         [SerializeField] private GameObject impactVfx;
+        [SerializeField] private Material impactMaterial;
         [SerializeField] private float armDelay = 1f;
         [SerializeField] private float minImpactSpeed = 2f;
         [SerializeField] private float vfxLifetime = 2f;
@@ -31,8 +32,6 @@ namespace ChasseGalerie.Gameplay
         private bool _muted;
         private float _treeStack;
         private float _lastTreeBrushAt = float.NegativeInfinity;
-
-        private static Material _impactMaterial;
 
         private void Awake()
         {
@@ -145,24 +144,10 @@ namespace ChasseGalerie.Gameplay
             shape.radius = 0.35f;
 
             var renderer = burst.GetComponent<ParticleSystemRenderer>();
-            renderer.sharedMaterial = ImpactMaterial();
+            renderer.sharedMaterial = impactMaterial;
 
             particles.Play();
             Destroy(burst, vfxLifetime);
-        }
-
-        private static Material ImpactMaterial()
-        {
-            if (_impactMaterial != null)
-                return _impactMaterial;
-
-            var shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
-
-            if (shader == null)
-                return null;
-
-            _impactMaterial = new Material(shader) { name = "Impact Burst (Runtime)" };
-            return _impactMaterial;
         }
     }
 }

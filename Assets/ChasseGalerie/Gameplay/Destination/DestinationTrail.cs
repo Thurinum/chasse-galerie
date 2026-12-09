@@ -9,9 +9,9 @@ namespace ChasseGalerie.Gameplay
         private const int MaxMotes = 512;
 
         private static Texture2D _moteTexture;
-        private static Material _moteMaterial;
 
         private ParticleSystem _system;
+        private Material _material;
         private ParticleSystem.Particle[] _buffer;
         private Transform _canoe;
         private Vector3 _goal;
@@ -64,11 +64,18 @@ namespace ChasseGalerie.Gameplay
             var renderer = GetComponent<ParticleSystemRenderer>();
             renderer.renderMode = ParticleSystemRenderMode.Billboard;
             renderer.alignment = ParticleSystemRenderSpace.View;
-            renderer.sharedMaterial = MoteMaterial();
+            _material = CreateMoteMaterial(_config.TrailMaterial);
+            renderer.sharedMaterial = _material;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
 
             _system.Play();
+        }
+
+        private void OnDestroy()
+        {
+            if (_material != null)
+                Destroy(_material);
         }
 
         private void LateUpdate()
@@ -130,26 +137,18 @@ namespace ChasseGalerie.Gameplay
             _system.SetParticles(_buffer, count);
         }
 
-        private static Material MoteMaterial()
+        private Material CreateMoteMaterial(Material source)
         {
-            if (_moteMaterial != null)
-                return _moteMaterial;
-
-            var shader = Shader.Find("Legacy Shaders/Particles/Additive");
-
-            if (shader == null)
-                shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
-
-            if (shader == null)
+            if (source == null)
+            {
+                Debug.LogError("DestinationTrail: DestinationConfig.TrailMaterial is not assigned.", this);
                 return null;
+            }
 
-            var texture = MoteTexture();
-            _moteMaterial = new Material(shader) { name = "Destination Trail (Runtime)" };
-            _moteMaterial.mainTexture = texture;
-            _moteMaterial.SetTexture("_BaseMap", texture);
-            _moteMaterial.SetColor("_BaseColor", Color.white);
-            _moteMaterial.SetColor("_TintColor", new Color(0.5f, 0.5f, 0.5f, 0.5f));
-            return _moteMaterial;
+            _material = new Material(source) { name = "Destination Trail (Runtime)" };
+            _material.mainTexture = MoteTexture();
+            _material.SetColor("_BaseColor", Color.white);
+            return _material;
         }
 
         private static Texture2D MoteTexture()
