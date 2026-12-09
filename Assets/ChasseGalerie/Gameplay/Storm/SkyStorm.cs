@@ -1,3 +1,4 @@
+using ChasseGalerie.ProceduralTerrain;
 using ChasseGalerie.Rendering;
 using UnityEngine;
 using Zenject;
@@ -13,9 +14,12 @@ namespace ChasseGalerie.Gameplay
         [Inject] private StormConfig _config;
         [Inject] private CanoeDriver _driver;
         [Inject] private CanoeCrashSequence _crash;
+        [Inject] private ProceduralTerrainWorld _terrain;
 
         private WeatherVolume _stormVolume;
         private Rigidbody _body;
+        private float _safeAltitude;
+        private float _dangerAltitude;
 
         private bool _driverWasEnabled;
 
@@ -40,18 +44,23 @@ namespace ChasseGalerie.Gameplay
                 return;
 
             _body = _driver.Body;
+
+            if (_stormVolume != null && _config != null)
+                _stormVolume.SetPrecipitationDensityFloor(_config.SnowDensityFloor);
+
+            UpdateGate(_body.position);
         }
 
         private void FixedUpdate()
         {
-            if (_body == null)
+            if (_body == null || _config == null)
                 return;
+
+            UpdateGate(_body.position);
 
             if (!_active)
             {
-                var inside = IsInside(_body.position);
-
-                if (!inside)
+                if (!IsTooHigh(_body.position))
                     _armed = true;
                 else if (_armed && (_crash == null || !_crash.IsActive))
                     Begin();
@@ -76,7 +85,7 @@ namespace ChasseGalerie.Gameplay
             {
                 ApplyDescent(_body);
 
-                if (_body.position.y <= _config.SafeAltitude ||
+                if (_body.position.y <= _safeAltitude ||
                     Time.time - _enteredAt >= _config.TimeoutSeconds)
                 {
                     Release();
@@ -88,9 +97,30 @@ namespace ChasseGalerie.Gameplay
             }
         }
 
-        private bool IsInside(Vector3 position)
+        private bool IsTooHigh(Vector3 position)
         {
-            return _stormVolume != null && _stormVolume.EvaluateWeight(position) >= 0.95f;
+            return position.y >= _dangerAltitude;
+        }
+
+        private void UpdateGate(Vector3 position)
+        {
+            if (_stormVolume == null || _config == null)
+                return;
+
+            var treeHeight = Mathf.Max(0f, _config.TreeCanopyHeight);
+            var margin = Mathf.Max(0.01f, _config.DangerMargin);
+            var releaseMargin = Mathf.Clamp(_config.ReleaseMargin, 0f, margin);
+            var ground = _terrain != null
+                ? _terrain.SampleWorldHeight(position.x, position.z)
+                : position.y - treeHeight - margin;
+
+            _safeAltitude = ground + treeHeight + releaseMargin;
+            _dangerAltitude = ground + treeHeight + margin;
+
+            var centerY = ground + treeHeight + _stormVolume.Size.y * 0.5f;
+
+            transform.position = new Vector3(position.x, centerY, position.z);
+            _stormVolume.SetBlendDistance(margin);
         }
 
         public void Begin()
@@ -98,7 +128,7 @@ namespace ChasseGalerie.Gameplay
             if (_active || _body == null || _config == null)
                 return;
 
-            if (_body.position.y <= _config.SafeAltitude)
+            if (_body.position.y <= _safeAltitude)
                 return;
 
             _active = true;

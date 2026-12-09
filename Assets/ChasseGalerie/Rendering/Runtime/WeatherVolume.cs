@@ -20,6 +20,8 @@ namespace ChasseGalerie.Rendering
 
         [Header("Precipitation")]
         [Min(0)] [SerializeField] int particleCount = 6000;
+        [Tooltip("Multiplier applied to the particle count when computing density. Raise it to thicken precipitation without changing the flake size.")]
+        [Min(1f)] [SerializeField] float particleCountMultiplier = 1f;
         [Min(0.0001f)] [SerializeField] float particleRadius = 0.04f;
         [SerializeField] Color precipitationColor = new Color(0.93f, 0.96f, 1f, 1f);
         [SerializeField] Color precipitationNightColor = new Color(0.34f, 0.4f, 0.52f, 1f);
@@ -28,6 +30,8 @@ namespace ChasseGalerie.Rendering
         [Min(0f)] [SerializeField] float turbulence = 0.45f;
         [Min(1f)] [SerializeField] float rainStretch = 28f;
         [Min(1f)] [SerializeField] float viewDistance = 14f;
+        [Tooltip("Precipitation density kept while this volume is active, so switching weather does not hide the precipitation already falling. The volume's own density is reached at full weight.")]
+        [Range(0f, 1f)] [SerializeField] float precipitationDensityFloor;
 
         [Header("Fog")]
         [Tooltip("Adds an overcast layer on top of the sky atmosphere. The fog colour always comes from the sky, so this also changes the sky backdrop.")]
@@ -41,6 +45,8 @@ namespace ChasseGalerie.Rendering
         [Min(0f)] [SerializeField] float fogDensity = 0.006f;
         [Tooltip("How strongly the weather greys out the sky and fog.")]
         [Range(0f, 1f)] [SerializeField] float fogHaze = 0.45f;
+        [Tooltip("Exponent applied to the volume weight while ramping fog. 1 is linear; higher values keep the air clear until the player is well inside the volume, based on elevation.")]
+        [Min(1f)] [SerializeField] float fogRampPower = 1f;
         [Tooltip("Use this volume's fog instead of blending it with the other volumes, as long as it has the highest priority.")]
         [SerializeField] bool exclusiveFog;
         [Tooltip("Use the fog colour directly instead of multiplying it by the sky colour. Requires Exclusive Fog.")]
@@ -49,9 +55,11 @@ namespace ChasseGalerie.Rendering
         [SerializeField, HideInInspector] WeatherKind appliedKind = WeatherKind.Snow;
 
         public int Priority => priority;
+        public Vector3 Size => size;
         public bool OverridesFog => overrideFog;
         public float FogDensity => fogDensity;
         public float FogHaze => fogHaze;
+        public float FogRampPower => Mathf.Max(1f, fogRampPower);
         public bool ExclusiveFog => exclusiveFog;
         public bool AbsoluteFogColor => absoluteFogColor;
         public Color FogGroundColor => fogGroundColor;
@@ -66,6 +74,16 @@ namespace ChasseGalerie.Rendering
         public void SetFogDensity(float value)
         {
             fogDensity = Mathf.Max(0f, value);
+        }
+
+        public void SetBlendDistance(float value)
+        {
+            blendDistance = Mathf.Max(0.01f, value);
+        }
+
+        public void SetPrecipitationDensityFloor(float value)
+        {
+            precipitationDensityFloor = Mathf.Clamp01(value);
         }
 
         void OnEnable()
@@ -133,9 +151,12 @@ namespace ChasseGalerie.Rendering
 
         internal PrecipitationState BuildState(float weight, int capacity)
         {
+            var multiplier = particleCountMultiplier > 0f ? particleCountMultiplier : 1f;
+            var full = Mathf.Clamp01((float)particleCount * multiplier / Mathf.Max(1, capacity));
+
             return new PrecipitationState
             {
-                Density = Mathf.Clamp01((float)particleCount / Mathf.Max(1, capacity)) * weight,
+                Density = Mathf.Lerp(precipitationDensityFloor, full, Mathf.Clamp01(weight)),
                 Radius = particleRadius,
                 FallSpeed = fallSpeed,
                 Turbulence = turbulence,

@@ -12,14 +12,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d73bd6f1b47528b43ba13464b6b6511a, type: 3}
   m_Name: StormConfig
   m_EditorClassIdentifier: ChasseGalerie.Gameplay::ChasseGalerie.Gameplay.StormConfig
-  SafeAltitude: 220
-  TumbleSeconds: 3
-  DescentAcceleration: 45
-  MaxDescentSpeed: 30
-  TimeoutSeconds: 40
-  ReleaseDescentSpeed: 2
-  TumbleTorque: 12
-  GustForce: 8
-  GustInterval: 0.5
+  TreeCanopyHeight: 75
+  DangerMargin: 15
+  ReleaseMargin: 6
+  SnowDensityFloor: 0.73
+  TumbleSeconds: 1.5
+  DescentAcceleration: 120
+  MaxDescentSpeed: 55
+  TimeoutSeconds: 15
+  ReleaseDescentSpeed: 4
+  TumbleTorque: 22
+  GustForce: 18
+  GustInterval: 0.3
   DescentLevelTorque: 3
   DescentAngularDamping: 0.4

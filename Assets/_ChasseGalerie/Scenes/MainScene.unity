@@ -164,28 +164,31 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac6ab1776c45bc7429cece9fc1df44af, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ChasseGalerie.Rendering::ChasseGalerie.Rendering.WeatherVolume
-  kind: 1
+  kind: 0
   priority: 10
   size: {x: 6000, y: 1000, z: 6000}
-  blendDistance: 40
-  particleCount: 9000
-  particleRadius: 0.012
-  precipitationColor: {r: 0.72, g: 0.78, b: 0.88, a: 1}
-  precipitationNightColor: {r: 0.22, g: 0.27, b: 0.38, a: 1}
-  fallSpeed: 16
-  wind: {x: 9, y: -1, z: 5}
-  turbulence: 0.15
+  blendDistance: 15
+  particleCount: 8192
+  particleCountMultiplier: 1
+  particleRadius: 0.01
+  precipitationColor: {r: 0.95, g: 0.97, b: 1, a: 1}
+  precipitationNightColor: {r: 0.42, g: 0.48, b: 0.6, a: 1}
+  fallSpeed: 2.4
+  wind: {x: 6, y: -0.5, z: 3.5}
+  turbulence: 1
   rainStretch: 32
-  viewDistance: 18
+  viewDistance: 9
+  precipitationDensityFloor: 0.73
   overrideFog: 1
-  fogColor: {r: 0.12, g: 0.14, b: 0.2, a: 1}
-  fogNightColor: {r: 0.08, g: 0.1, b: 0.14, a: 1}
+  fogColor: {r: 0.14, g: 0.16, b: 0.22, a: 1}
+  fogNightColor: {r: 0.09, g: 0.11, b: 0.15, a: 1}
   fogGroundColor: {r: 1, g: 0.32, b: 0.03, a: 1}
-  fogDensity: 0.035
+  fogDensity: 2
   fogHaze: 1
+  fogRampPower: 3
   exclusiveFog: 0
   absoluteFogColor: 0
-  appliedKind: 1
+  appliedKind: 0
 --- !u!114 &15192542
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -379,6 +382,7 @@ MonoBehaviour:
   size: {x: 10000, y: 10000, z: 10000}
   blendDistance: 4
   particleCount: 6000
+  particleCountMultiplier: 1
   particleRadius: 0.04
   precipitationColor: {r: 0.93, g: 0.96, b: 1, a: 1}
   precipitationNightColor: {r: 0.34, g: 0.4, b: 0.52, a: 1}
@@ -387,6 +391,7 @@ MonoBehaviour:
   turbulence: 0.45
   rainStretch: 28
   viewDistance: 14
+  precipitationDensityFloor: 0
   overrideFog: 0
   fogColor: {r: 0.66, g: 0.7, b: 0.76, a: 1}
   fogNightColor: {r: 0.16, g: 0.2, b: 0.27, a: 1}
@@ -1079,6 +1084,7 @@ MonoBehaviour:
   size: {x: 30, y: 30, z: 30}
   blendDistance: 4
   particleCount: 0
+  particleCountMultiplier: 1
   particleRadius: 0.04
   precipitationColor: {r: 0.93, g: 0.96, b: 1, a: 1}
   precipitationNightColor: {r: 0.34, g: 0.4, b: 0.52, a: 1}
@@ -1087,6 +1093,7 @@ MonoBehaviour:
   turbulence: 0.45
   rainStretch: 28
   viewDistance: 14
+  precipitationDensityFloor: 0
   overrideFog: 1
   fogColor: {r: 1, g: 0.38, b: 0.04, a: 1}
   fogNightColor: {r: 1, g: 0.38, b: 0.04, a: 1}

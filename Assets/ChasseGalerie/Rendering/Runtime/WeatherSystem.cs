@@ -120,11 +120,12 @@ namespace ChasseGalerie.Rendering
             {
                 if (dominant.OverridesFog && dominantWeight > 0f)
                 {
+                    var ramp = Mathf.Pow(dominantWeight, dominant.FogRampPower);
                     fogWeight = dominantWeight;
                     fogColor = dominant.EvaluateFogColor(nightFactor) * dominantWeight;
                     fogGround = dominant.FogGroundColor * dominantWeight;
-                    fogDensity = dominant.FogDensity * dominantWeight;
-                    fogHaze = dominant.FogHaze * dominantWeight;
+                    fogDensity = dominant.FogDensity * ramp;
+                    fogHaze = dominant.FogHaze * ramp;
                     absoluteFog = dominant.AbsoluteFogColor;
                 }
             }
@@ -138,11 +139,12 @@ namespace ChasseGalerie.Rendering
                     var weight = volume.EvaluateWeight(cameraPosition);
                     if (weight <= 0f) continue;
 
+                    var ramp = Mathf.Pow(weight, volume.FogRampPower);
                     fogWeight += weight;
                     fogColor += volume.EvaluateFogColor(nightFactor) * weight;
                     fogGround += volume.EvaluateFogColor(nightFactor) * weight;
-                    fogDensity += volume.FogDensity * weight;
-                    fogHaze += volume.FogHaze * weight;
+                    fogDensity += volume.FogDensity * ramp;
+                    fogHaze += volume.FogHaze * ramp;
                 }
             }
 
@@ -156,8 +158,8 @@ namespace ChasseGalerie.Rendering
             var hasFog = fogWeight > 1e-4f;
             var fogColorTarget = hasFog ? fogColor / fogWeight : _fogColor;
             var fogGroundTarget = hasFog ? fogGround / fogWeight : _fogColor;
-            var fogDensityTarget = hasFog ? fogDensity / fogWeight : 0f;
-            var fogHazeTarget = hasFog ? fogHaze / fogWeight : 0f;
+            var fogDensityTarget = hasFog ? fogDensity : 0f;
+            var fogHazeTarget = hasFog ? Mathf.Clamp01(fogHaze) : 0f;
             fogColorTarget.a = 1f;
             fogGroundTarget.a = 1f;
 
