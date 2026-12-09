@@ -41,7 +41,18 @@ namespace ChasseGalerie.ProceduralTerrain
         [SerializeField] Texture2D impostorEmissionTexture;
         [SerializeField] Texture2D impostorNormalTexture;
         [SerializeField] Vector2 impostorSize = Vector2.one;
+        [Tooltip("Looping 3D sound emitted by nearby instances, e.g. a church bell. Empty disables.")]
+        [SerializeField] AudioClip ambientClip;
+        [SerializeField, Range(0f, 1f)] float ambientVolume = 1f;
+        [Tooltip("Keep below the point render distance, or the sound pops out with the tiles.")]
+        [SerializeField, Min(1f)] float ambientMaxDistance = 150f;
+        [Tooltip("Fraction of the point height where the sound originates (bell chamber).")]
+        [SerializeField, Range(0f, 1f)] float ambientHeightRatio = 0.8f;
 
+        public AudioClip AmbientClip => ambientClip;
+        public float AmbientVolume => ambientVolume;
+        public float AmbientMaxDistance => ambientMaxDistance;
+        public float AmbientHeightRatio => ambientHeightRatio;
         public TerrainPointType Type => type;
         public Mesh Mesh => BaseMesh;
         public Mesh BaseMesh

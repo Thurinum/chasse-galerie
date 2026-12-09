@@ -54,3 +54,7 @@ MonoBehaviour:
   impostorEmissionTexture: {fileID: 2800000, guid: c154b92733505624aaea1b0b9bbad3ba, type: 3}
   impostorNormalTexture: {fileID: 2800000, guid: fb83dbd651abf8f42b70d03ada483086, type: 3}
   impostorSize: {x: 19.73229, y: 19.73229}
+  ambientClip: {fileID: 8300000, guid: d25a3f4e30f39c24d93bc9eb165f8861, type: 3}
+  ambientVolume: 1
+  ambientMaxDistance: 10000
+  ambientHeightRatio: 0.8
