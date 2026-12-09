@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: StormConfig
   m_EditorClassIdentifier: ChasseGalerie.Gameplay::ChasseGalerie.Gameplay.StormConfig
   TreeCanopyHeight: 75
-  DangerMargin: 15
+  DangerMargin: 30
   ReleaseMargin: 6
   SnowDensityFloor: 0.73
   TumbleSeconds: 1.5

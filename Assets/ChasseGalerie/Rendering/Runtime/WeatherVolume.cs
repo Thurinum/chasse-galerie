@@ -46,7 +46,7 @@ namespace ChasseGalerie.Rendering
         [Tooltip("How strongly the weather greys out the sky and fog.")]
         [Range(0f, 1f)] [SerializeField] float fogHaze = 0.45f;
         [Tooltip("Exponent applied to the volume weight while ramping fog. 1 is linear; higher values keep the air clear until the player is well inside the volume, based on elevation.")]
-        [Min(1f)] [SerializeField] float fogRampPower = 1f;
+        [Min(1f)] [SerializeField] float fogRampPower = 10f;
         [Tooltip("Use this volume's fog instead of blending it with the other volumes, as long as it has the highest priority.")]
         [SerializeField] bool exclusiveFog;
         [Tooltip("Use the fog colour directly instead of multiplying it by the sky colour. Requires Exclusive Fog.")]

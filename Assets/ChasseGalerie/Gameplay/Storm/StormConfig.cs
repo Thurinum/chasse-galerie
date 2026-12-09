@@ -11,7 +11,7 @@ namespace ChasseGalerie.Gameplay
         [Min(0f)] public float TreeCanopyHeight = 35f;
 
         [Tooltip("Metres above the canopy at which the storm grabs the canoe. Fog thickens across this same band and reaches null visibility at the danger level.")]
-        [Min(0.01f)] public float DangerMargin = 15f;
+        [Min(0.01f)] public float DangerMargin = 30f;
 
         [Tooltip("Metres above the canopy at which control is handed back, leaving clearance over the tallest trees.")]
         [Min(0f)] public float ReleaseMargin = 6f;
