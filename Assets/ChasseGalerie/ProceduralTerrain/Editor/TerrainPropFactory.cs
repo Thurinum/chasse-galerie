@@ -12,7 +12,6 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
         const string MaterialFolder = Root + "/Materials";
         const string DefinitionFolder = Root + "/Definitions";
 
-        [MenuItem("Tools/Chasse Galerie/Terrain/Generate Props")]
         public static void GenerateAll()
         {
             EnsureFolder(Root);

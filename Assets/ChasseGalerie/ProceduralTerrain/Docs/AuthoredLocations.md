@@ -15,7 +15,7 @@ Everything except the geographic anchor is stored in the object's local space, s
 ## Quick start
 
 1. Open a scene with a `ProceduralTerrainWorld` whose `heightmapSource` is a `TerrainPack`.
-2. Create a GameObject under `Authored Locations` (or run `Tools/Chasse Galerie/Terrain/Build Authored Locations` to generate the shipped Lumber Camp and Lavaltrie examples).
+2. Create a GameObject under `Authored Locations` (or call `TerrainAuthoredLocationFactory.BuildAll` to generate the shipped Lumber Camp and Lavaltrie examples).
 3. Add a `SplineContainer`; draw a closed spline with at least three knots. Multiple closed splines are allowed and merged into one area.
 4. Add `TerrainAuthoredLocation`.
 5. Set `latitude` / `longitude` to the real site, then press **Snap To Geographic Anchor**. Snapping uses those fields, not the current transform.

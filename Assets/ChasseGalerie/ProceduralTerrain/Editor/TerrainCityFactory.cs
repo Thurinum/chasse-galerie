@@ -62,7 +62,6 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
             (45.4930, -73.5400)
         };
 
-        [MenuItem("Tools/Chasse Galerie/Terrain/Build Montreal City")]
         public static void BuildMontreal()
         {
             var world = Object.FindFirstObjectByType<ProceduralTerrainWorld>();

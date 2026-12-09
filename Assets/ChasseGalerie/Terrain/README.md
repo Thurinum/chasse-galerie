@@ -77,8 +77,8 @@ Constraints: the bake tile size must equal `ProceduralTerrainWorld.tileSize` (bo
 ## Tools
 
 - [Tools/WaterBake/README.md](../../../Tools/WaterBake/README.md) — `bake_water.py` flags: `--tiff`, `--out`, `--tile-size` (64), `--origin-x`/`--origin-z`, `--meter-per-texel` (30), `--margin-tiles`, `--preview`.
-- `Tools > Chasse Galerie > Terrain > World Map` — opens `TerrainMapWindow`.
-- `Tools > Chasse Galerie > Terrain > Bake World Map` — runs `TerrainMapBaker.Bake`.
+- `Chasse Galerie > Terrain > World Map` — opens `TerrainMapWindow`.
+- `Chasse Galerie > Terrain > Bake World Map` — runs `TerrainMapBaker.Bake`.
 - `Assets > Create > Chasse Galerie > Terrain > Terrain Pack` — creates a new `TerrainPack` asset.
 
 ## Gotchas

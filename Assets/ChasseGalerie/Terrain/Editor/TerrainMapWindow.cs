@@ -9,6 +9,7 @@ namespace ChasseGalerie.Terrain.EditorTools
     {
         const float MinScale = 0.002f;
         const float MaxScale = 20f;
+        const float TeleportClearanceMetres = 120f;
         const double RepaintInterval = 0.05;
         const double WorldScanInterval = 1.0;
         const double GoogleMapsWidth = 1900.0;
@@ -20,6 +21,7 @@ namespace ChasseGalerie.Terrain.EditorTools
         [SerializeField] int pixelsPerChunk = 8;
         [SerializeField] bool _showTiles = true;
         [SerializeField] bool _showVillages = true;
+        [SerializeField] bool _showSites = true;
         [SerializeField] bool _followViewer = true;
 
         Texture2D _map;
@@ -31,6 +33,7 @@ namespace ChasseGalerie.Terrain.EditorTools
         TerrainPack _waterSource;
 
         readonly System.Collections.Generic.List<TerrainVillage> _villages = new System.Collections.Generic.List<TerrainVillage>();
+        readonly System.Collections.Generic.List<Transform> _sites = new System.Collections.Generic.List<Transform>();
 
         const float MaxVillageOverlaySpan = 12000f;
         const float VillagePlotSpan = 3000f;
@@ -58,8 +61,9 @@ namespace ChasseGalerie.Terrain.EditorTools
 
         double _nextRepaint;
         double _nextWorldScan;
+        double _nextSiteScan;
 
-        [MenuItem("Tools/Chasse Galerie/Terrain/World Map")]
+        [MenuItem("Chasse Galerie/Terrain/World Map")]
         public static void Open()
         {
             var window = GetWindow<TerrainMapWindow>("Chasse Galerie Map");
@@ -93,6 +97,12 @@ namespace ChasseGalerie.Terrain.EditorTools
             {
                 _nextWorldScan = now + WorldScanInterval;
                 world = FindWorld();
+            }
+
+            if (now >= _nextSiteScan)
+            {
+                _nextSiteScan = now + WorldScanInterval;
+                CollectSites();
             }
 
             if (pack != null)
@@ -145,6 +155,7 @@ namespace ChasseGalerie.Terrain.EditorTools
                 _showGrid = GUILayout.Toggle(_showGrid, "Grid", EditorStyles.toolbarButton, GUILayout.Width(40f));
                 _showTiles = GUILayout.Toggle(_showTiles, "Tiles", EditorStyles.toolbarButton, GUILayout.Width(44f));
                 _showVillages = GUILayout.Toggle(_showVillages, "Villages", EditorStyles.toolbarButton, GUILayout.Width(60f));
+                _showSites = GUILayout.Toggle(_showSites, "Sites", EditorStyles.toolbarButton, GUILayout.Width(44f));
                 _followViewer = GUILayout.Toggle(_followViewer, "Follow", EditorStyles.toolbarButton, GUILayout.Width(52f));
                 GUILayout.FlexibleSpace();
 
@@ -191,6 +202,7 @@ namespace ChasseGalerie.Terrain.EditorTools
             if (_showGrid) DrawChunkGrid(rect);
             if (_showTiles) DrawActiveTiles(area);
             if (_showVillages) DrawVillages(area);
+            if (_showSites) DrawSites(area);
             DrawViewerMarker(area);
         }
 
@@ -267,6 +279,37 @@ namespace ChasseGalerie.Terrain.EditorTools
             }
 
             Handles.color = previous;
+            Handles.EndGUI();
+        }
+
+        void DrawSites(Rect area)
+        {
+            if (world == null || _sites.Count == 0)
+                return;
+
+            var style = EditorStyles.whiteMiniLabel;
+            Handles.BeginGUI();
+            var previousColor = Handles.color;
+
+            for (var i = 0; i < _sites.Count; i++)
+            {
+                var site = _sites[i];
+                if (site == null) continue;
+
+                var local = world.transform.InverseTransformPoint(site.position);
+                var screen = WorldToScreen(new Vector2(local.x, local.z), area);
+                if (!area.Contains(screen)) continue;
+
+                Handles.color = new Color(1f, 0.9f, 0.45f, 0.9f);
+                Handles.DrawSolidDisc(screen, Vector3.forward, 2.5f);
+
+                var label = new GUIContent(site.name);
+                var size = style.CalcSize(label);
+                var rect = new Rect(screen.x - size.x * 0.5f, screen.y - size.y - 4f, size.x, size.y);
+                EditorGUI.DropShadowLabel(rect, label, style);
+            }
+
+            Handles.color = previousColor;
             Handles.EndGUI();
         }
 
@@ -531,19 +574,17 @@ namespace ChasseGalerie.Terrain.EditorTools
                 return;
             }
 
-            var height = pack.SampleHeight(mapPosition.x, mapPosition.y);
-            var local = new Vector3(mapPosition.x, height + 0.1f, mapPosition.y);
+            pack.EnsureLoaded();
+            var height = SurfaceHeight(mapPosition);
+            var local = new Vector3(mapPosition.x, height + TeleportClearanceMetres, mapPosition.y);
             var target = world.transform.TransformPoint(local);
 
             _followViewer = false;
 
-            if (!Application.isPlaying)
-                Undo.RecordObject(world.viewer, "Teleport terrain viewer");
-
-            world.viewer.position = target;
-
-            if (!Application.isPlaying)
-                EditorUtility.SetDirty(world.viewer);
+            if (Application.isPlaying)
+                TeleportCanoe(target);
+            else
+                TeleportEditorViewer(target);
 
             var sceneView = SceneView.lastActiveSceneView;
             if (sceneView != null)
@@ -553,6 +594,44 @@ namespace ChasseGalerie.Terrain.EditorTools
             }
 
             Repaint();
+        }
+
+        float SurfaceHeight(Vector2 mapPosition)
+        {
+            var height = pack.SampleHeight(mapPosition.x, mapPosition.y);
+            var water = pack.WaterTiles;
+
+            if (water != null && water.TrySample(mapPosition.x, mapPosition.y, out var level))
+            {
+                var surface = level + (world != null ? world.waterSurfaceOffset : 0.35f);
+                height = Mathf.Max(height, surface);
+            }
+
+            return height;
+        }
+
+        void TeleportCanoe(Vector3 target)
+        {
+            var body = world.viewer.GetComponentInParent<Rigidbody>();
+
+            if (body == null)
+            {
+                world.viewer.position = target;
+                return;
+            }
+
+            body.position = target;
+            body.linearVelocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
+
+            Physics.SyncTransforms();
+        }
+
+        void TeleportEditorViewer(Vector3 target)
+        {
+            Undo.RecordObject(world.viewer, "Teleport terrain viewer");
+            world.viewer.position = target;
+            EditorUtility.SetDirty(world.viewer);
         }
 
         void FitToCoverage(bool keepFollow = false)
@@ -959,6 +1038,25 @@ namespace ChasseGalerie.Terrain.EditorTools
         static ProceduralTerrainWorld FindWorld()
         {
             return Object.FindFirstObjectByType<ProceduralTerrainWorld>();
+        }
+
+        void CollectSites()
+        {
+            _sites.Clear();
+
+            var cities = Object.FindObjectsByType<TerrainCity>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            for (var i = 0; i < cities.Length; i++)
+            {
+                if (cities[i] != null)
+                    _sites.Add(cities[i].transform);
+            }
+
+            var authored = Object.FindObjectsByType<TerrainAuthoredLocation>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            for (var i = 0; i < authored.Length; i++)
+            {
+                if (authored[i] != null)
+                    _sites.Add(authored[i].transform);
+            }
         }
     }
 }

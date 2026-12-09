@@ -9,7 +9,7 @@ namespace ChasseGalerie.Terrain.EditorTools
         public const string AssetPath = "Assets/ChasseGalerie/ProceduralTerrain/Heightmaps/ChasseGalerie.map.asset";
         const string PackPath = "Assets/ChasseGalerie/ProceduralTerrain/Heightmaps/ChasseGalerie Pack.asset";
 
-        [MenuItem("Tools/Chasse Galerie/Terrain/Bake World Map")]
+        [MenuItem("Chasse Galerie/Terrain/Bake World Map")]
         public static void Bake()
         {
             var pack = AssetDatabase.LoadAssetAtPath<TerrainPack>(PackPath);

@@ -222,7 +222,7 @@ namespace ChasseGalerie.Rendering.Editor
             return alphaChanged || normalChanged;
         }
 
-        [MenuItem("Tools/Chasse Galerie/Materials/Convert Selection To ChasseGalerie Lit")]
+        [MenuItem("Chasse Galerie/Materials/Convert Selection To ChasseGalerie Lit")]
         static void ConvertSelection()
         {
             Material[] materials = Selection.objects.OfType<Material>().Distinct().ToArray();
@@ -255,7 +255,7 @@ namespace ChasseGalerie.Rendering.Editor
             Debug.Log($"Chasse Galerie material conversion: {converted} converted, {skipped} skipped.");
         }
 
-        [MenuItem("Tools/Chasse Galerie/Materials/Convert All Game And AssetStore Materials")]
+        [MenuItem("Chasse Galerie/Materials/Convert All Game And AssetStore Materials")]
         static void ConvertAll()
         {
             string[] paths = EnumerateEnforcedMaterialPaths()
@@ -295,7 +295,7 @@ namespace ChasseGalerie.Rendering.Editor
                 $"Chasse Galerie material conversion: {converted} converted, {skipped} skipped, {untouched} already custom or unrelated.");
         }
 
-        [MenuItem("Tools/Chasse Galerie/Materials/Sanitise Normal Map Keywords")]
+        [MenuItem("Chasse Galerie/Materials/Sanitise Normal Map Keywords")]
         static void SanitiseAll()
         {
             int fixedMaterials = 0;
@@ -322,23 +322,16 @@ namespace ChasseGalerie.Rendering.Editor
             Debug.Log($"Sanitised {fixedMaterials} material(s) with stale keyword state.");
         }
 
-        [MenuItem("Tools/Chasse Galerie/Materials/Open Artifice Material Validator")]
-        static void OpenValidator()
-        {
-            ArtificeToolkit.Editor.Artifice_EditorWindow_Validator.OpenWindow();
-            ArtificeToolkit.Editor.Artifice_Validator.Instance.RefreshLogs();
-        }
-
-        [MenuItem("Tools/Chasse Galerie/Materials/Auto-convert URP Lit On Import")]
+        [MenuItem("Chasse Galerie/Materials/Auto-convert URP Lit On Import")]
         static void ToggleAutoConvert()
         {
             EditorPrefs.SetBool(AutoConvertPref, !EditorPrefs.GetBool(AutoConvertPref, true));
         }
 
-        [MenuItem("Tools/Chasse Galerie/Materials/Auto-convert URP Lit On Import", true)]
+        [MenuItem("Chasse Galerie/Materials/Auto-convert URP Lit On Import", true)]
         static bool ToggleAutoConvertValidate()
         {
-            Menu.SetChecked("Tools/Chasse Galerie/Materials/Auto-convert URP Lit On Import",
+            Menu.SetChecked("Chasse Galerie/Materials/Auto-convert URP Lit On Import",
                 EditorPrefs.GetBool(AutoConvertPref, true));
             return true;
         }

@@ -71,7 +71,7 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
             return impostor;
         }
 
-        [MenuItem("Tools/Chasse Galerie/Terrain/Rebake All Impostors")]
+        [MenuItem("Chasse Galerie/Terrain/Rebake All Impostors")]
         public static void RebakeAll()
         {
             var guids = AssetDatabase.FindAssets("t:TerrainPointDefinition");

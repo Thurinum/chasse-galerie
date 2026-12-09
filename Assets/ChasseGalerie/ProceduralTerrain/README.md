@@ -59,7 +59,7 @@ A `TerrainCity` component turns one closed spline into a continuous street grid 
 
 Cities reuse the village pipeline: `ProceduralTerrainWorld` prepares them alongside authored locations, merges them into `TerrainVillageGenerator` as `TerrainVillageRegion` entries, and they emit into the same `TerrainVillage` plot and road lists. They therefore share the eight-slot per-chunk road budget and `maxVillageBuildingsPerTile`. Procedural villages are suppressed inside a city, and non-tree default scatter (rocks, obstacles) is removed there.
 
-`Tools/Chasse Galerie/Terrain/Build Montreal City` builds the shipped pair under `Cities`: `Montreal Island` and `Montreal South Shore`, both traced from real coordinates through `TerrainGeoProjection`. Blocks are rejected when their centre falls outside the spline, on water, or across too much relief; individual houses are re-tested against water, so the shoreline comes out ragged.
+`TerrainCityFactory.BuildMontreal` builds the shipped pair under `Cities`: `Montreal Island` and `Montreal South Shore`, both traced from real coordinates through `TerrainGeoProjection`. Blocks are rejected when their centre falls outside the spline, on water, or across too much relief; individual houses are re-tested against water, so the shoreline comes out ragged.
 
 Buildings use baked impostors for night lights: the impostor material samples `_EmissionMap` (baked from the definition's light attachments by `TerrainImpostorBaker`), and `ProceduralTerrainWorld` pushes a global `_TerrainNightFactor` derived from the sun elevation every tick, so windows light up only after dusk and the effect also works in the Scene view. Building definitions keep their LOD meshes to 140/250/360 m and switch to the emissive impostor beyond that.
 
@@ -72,7 +72,7 @@ Each authored location is a scene GameObject with a `SplineContainer` (Unity Spl
 
 The transform can be snapped to the site's real latitude/longitude through `TerrainGeoProjection` (EPSG:3979 Lambert Conformal Conic) with the inspector button. `TerrainAuthoredLocationRegistry` buckets every location by the terrain tiles its bounds touch, so the point generator resolves the locations for a tile with a dictionary lookup instead of a scene scan. Locations suppress default scatter inside their areas and block procedural village sites that overlap them; placements and scatter are drawn through the terrain's instanced point batches in terrain-local space.
 
-`Tools/Chasse Galerie/Terrain/Build Authored Locations` recreates the shipped pair at their geographic anchors; the prop definitions come from `TerrainPropFactory` (stump 24, crate 12, lantern 36, barrel 50, log pile 72, campfire 112 triangles, all instanced).
+`TerrainAuthoredLocationFactory.BuildAll` recreates the shipped pair at their geographic anchors; the prop definitions come from `TerrainPropFactory` (stump 24, crate 12, lantern 36, barrel 50, log pile 72, campfire 112 triangles, all instanced).
 
 The painted street is a single straight segment derived from the polygon's principal axis (`paintStreet`, `streetWidth`, `streetInset`); multi-road authoring is not implemented. Authored points share a 48-point per-tile budget per location and a 72-point global authored budget, and their roads share the eight per-chunk road slots with procedural villages. See `Docs/AuthoredLocations.md` for the authoring workflow, field reference, refresh behavior and troubleshooting.
 

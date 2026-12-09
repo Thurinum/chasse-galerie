@@ -19,7 +19,6 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
         const double LavaltrieLatitude = 45.88457;
         const double LavaltrieLongitude = -73.27796;
 
-        [MenuItem("Tools/Chasse Galerie/Terrain/Build Authored Locations")]
         public static void BuildAll()
         {
             var world = Object.FindFirstObjectByType<ProceduralTerrainWorld>();

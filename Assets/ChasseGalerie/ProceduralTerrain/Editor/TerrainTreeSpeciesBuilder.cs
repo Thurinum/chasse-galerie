@@ -24,7 +24,6 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
         const string OldTreeImpostor = PointsFolder + "/Impostors/Tree_01_Impostor.png";
         const string OldTreeEmission = PointsFolder + "/Impostors/Tree_01_Emission.png";
 
-        [MenuItem("Tools/Chasse Galerie/Terrain/Rebuild Tree Species")]
         public static void Rebuild()
         {
             EnsureFolder(TreesFolder);
