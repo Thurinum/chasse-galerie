@@ -22,6 +22,18 @@ namespace ChasseGalerie.ProceduralTerrain
         [SerializeField] bool randomSpawn = true;
         [SerializeField] TerrainVillageRole villageRole = TerrainVillageRole.Any;
         [SerializeField] bool useImpostor = true;
+        [Tooltip("Fraction of the scaled height the mesh is pushed into the ground.")]
+        [SerializeField, Range(0f, 0.5f)] float groundSink;
+        [Tooltip("Stops rendering beyond this distance in metres. 0 keeps the point render distance.")]
+        [SerializeField, Min(0f)] float maxRenderDistance;
+        [Tooltip("Nothing renders within this horizontal radius of the camera, in metres.")]
+        [SerializeField, Min(0f)] float viewerClearRadius;
+        [Tooltip("Distance where instance thinning starts. 0 disables thinning.")]
+        [SerializeField, Min(0f)] float distanceFalloffStart;
+        [Tooltip("Distance where instance thinning reaches its minimum.")]
+        [SerializeField, Min(0f)] float distanceFalloffEnd;
+        [Range(0f, 1f), SerializeField] float distanceFalloffMin = 1f;
+        [SerializeField] bool castsShadows = true;
         [SerializeField] List<TerrainPointLightAttachment> lightAttachments = new List<TerrainPointLightAttachment>();
         [SerializeField] Texture2D impostorTexture;
         [SerializeField] Texture2D impostorEmissionTexture;
@@ -53,6 +65,13 @@ namespace ChasseGalerie.ProceduralTerrain
         public bool RandomSpawn => randomSpawn;
         public TerrainVillageRole VillageRole => villageRole;
         public bool UseImpostor => useImpostor;
+        public float GroundSink => groundSink;
+        public float MaxRenderDistance => maxRenderDistance;
+        public float ViewerClearRadius => viewerClearRadius;
+        public float DistanceFalloffStart => distanceFalloffStart;
+        public float DistanceFalloffEnd => distanceFalloffEnd;
+        public float DistanceFalloffMin => distanceFalloffMin;
+        public bool CastsShadows => castsShadows;
         public IReadOnlyList<TerrainPointLightAttachment> LightAttachments => lightAttachments;
         public Texture2D ImpostorTexture => impostorTexture;
         public Texture2D ImpostorEmissionTexture => impostorEmissionTexture;
@@ -147,6 +166,12 @@ namespace ChasseGalerie.ProceduralTerrain
         {
             minHeight = Mathf.Max(0.01f, minHeight);
             maxHeight = Mathf.Max(minHeight, maxHeight);
+            groundSink = Mathf.Clamp01(groundSink);
+            maxRenderDistance = Mathf.Max(0f, maxRenderDistance);
+            viewerClearRadius = Mathf.Max(0f, viewerClearRadius);
+            distanceFalloffStart = Mathf.Max(0f, distanceFalloffStart);
+            distanceFalloffEnd = Mathf.Max(distanceFalloffStart, distanceFalloffEnd);
+            distanceFalloffMin = Mathf.Clamp01(distanceFalloffMin);
 
             for (var i = 0; i < lightAttachments.Count; i++)
             {

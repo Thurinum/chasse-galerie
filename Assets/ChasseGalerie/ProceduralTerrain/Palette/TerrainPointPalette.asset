@@ -33,6 +33,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 4ad67ad27f23ca54e9f38bf16f33100a, type: 2}
   - {fileID: 11400000, guid: dd2b98a11340bd3459bfdfcb8ec77ee2, type: 2}
   - {fileID: 11400000, guid: 7bb5adc5b86c63947ba17b29f4c430a8, type: 2}
+  - {fileID: 11400000, guid: d57db18135b09f641a09dcf82912f9a0, type: 2}
+  - {fileID: 11400000, guid: b52fda61db3e8e740b15d90b349d3cc6, type: 2}
+  - {fileID: 11400000, guid: 19151fc22b7f31a48b12e06d98ee5467, type: 2}
+  - {fileID: 11400000, guid: 96e13eaf7a87af942a6fc8ffbfbddbe5, type: 2}
   typeRules:
   - type: 0
     baseProbability: 0.9254644
@@ -41,11 +45,11 @@ MonoBehaviour:
     clusterRadius: 0
     cooldownPoints: 0
   - type: 1
-    baseProbability: 0.05216823
-    clusterStrength: 20
+    baseProbability: 0.06
+    clusterStrength: 45
     clusterDecay: 2
-    clusterRadius: 4
-    cooldownPoints: 3
+    clusterRadius: 12
+    cooldownPoints: 2
   - type: 2
     baseProbability: 0.020867292
     clusterStrength: 400
@@ -54,6 +58,18 @@ MonoBehaviour:
     cooldownPoints: 20
   - type: 3
     baseProbability: 0.0015000975
+    clusterStrength: 0
+    clusterDecay: 1
+    clusterRadius: 0
+    cooldownPoints: 0
+  - type: 4
+    baseProbability: 0
+    clusterStrength: 0
+    clusterDecay: 1
+    clusterRadius: 0
+    cooldownPoints: 0
+  - type: 5
+    baseProbability: 0
     clusterStrength: 0
     clusterDecay: 1
     clusterRadius: 0

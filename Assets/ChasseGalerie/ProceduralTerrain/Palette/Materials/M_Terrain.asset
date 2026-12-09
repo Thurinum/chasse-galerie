@@ -23,6 +23,14 @@ Material:
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
+    - _CoverTex:
+        m_Texture: {fileID: 2800000, guid: 742babc602c90e64ea305714fd7762b4, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DuneTex:
+        m_Texture: {fileID: 2800000, guid: 26ed79eb0d1dbdc4db3dc43e5e0983ab, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _HighTex:
         m_Texture: {fileID: 2800000, guid: b9e2c28e974579a408f0f3f5a12aa861, type: 3}
         m_Scale: {x: 1, y: 1}
@@ -49,6 +57,11 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _CoverPatchSoftness: 0.1
+    - _CoverPatchThreshold: 0.42
+    - _CoverStrength: 0.75
+    - _DuneStrength: 0.5
+    - _DuneStrength2: 0.18
     - _HighEnd: 0.96
     - _HighNormalIntensity: 0.7
     - _HighRoughness: 0.95
@@ -58,6 +71,10 @@ Material:
     - _NoiseSmoothness: 0.12
     - _NoiseThreshold: 0.5
     - _NormalStrength: 0.7
+    - _RoadEdgeSoftness: 0.35
+    - _RoadNormalIntensity: 0.35
+    - _RoadRoughness: 0.98
+    - _RoadStrength: 0.9
     - _SlopeEnd: 0.55
     - _SlopeNormalIntensity: 1.2
     - _SlopeRoughness: 0.84
@@ -66,12 +83,18 @@ Material:
     - _VariationRoughness: 0.9
     - _VariationStrength: 0.8
     m_Colors:
-    - _HighTiling: {r: 10, g: 10, b: 0, a: 0}
-    - _MainTiling: {r: 12, g: 12, b: 0, a: 0}
+    - _CoverColor: {r: 0.74, g: 0.62, b: 0.42, a: 1}
+    - _CoverPatchTiling: {r: 0.012, g: 0.012, b: 0, a: 0}
+    - _CoverTiling: {r: 0.09, g: 0.09, b: 0, a: 0}
+    - _DuneTiling: {r: 0.016, g: 0.032, b: 0, a: 0}
+    - _DuneTiling2: {r: 0.05, g: 0.09, b: 0, a: 0}
+    - _HighTiling: {r: 7, g: 7, b: 0, a: 0}
+    - _MainTiling: {r: 7, g: 7, b: 0, a: 0}
     - _NoiseTiling: {r: 2.5, g: 2.5, b: 0, a: 0}
-    - _NormalTiling: {r: 16, g: 16, b: 0, a: 0}
-    - _SlopeTiling: {r: 8, g: 8, b: 0, a: 0}
+    - _NormalTiling: {r: 10, g: 10, b: 0, a: 0}
+    - _RoadColor: {r: 0.35999998, g: 0.28999996, b: 0.20999995, a: 1}
+    - _SlopeTiling: {r: 6, g: 6, b: 0, a: 0}
     - _Tint: {r: 1, g: 1, b: 1, a: 1}
-    - _VariationTiling: {r: 14, g: 14, b: 0, a: 0}
+    - _VariationTiling: {r: 8, g: 8, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

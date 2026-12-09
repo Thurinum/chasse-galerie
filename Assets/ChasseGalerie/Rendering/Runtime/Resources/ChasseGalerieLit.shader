@@ -13,6 +13,11 @@ Shader "ChasseGalerie/Lit"
         _BumpScale ("Normal Scale", Float) = 1
         [HDR] _EmissionColor ("Emission", Color) = (0, 0, 0, 1)
         _EmissionMap ("Emission Map", 2D) = "white" {}
+        [Header(Snow Cap)]
+        _SnowColor ("Snow Color", Color) = (0.86, 0.89, 0.95, 1)
+        _SnowStrength ("Snow Strength", Range(0, 1)) = 0
+        _SnowStart ("Snow Start", Range(0, 1)) = 0.55
+        _SnowEnd ("Snow End", Range(0, 1)) = 0.9
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
     }
 
@@ -73,6 +78,10 @@ Shader "ChasseGalerie/Lit"
                 half _Smoothness;
                 half _BumpScale;
                 half4 _EmissionColor;
+                half4 _SnowColor;
+                half _SnowStrength;
+                half _SnowStart;
+                half _SnowEnd;
                 half _Cull;
             CBUFFER_END
 
@@ -134,10 +143,15 @@ Shader "ChasseGalerie/Lit"
                         SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, input.uv), _BumpScale);
                 #endif
 
+                half snowMask = smoothstep(_SnowStart, _SnowEnd, normalWS.y) * _SnowStrength;
+                float snowNoise = sin(input.positionWS.x * 0.73f) * sin(input.positionWS.z * 0.91f) * sin(input.positionWS.y * 1.17f);
+                snowMask *= saturate(0.72f + snowNoise * 0.28f);
+                albedo.rgb = lerp(albedo.rgb, _SnowColor.rgb, snowMask);
+
                 SurfaceData surfaceData = (SurfaceData)0;
                 surfaceData.albedo = albedo.rgb;
                 surfaceData.metallic = _Metallic;
-                surfaceData.smoothness = _Smoothness;
+                surfaceData.smoothness = lerp(_Smoothness, 0.2h, snowMask);
                 surfaceData.normalTS = normalTS;
                 surfaceData.emission = SAMPLE_TEXTURE2D(_EmissionMap, sampler_EmissionMap, input.uv).rgb * _EmissionColor.rgb;
                 surfaceData.occlusion = 1.0h;
@@ -202,6 +216,10 @@ Shader "ChasseGalerie/Lit"
                 half _Smoothness;
                 half _BumpScale;
                 half4 _EmissionColor;
+                half4 _SnowColor;
+                half _SnowStrength;
+                half _SnowStart;
+                half _SnowEnd;
                 half _Cull;
             CBUFFER_END
 
@@ -290,6 +308,10 @@ Shader "ChasseGalerie/Lit"
                 half _Smoothness;
                 half _BumpScale;
                 half4 _EmissionColor;
+                half4 _SnowColor;
+                half _SnowStrength;
+                half _SnowStart;
+                half _SnowEnd;
                 half _Cull;
             CBUFFER_END
 

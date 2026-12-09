@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4663d24b4348dcd488d88e082ea71b5c, type: 3}
+  m_Name: Brush_Patch
+  m_EditorClassIdentifier: ChasseGalerie.ProceduralTerrain::ChasseGalerie.ProceduralTerrain.TerrainPointDefinition
+  type: 5
+  mesh: {fileID: 4300000, guid: 6f4eb1287f791e543baed2f9e94f5f8b, type: 2}
+  material: {fileID: 2100000, guid: 716d9592127e506499bd84fd43cdca85, type: 2}
+  lodMeshes: []
+  lodDistances: []
+  materials:
+  - {fileID: 2100000, guid: 716d9592127e506499bd84fd43cdca85, type: 2}
+  lod1Materials: []
+  lod2Materials: []
+  species: 0
+  minHeight: 1.4
+  maxHeight: 3
+  spawnWeight: 1
+  randomSpawn: 1
+  villageRole: 0
+  useImpostor: 0
+  groundSink: 0.12
+  maxRenderDistance: 0
+  viewerClearRadius: 28
+  distanceFalloffStart: 120
+  distanceFalloffEnd: 420
+  distanceFalloffMin: 0.2
+  castsShadows: 0
+  lightAttachments: []
+  impostorTexture: {fileID: 0}
+  impostorEmissionTexture: {fileID: 0}
+  impostorNormalTexture: {fileID: 0}
+  impostorSize: {x: 1.5465122, y: 1.5465122}

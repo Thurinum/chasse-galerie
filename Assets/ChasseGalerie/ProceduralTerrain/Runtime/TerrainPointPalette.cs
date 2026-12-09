@@ -42,6 +42,10 @@ namespace ChasseGalerie.ProceduralTerrain
                     return new TerrainPointTypeRule(type, 0.02f, 400f, 3f, 14f, 20);
                 case TerrainPointType.Obstacle:
                     return new TerrainPointTypeRule(type, 0.0015f, 0f, 1f, 0f, 0);
+                case TerrainPointType.Grass:
+                    return new TerrainPointTypeRule(type, 0f, 0f, 1f, 0f, 0);
+                case TerrainPointType.Brush:
+                    return new TerrainPointTypeRule(type, 0f, 0f, 1f, 0f, 0);
                 default:
                     return new TerrainPointTypeRule(type, 0f, 0f, 1f, 0f, 0);
             }

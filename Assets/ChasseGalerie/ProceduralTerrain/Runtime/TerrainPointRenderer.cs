@@ -94,6 +94,39 @@ namespace ChasseGalerie.ProceduralTerrain
 
                         var batch = GetBatch(definition);
                         var pointDistanceSq = (point.Position - cameraPosition).sqrMagnitude;
+                        var maxDistance = definition.MaxRenderDistance;
+                        if (maxDistance > 0f && pointDistanceSq > maxDistance * maxDistance)
+                            continue;
+
+                        var viewerClear = definition.ViewerClearRadius;
+                        if (viewerClear > 0f)
+                        {
+                            var clearX = point.Position.x - cameraPosition.x;
+                            var clearZ = point.Position.z - cameraPosition.z;
+                            if (clearX * clearX + clearZ * clearZ < viewerClear * viewerClear)
+                                continue;
+                        }
+
+                        if (definition.DistanceFalloffEnd > definition.DistanceFalloffStart &&
+                            pointDistanceSq > definition.DistanceFalloffStart * definition.DistanceFalloffStart)
+                        {
+                            var distance = Mathf.Sqrt(pointDistanceSq);
+                            var falloff = Mathf.InverseLerp(
+                                definition.DistanceFalloffStart,
+                                definition.DistanceFalloffEnd,
+                                distance);
+                            var keep = Mathf.Lerp(1f, definition.DistanceFalloffMin, falloff);
+                            if (keep < 1f)
+                            {
+                                var hash = DeterministicRandom.Hash(
+                                    Mathf.RoundToInt(point.Position.x * 8f),
+                                    Mathf.RoundToInt(point.Position.z * 8f),
+                                    0x51ED2701u);
+                                if ((hash & 0xFFFFu) * (1f / 65535f) > keep)
+                                    continue;
+                            }
+                        }
+
                         var useImpostor = useTileImpostors && definition.UseImpostor;
                         var lod = 0;
 
@@ -188,7 +221,7 @@ namespace ChasseGalerie.ProceduralTerrain
                     {
                         camera = camera,
                         worldBounds = batch.LodBounds[lod],
-                        shadowCastingMode = ShadowCastingMode.On,
+                        shadowCastingMode = definition.CastsShadows ? ShadowCastingMode.On : ShadowCastingMode.Off,
                         receiveShadows = true,
                         layer = _layer
                     };

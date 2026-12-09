@@ -101,6 +101,22 @@ namespace ChasseGalerie.ProceduralTerrain
         [Min(0)] [Tooltip("Fallback point radius in tiles when horizon fog is not driving the draw distance.")] public int pointGenerationRadius = 6;
         [Min(1)] public int maxPointGenerationsPerFrame = 2;
 
+        [Header("Ground Cover")]
+        [Range(0, 800)] [Tooltip("Candidate grass clumps scattered per tile, before patch, slope and forest masks.")]
+        public int grassPerTile = 400;
+        [Min(4f)] [Tooltip("Approximate size of a grass patch in metres.")]
+        public float grassPatchScale = 30f;
+        [Range(0.2f, 0.9f)] [Tooltip("Perlin threshold for grass patches. Higher values keep grass in fewer, denser patches.")]
+        public float grassPatchCoverage = 0.55f;
+
+        [Header("Brush Patches")]
+        [Range(0, 800)] [Tooltip("Candidate brush clumps scattered per tile, before patch, slope and forest masks.")]
+        public int brushPerTile = 240;
+        [Min(8f)] [Tooltip("Approximate size of a brush patch in metres.")]
+        public float brushPatchScale = 120f;
+        [Range(0.1f, 0.85f)] [Tooltip("Perlin threshold for brush islands. Higher values keep brush in fewer, denser islands.")]
+        public float brushPatchCoverage = 0.5f;
+
         [Header("Point Lights")]
         [Range(0, 64)] public int maxPointLights = 32;
         public float pointLightDistance = 120f;
@@ -324,7 +340,13 @@ namespace ChasseGalerie.ProceduralTerrain
                 buildingClearancePadding,
                 _villageGenerator,
                 _authoredRegistry,
-                maxVillageBuildingsPerTile);
+                maxVillageBuildingsPerTile,
+                grassPerTile,
+                1f / Mathf.Max(4f, grassPatchScale),
+                grassPatchCoverage,
+                brushPerTile,
+                1f / Mathf.Max(8f, brushPatchScale),
+                brushPatchCoverage);
 
             var impostorShader = Resources.Load<Shader>("TerrainImpostor");
 
@@ -836,7 +858,7 @@ namespace ChasseGalerie.ProceduralTerrain
                     layer,
                     camera,
                     0,
-                    chunk.HasRoads ? chunk.RoadProperties : null,
+                    chunk.RoadProperties,
                     chunk.CastsShadows ? ShadowCastingMode.On : ShadowCastingMode.Off,
                     true,
                     null,

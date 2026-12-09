@@ -10,7 +10,9 @@ namespace ChasseGalerie.ProceduralTerrain
             TerrainPointType.Tree,
             TerrainPointType.Rock,
             TerrainPointType.Building,
-            TerrainPointType.Obstacle
+            TerrainPointType.Obstacle,
+            TerrainPointType.Grass,
+            TerrainPointType.Brush
         };
 
         readonly TerrainPointPalette _palette;
@@ -19,6 +21,12 @@ namespace ChasseGalerie.ProceduralTerrain
         readonly TerrainAuthoredLocationRegistry _authoredLocations;
         readonly int _maxVillageBuildingsPerTile;
         readonly int _pointsPerTile;
+        readonly int _grassPointsPerTile;
+        readonly float _grassPatchFrequency;
+        readonly float _grassPatchThreshold;
+        readonly int _brushPointsPerTile;
+        readonly float _brushPatchFrequency;
+        readonly float _brushPatchThreshold;
         readonly float _tileSize;
         readonly int _seed;
         readonly bool _clearTreesAroundBuildings;
@@ -48,7 +56,13 @@ namespace ChasseGalerie.ProceduralTerrain
             float buildingClearancePadding,
             TerrainVillageGenerator villages,
             TerrainAuthoredLocationRegistry authoredLocations,
-            int maxVillageBuildingsPerTile)
+            int maxVillageBuildingsPerTile,
+            int grassPointsPerTile,
+            float grassPatchFrequency,
+            float grassPatchThreshold,
+            int brushPointsPerTile,
+            float brushPatchFrequency,
+            float brushPatchThreshold)
         {
             _palette = palette;
             _forest = forest;
@@ -56,6 +70,12 @@ namespace ChasseGalerie.ProceduralTerrain
             _authoredLocations = authoredLocations;
             _maxVillageBuildingsPerTile = Mathf.Max(0, maxVillageBuildingsPerTile);
             _pointsPerTile = Mathf.Max(0, pointsPerTile);
+            _grassPointsPerTile = Mathf.Max(0, grassPointsPerTile);
+            _grassPatchFrequency = Mathf.Max(0.0001f, grassPatchFrequency);
+            _grassPatchThreshold = Mathf.Clamp01(grassPatchThreshold);
+            _brushPointsPerTile = Mathf.Max(0, brushPointsPerTile);
+            _brushPatchFrequency = Mathf.Max(0.0001f, brushPatchFrequency);
+            _brushPatchThreshold = Mathf.Clamp01(brushPatchThreshold);
             _tileSize = tileSize;
             _seed = seed;
             _clearTreesAroundBuildings = clearTreesAroundBuildings;
@@ -115,6 +135,15 @@ namespace ChasseGalerie.ProceduralTerrain
 
             if (_pointsPerTile > 0)
                 GenerateScatterPoints(points, coordinate, origin, heightMap, skirtDepth);
+
+            var coverStart = points.Count;
+            if (_grassPointsPerTile > 0)
+                GenerateGrassPoints(points, coordinate, origin, heightMap, skirtDepth);
+
+            if (_brushPointsPerTile > 0)
+                GenerateBrushPoints(points, coordinate, origin, heightMap, skirtDepth);
+
+            RemoveCoverNearTrees(points, coverStart);
 
             CollectAuthoredLocations(coordinate);
             RemovePointsInAuthoredAreas(points);
@@ -234,6 +263,136 @@ namespace ChasseGalerie.ProceduralTerrain
             }
         }
 
+        void GenerateGrassPoints(
+            List<TerrainPoint> points,
+            Vector2Int coordinate,
+            Vector3 origin,
+            TerrainHeightMap heightMap,
+            float skirtDepth)
+        {
+            var random = new DeterministicRandom(
+                DeterministicRandom.Hash(coordinate.x, coordinate.y, (uint)_seed ^ 0x51ED2701u));
+
+            for (var i = 0; i < _grassPointsPerTile; i++)
+            {
+                var localX = random.Range(_pointMargin, _tileSize - _pointMargin);
+                var localZ = random.Range(_pointMargin, _tileSize - _pointMargin);
+                var worldX = origin.x + localX;
+                var worldZ = origin.z + localZ;
+
+                var patch = Mathf.PerlinNoise(
+                    worldX * _grassPatchFrequency + 17.31f,
+                    worldZ * _grassPatchFrequency + 41.77f);
+                if (patch < _grassPatchThreshold)
+                    continue;
+
+                var normal = heightMap.SampleLocalNormal(localX, localZ);
+                if (normal.y < 0.86f)
+                    continue;
+
+                if (_forest != null && _forest.Sample(worldX, worldZ, out var forest) && forest.Density > 0.02f)
+                    continue;
+
+                if (!TryGetDefinition(TerrainPointType.Grass, ref random, out var definition))
+                    return;
+
+                var targetHeight = definition.PickHeight(random);
+                var scale = definition.GetScale(targetHeight);
+                var height = heightMap.SampleLocalHeight(localX, localZ) - skirtDepth * 0.02f;
+                var position = origin + new Vector3(
+                    localX,
+                    height + definition.GroundOffset * scale.y - definition.GroundSink * targetHeight,
+                    localZ);
+
+                points.Add(new TerrainPoint(
+                    definition,
+                    position,
+                    Quaternion.Euler(0f, random.Range(0f, 360f), 0f),
+                    scale));
+            }
+        }
+
+        void GenerateBrushPoints(
+            List<TerrainPoint> points,
+            Vector2Int coordinate,
+            Vector3 origin,
+            TerrainHeightMap heightMap,
+            float skirtDepth)
+        {
+            var random = new DeterministicRandom(
+                DeterministicRandom.Hash(coordinate.x, coordinate.y, (uint)_seed ^ 0x2F1B7C3Du));
+
+            for (var i = 0; i < _brushPointsPerTile; i++)
+            {
+                var localX = random.Range(_pointMargin, _tileSize - _pointMargin);
+                var localZ = random.Range(_pointMargin, _tileSize - _pointMargin);
+                var worldX = origin.x + localX;
+                var worldZ = origin.z + localZ;
+
+                var patchA = Mathf.PerlinNoise(
+                    worldX * _brushPatchFrequency + 3.71f,
+                    worldZ * _brushPatchFrequency + 9.13f);
+                var patchB = Mathf.PerlinNoise(
+                    worldX * _brushPatchFrequency * 3.37f + 51.7f,
+                    worldZ * _brushPatchFrequency * 3.37f + 27.3f);
+                var patch = patchA * 0.7f + patchB * 0.3f;
+                if (patch < _brushPatchThreshold)
+                    continue;
+
+                var normal = heightMap.SampleLocalNormal(localX, localZ);
+                if (normal.y < 0.8f)
+                    continue;
+
+                if (_forest != null && _forest.Sample(worldX, worldZ, out var forest) && forest.Density > 0.02f)
+                    continue;
+
+                if (!TryGetDefinition(TerrainPointType.Brush, ref random, out var definition))
+                    return;
+
+                var targetHeight = definition.PickHeight(random);
+                var scale = definition.GetScale(targetHeight);
+                var height = heightMap.SampleLocalHeight(localX, localZ) - skirtDepth * 0.02f;
+                var position = origin + new Vector3(
+                    localX,
+                    height + definition.GroundOffset * scale.y - definition.GroundSink * targetHeight,
+                    localZ);
+
+                points.Add(new TerrainPoint(
+                    definition,
+                    position,
+                    Quaternion.Euler(0f, random.Range(0f, 360f), 0f),
+                    scale));
+            }
+        }
+
+        void RemoveCoverNearTrees(List<TerrainPoint> points, int coverStart)
+        {
+            if (coverStart >= points.Count)
+                return;
+
+            const float clearance = 3.5f;
+            var clearanceSq = clearance * clearance;
+
+            for (var i = points.Count - 1; i >= coverStart; i--)
+            {
+                var position = points[i].Position;
+                for (var t = 0; t < coverStart; t++)
+                {
+                    if (points[t].Definition.Type != TerrainPointType.Tree)
+                        continue;
+
+                    var tree = points[t].Position;
+                    var dx = position.x - tree.x;
+                    var dz = position.z - tree.z;
+                    if (dx * dx + dz * dz >= clearanceSq)
+                        continue;
+
+                    points.RemoveAt(i);
+                    break;
+                }
+            }
+        }
+
         void AppendVillagePoints(List<TerrainPoint> points, Vector3 origin, TerrainHeightMap heightMap, float skirtDepth)
         {
             if (_villages == null)
@@ -271,9 +430,10 @@ namespace ChasseGalerie.ProceduralTerrain
                         continue;
 
                     var height = heightMap.SampleLocalHeight(localX, localZ) - skirtDepth * 0.02f;
+                    var sink = plot.Definition.GroundSink * plot.Scale.y * plot.Definition.MeshHeight;
                     var position = origin + new Vector3(
                         localX,
-                        height + plot.Definition.GroundOffset * plot.Scale.y,
+                        height + plot.Definition.GroundOffset * plot.Scale.y - sink,
                         localZ);
 
                     points.Add(new TerrainPoint(
@@ -341,7 +501,13 @@ namespace ChasseGalerie.ProceduralTerrain
                     return Types[i];
             }
 
-            return Types[Types.Length - 1];
+            for (var i = _weights.Length - 1; i >= 0; i--)
+            {
+                if (_weights[i] > 0f)
+                    return Types[i];
+            }
+
+            return TerrainPointType.Tree;
         }
 
         bool TryPlacePoint(
@@ -424,7 +590,10 @@ namespace ChasseGalerie.ProceduralTerrain
                 : definition.PickHeight(random);
             var scale = definition.GetScale(targetHeight);
 
-            var position = origin + new Vector3(localX, height + definition.GroundOffset * scale.y, localZ);
+            var position = origin + new Vector3(
+                localX,
+                height + definition.GroundOffset * scale.y - definition.GroundSink * targetHeight,
+                localZ);
             point = new TerrainPoint(definition, position, rotation, scale);
             return true;
         }
@@ -437,6 +606,10 @@ namespace ChasseGalerie.ProceduralTerrain
                     return normalY >= 0.9f;
                 case TerrainPointType.Tree:
                     return normalY >= 0.72f;
+                case TerrainPointType.Grass:
+                    return normalY >= 0.86f;
+                case TerrainPointType.Brush:
+                    return normalY >= 0.8f;
                 case TerrainPointType.Obstacle:
                     return normalY >= 0.5f;
                 default:

@@ -12,6 +12,7 @@ namespace ChasseGalerie.ProceduralTerrain
         static readonly int[] RoadSegmentIds = CreateRoadIds("_RoadSeg");
         static readonly int[] RoadWidthIds = CreateRoadIds("_RoadWidth");
         static readonly int RoadCountId = Shader.PropertyToID("_RoadCount");
+        static readonly int TintId = Shader.PropertyToID("_Tint");
 
         public readonly Vector2Int Coordinate;
         public readonly List<TerrainTile> Tiles = new List<TerrainTile>();
@@ -41,6 +42,9 @@ namespace ChasseGalerie.ProceduralTerrain
             Bounds = new Bounds(
                 _origin + new Vector3(span * 0.5f, 0f, span * 0.5f),
                 new Vector3(span, 1f, span));
+
+            RoadProperties = new MaterialPropertyBlock();
+            ApplyTint();
         }
 
         public Matrix4x4 Matrix => _matrix;
@@ -67,6 +71,7 @@ namespace ChasseGalerie.ProceduralTerrain
                 RoadProperties = new MaterialPropertyBlock();
 
             RoadProperties.Clear();
+            ApplyTint();
             var count = Mathf.Min(roads.Length, MaxRoadsPerChunk);
             for (var i = 0; i < MaxRoadsPerChunk; i++)
             {
@@ -85,6 +90,20 @@ namespace ChasseGalerie.ProceduralTerrain
 
             RoadProperties.SetFloat(RoadCountId, count);
             HasRoads = true;
+        }
+
+        void ApplyTint()
+        {
+            var hash = DeterministicRandom.Hash(Coordinate.x, Coordinate.y, 0x2C1B3C6Du);
+            var warm = ((hash & 0xFFu) / 255f) * 2f - 1f;
+            var green = (((hash >> 8) & 0xFFu) / 255f) * 2f - 1f;
+            var value = (((hash >> 16) & 0xFFu) / 255f) * 2f - 1f;
+            var tint = new Color(
+                1f + warm * 0.055f + value * 0.02f,
+                1f + green * 0.035f + value * 0.02f,
+                1f - warm * 0.05f + value * 0.02f,
+                1f);
+            RoadProperties.SetVector(TintId, tint);
         }
 
         public void Add(TerrainTile tile)

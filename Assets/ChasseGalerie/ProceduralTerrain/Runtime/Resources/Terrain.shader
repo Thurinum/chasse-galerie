@@ -33,10 +33,26 @@ Shader "ChasseGalerie/Procedural/Terrain"
         _NoiseSmoothness ("Noise Blend", Range(0.001, 0.5)) = 0.12
         _VariationStrength ("Variation Strength", Range(0, 1)) = 0.8
 
+        [Header(Ground Cover)]
+        _CoverTex ("Cover Litter", 2D) = "black" {}
+        _CoverTiling ("Cover World Tiling", Vector) = (0.12, 0.12, 0, 0)
+        _CoverColor ("Cover Tint", Color) = (0.62, 0.55, 0.4, 1)
+        _CoverStrength ("Cover Strength", Range(0, 1)) = 0.7
+        _CoverPatchTiling ("Cover Patch Tiling", Vector) = (0.018, 0.018, 0, 0)
+        _CoverPatchThreshold ("Cover Patch Threshold", Range(0, 1)) = 0.52
+        _CoverPatchSoftness ("Cover Patch Softness", Range(0.01, 0.5)) = 0.18
+
         [Header(Normals)]
         [Normal] _NormalMap ("Terrain Normal Map", 2D) = "bump" {}
         _NormalTiling ("Normal Tiling (XY) Offset (ZW)", Vector) = (16, 16, 0, 0)
         _NormalStrength ("Normal Strength", Range(0, 2)) = 0.7
+
+        [Header(Snow Dunes)]
+        [Normal] _DuneTex ("Dune Normal Map", 2D) = "bump" {}
+        _DuneTiling ("Dune Tiling (XY) Offset (ZW)", Vector) = (0.028, 0.055, 0, 0)
+        _DuneStrength ("Dune Strength", Range(0, 4)) = 1.5
+        _DuneTiling2 ("Dune Detail Tiling (XY) Offset (ZW)", Vector) = (0.085, 0.15, 0, 0)
+        _DuneStrength2 ("Dune Detail Strength", Range(0, 4)) = 0.6
 
         [Header(Blend Ranges)]
         _SlopeStart ("Slope Start", Range(0, 1)) = 0.12
@@ -179,6 +195,29 @@ Shader "ChasseGalerie/Procedural/Terrain"
                 roughness = lerp(roughness, _VariationRoughness, variationWeight);
                 normalIntensity = lerp(normalIntensity, _VariationNormalIntensity, variationWeight);
 
+                float2 coverUv = input.positionWS.xz * _CoverTiling.xy;
+                float2 coverUvB = float2(
+                    coverUv.x * 0.31f - coverUv.y * 0.95f,
+                    coverUv.x * 0.95f + coverUv.y * 0.31f) * 1.37f;
+                half4 coverA = SAMPLE_TEXTURE2D(_CoverTex, sampler_CoverTex, coverUv);
+                half4 coverB = SAMPLE_TEXTURE2D(_CoverTex, sampler_CoverTex, coverUvB);
+                half coverAlpha = max(coverA.a, coverB.a * 0.85f);
+                half3 coverRgb = lerp(coverA.rgb, coverB.rgb, 0.35f);
+
+                float2 coverPatchUv = input.positionWS.xz * _CoverPatchTiling.xy;
+                float coverPatchA = SAMPLE_TEXTURE2D(_NoiseTex, sampler_NoiseTex, coverPatchUv).r;
+                float coverPatchB = SAMPLE_TEXTURE2D(_NoiseTex, sampler_NoiseTex, coverPatchUv * 3.17f + 0.37f).r;
+                float coverPatch = saturate(coverPatchA * 0.65f + coverPatchB * 0.35f);
+                float coverMask = smoothstep(
+                    _CoverPatchThreshold - _CoverPatchSoftness,
+                    _CoverPatchThreshold + _CoverPatchSoftness,
+                    coverPatch);
+                float coverFlat = 1.0 - smoothstep(0.18, 0.45, 1.0 - normalWS.y);
+                float coverWeight = saturate(coverAlpha * 1.8f + 0.22f) * coverMask * coverFlat * _CoverStrength;
+
+                albedo = lerp(albedo, coverRgb * _CoverColor.rgb, coverWeight);
+                roughness = lerp(roughness, 0.97f, coverWeight);
+
                 albedo = lerp(albedo, slopeSample.rgb, slopeWeight);
                 roughness = lerp(roughness, _SlopeRoughness, slopeWeight);
                 normalIntensity = lerp(normalIntensity, _SlopeNormalIntensity, slopeWeight);
@@ -220,6 +259,17 @@ Shader "ChasseGalerie/Procedural/Terrain"
                     SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, normalUv),
                     _NormalStrength * normalIntensity);
                 half3 finalNormalWS = NormalizeNormalPerPixel(TransformTangentToWorld(normalTS, tangentToWorld));
+
+                half2 duneA = UnpackNormalScale(
+                    SAMPLE_TEXTURE2D(_DuneTex, sampler_DuneTex, input.positionWS.xz * _DuneTiling.xy + _DuneTiling.zw),
+                    1.0h).xy;
+                half2 duneB = UnpackNormalScale(
+                    SAMPLE_TEXTURE2D(_DuneTex, sampler_DuneTex, input.positionWS.xz * _DuneTiling2.xy + _DuneTiling2.zw),
+                    1.0h).xy;
+                finalNormalWS = NormalizeNormalPerPixel(finalNormalWS + half3(
+                    duneA.x * _DuneStrength + duneB.x * _DuneStrength2,
+                    0.0h,
+                    duneA.y * _DuneStrength + duneB.y * _DuneStrength2));
 
                 InputData inputData = (InputData)0;
                 inputData.positionWS = input.positionWS;

@@ -7,6 +7,8 @@ TEXTURE2D(_HighTex); SAMPLER(sampler_HighTex);
 TEXTURE2D(_VariationTex); SAMPLER(sampler_VariationTex);
 TEXTURE2D(_NoiseTex); SAMPLER(sampler_NoiseTex);
 TEXTURE2D(_NormalMap); SAMPLER(sampler_NormalMap);
+TEXTURE2D(_CoverTex); SAMPLER(sampler_CoverTex);
+TEXTURE2D(_DuneTex); SAMPLER(sampler_DuneTex);
 
 CBUFFER_START(UnityPerMaterial)
     float4 _MainTiling;
@@ -27,11 +29,21 @@ CBUFFER_START(UnityPerMaterial)
     float _VariationStrength;
     float4 _NormalTiling;
     float _NormalStrength;
+    float4 _DuneTiling;
+    float _DuneStrength;
+    float4 _DuneTiling2;
+    float _DuneStrength2;
     float _SlopeStart;
     float _SlopeEnd;
     float _HighStart;
     float _HighEnd;
     float4 _Tint;
+    float4 _CoverTiling;
+    float4 _CoverPatchTiling;
+    float _CoverStrength;
+    float _CoverPatchThreshold;
+    float _CoverPatchSoftness;
+    float4 _CoverColor;
     float _RoadCount;
     float _RoadStrength;
     float _RoadEdgeSoftness;
