@@ -55,7 +55,10 @@ namespace ChasseGalerie.Gameplay
         [Tooltip("Drift speed of the motes toward the destination, in metres per second.")]
         [Min(0f)] public float TrailSpeed = 16f;
 
-        public Color TrailColor = new Color(1f, 0.8f, 0.45f);
+        public Color TrailColor = new Color(0.4f, 0.9f, 1f, 0.45f);
+
+        [Tooltip("Secondary colour of the motes, alternating with the primary one.")]
+        public Color TrailColorAlt = new Color(0.72f, 0.45f, 1f, 0.45f);
 
         [Header("Landing")]
         [Tooltip("Fastest descent the canoe is eased down at inside the goal volume, in metres per second.")]

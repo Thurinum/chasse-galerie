@@ -101,7 +101,8 @@ namespace ChasseGalerie.Gameplay
             _phase = Mathf.Repeat(_phase + Time.deltaTime * speed, 1f);
 
             var time = Time.time;
-            var color = _config.TrailColor;
+            var colorA = _config.TrailColor;
+            var colorB = _config.TrailColorAlt;
             var count = _buffer.Length;
 
             for (var i = 0; i < count; i++)
@@ -114,6 +115,7 @@ namespace ChasseGalerie.Gameplay
 
                 var fade = Mathf.Clamp01(t / 0.12f) * Mathf.Clamp01((1f - t) / 0.32f);
                 var size = _config.TrailMoteSize * (0.45f + 0.55f * Mathf.Sin(t * Mathf.PI));
+                var color = i % 2 == 0 ? colorA : colorB;
 
                 var particle = _buffer[i];
                 particle.position = position;
