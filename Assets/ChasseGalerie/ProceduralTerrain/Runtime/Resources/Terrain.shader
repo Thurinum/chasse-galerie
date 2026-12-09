@@ -103,6 +103,7 @@ Shader "ChasseGalerie/Procedural/Terrain"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Assets/ChasseGalerie/Rendering/Runtime/Resources/GradientFog.hlsl"
             #include "Assets/ChasseGalerie/Rendering/Runtime/Resources/CloudShadows.hlsl"
+            #include "Assets/ChasseGalerie/Rendering/Runtime/Resources/FakeLights.hlsl"
             #include "TerrainInput.hlsl"
 
             float4 _TerrainHeightRange;
@@ -296,6 +297,36 @@ Shader "ChasseGalerie/Procedural/Terrain"
 
                 half4 color = UniversalFragmentPBR(inputData, surfaceData);
                 color.rgb *= CloudShadowAttenuation(input.positionWS);
+                half3 fakeLights = 0.0h;
+                if (_LightPoolCount > 0.5)
+                {
+                    [loop]
+                    for (int lightIndex = 0; lightIndex < 32; lightIndex++)
+                    {
+                        if (lightIndex >= (int)_LightPoolCount)
+                            break;
+
+                        float4 lightPositionRadius = _LightPoolPositionRadius[lightIndex];
+                        float3 lightDelta = input.positionWS - lightPositionRadius.xyz;
+                        float lightDistance = length(lightDelta);
+                        float lightT = saturate(1.0 - lightDistance / max(lightPositionRadius.w, 0.001));
+                        half lightFalloff = lightT * lightT * (3.0h - 2.0h * lightT);
+
+                        float2 lightDirection = _LightPoolDirection[lightIndex].xy;
+                        float lightDirectionSq = dot(lightDirection, lightDirection);
+                        if (lightDirectionSq > 0.25)
+                        {
+                            float2 lightFlat = lightDelta.xz;
+                            float lightFlatDistance = length(lightFlat);
+                            float lightFacing = dot(lightFlat / max(lightFlatDistance, 0.001), lightDirection * rsqrt(lightDirectionSq));
+                            lightFalloff *= smoothstep(-0.25, 0.4, lightFacing);
+                        }
+
+                        fakeLights += _LightPoolColor[lightIndex].rgb * lightFalloff;
+                    }
+                }
+
+                color.rgb += fakeLights * saturate(_TerrainNightFactor);
                 float viewDepth = -TransformWorldToView(input.positionWS).z;
                 color.rgb = ApplyGradientFogDistance(color.rgb, input.positionWS, inputData.viewDirectionWS, viewDepth);
                 color.a = 1;

@@ -66,6 +66,10 @@ CBUFFER_START(UnityPerMaterial)
     float4 _RoadWidth6;
     float4 _RoadSeg7;
     float4 _RoadWidth7;
+    float _LightPoolCount;
+    float4 _LightPoolPositionRadius[32];
+    float4 _LightPoolColor[32];
+    float4 _LightPoolDirection[32];
 CBUFFER_END
 
 #endif

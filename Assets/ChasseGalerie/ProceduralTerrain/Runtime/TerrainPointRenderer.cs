@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -6,6 +7,8 @@ namespace ChasseGalerie.ProceduralTerrain
 {
     public sealed class TerrainPointRenderer
     {
+        public const int MaxFakeLights = 32;
+
         sealed class DefinitionBatch
         {
             public TerrainPointDefinition Definition;
@@ -20,25 +23,36 @@ namespace ChasseGalerie.ProceduralTerrain
             public bool HasImpostor;
         }
 
+        static readonly int FakeLightCountId = Shader.PropertyToID("_FakeLightCount");
+        static readonly int FakeLightPositionRadiusId = Shader.PropertyToID("_FakeLightPositionRadius");
+        static readonly int FakeLightColorId = Shader.PropertyToID("_FakeLightColor");
+        static readonly int FakeLightDirectionId = Shader.PropertyToID("_FakeLightDirection");
+
         readonly Dictionary<TerrainPointDefinition, DefinitionBatch> _batches =
             new Dictionary<TerrainPointDefinition, DefinitionBatch>();
 
         readonly Shader _impostorShader;
         readonly int _layer;
         readonly List<DefinitionBatch> _batchList = new List<DefinitionBatch>();
-        readonly List<TerrainPoint> _litPoints = new List<TerrainPoint>();
-        readonly TerrainPointLightPool _lightPool;
-        readonly float _pointLightDistanceSq;
+        readonly List<TerrainLightPool> _fakeLights = new List<TerrainLightPool>();
+        readonly Vector4[] _fakeLightPositionRadius = new Vector4[MaxFakeLights];
+        readonly Vector4[] _fakeLightColor = new Vector4[MaxFakeLights];
+        readonly Vector4[] _fakeLightDirection = new Vector4[MaxFakeLights];
+        readonly Comparison<TerrainLightPool> _distanceComparison;
+        readonly float _lightDistanceSq;
+        Vector3 _sortCameraPosition;
         Mesh _impostorQuad;
 
-        public TerrainPointRenderer(Shader impostorShader, int layer, int maxPointLights, float pointLightDistance)
+        public TerrainPointRenderer(Shader impostorShader, int layer, float lightDistance)
         {
             _impostorShader = impostorShader;
             _layer = layer;
             _impostorQuad = CreateImpostorQuad();
-            _lightPool = new TerrainPointLightPool(maxPointLights);
-            _pointLightDistanceSq = pointLightDistance * pointLightDistance;
+            _lightDistanceSq = lightDistance * lightDistance;
+            _distanceComparison = CompareByDistance;
         }
+
+        public IReadOnlyList<TerrainLightPool> LightPools => _fakeLights;
 
         public void Render(
             Camera camera,
@@ -47,16 +61,13 @@ namespace ChasseGalerie.ProceduralTerrain
             float meshRenderDistance,
             bool ignoreCulling = false)
         {
-            _litPoints.Clear();
-
             if (camera == null)
             {
-                _lightPool.Begin();
-                _lightPool.End();
                 return;
             }
 
             ClearBatches();
+            _fakeLights.Clear();
             var distanceSq = meshRenderDistance * meshRenderDistance;
             var cameraPosition = camera.transform.position;
 
@@ -185,16 +196,15 @@ namespace ChasseGalerie.ProceduralTerrain
                         }
 
                         if (definition.LightAttachments.Count > 0 &&
-                            pointDistanceSq <= _pointLightDistanceSq)
+                            pointDistanceSq <= _lightDistanceSq)
                         {
-                            _litPoints.Add(point);
+                            AddFakeLights(point, definition);
                         }
                     }
                 }
             }
 
-            if (!ignoreCulling)
-                UpdatePointLights(cameraPosition);
+            UploadFakeLights(cameraPosition);
 
             for (var i = 0; i < _batchList.Count; i++)
                 DrawBatch(camera, _batchList[i]);
@@ -265,29 +275,98 @@ namespace ChasseGalerie.ProceduralTerrain
             }
         }
 
-        void UpdatePointLights(Vector3 cameraPosition)
+        void AddFakeLights(in TerrainPoint point, TerrainPointDefinition definition)
         {
-            _lightPool.Begin();
+            var attachments = definition.LightAttachments;
+            var horizontalScale = Mathf.Max(Mathf.Abs(point.Scale.x), Mathf.Abs(point.Scale.z));
+            var isBuilding = definition.Type == TerrainPointType.Building;
 
-            if (_litPoints.Count > 1)
+            for (var i = 0; i < attachments.Count; i++)
             {
-                _litPoints.Sort((a, b) =>
+                var attachment = attachments[i];
+                if (attachment.intensity <= 0f || attachment.range <= 0f)
+                    continue;
+
+                var worldPosition = point.Position + point.Rotation * Vector3.Scale(attachment.localPosition, point.Scale);
+                var radius = attachment.range * Mathf.Max(0.001f, horizontalScale) * 0.35f;
+                var color = attachment.color * (attachment.intensity * 0.08f);
+                var direction = isBuilding
+                    ? ResolveLightDirection(point, definition, attachment)
+                    : Vector2.zero;
+
+                _fakeLights.Add(new TerrainLightPool(worldPosition, radius, color, direction));
+            }
+        }
+
+        void UploadFakeLights(Vector3 cameraPosition)
+        {
+            _sortCameraPosition = cameraPosition;
+            if (_fakeLights.Count > 1)
+                _fakeLights.Sort(_distanceComparison);
+
+            var count = Mathf.Min(_fakeLights.Count, MaxFakeLights);
+            for (var i = 0; i < MaxFakeLights; i++)
+            {
+                if (i < count)
                 {
-                    var aDistance = (a.Position - cameraPosition).sqrMagnitude;
-                    var bDistance = (b.Position - cameraPosition).sqrMagnitude;
-                    return aDistance.CompareTo(bDistance);
-                });
+                    var light = _fakeLights[i];
+                    _fakeLightPositionRadius[i] = new Vector4(
+                        light.Position.x,
+                        light.Position.y,
+                        light.Position.z,
+                        light.Radius);
+                    _fakeLightColor[i] = new Vector4(
+                        light.Color.r,
+                        light.Color.g,
+                        light.Color.b,
+                        light.Color.a);
+                    _fakeLightDirection[i] = new Vector4(
+                        light.Direction.x,
+                        0f,
+                        light.Direction.y,
+                        0f);
+                }
+                else
+                {
+                    _fakeLightPositionRadius[i] = Vector4.zero;
+                    _fakeLightColor[i] = Vector4.zero;
+                    _fakeLightDirection[i] = Vector4.zero;
+                }
             }
 
-            for (var i = 0; i < _litPoints.Count; i++)
-            {
-                var point = _litPoints[i];
-                var attachments = point.Definition.LightAttachments;
-                for (var attachmentIndex = 0; attachmentIndex < attachments.Count; attachmentIndex++)
-                    _lightPool.Add(point, attachments[attachmentIndex]);
-            }
+            Shader.SetGlobalFloat(FakeLightCountId, count);
+            Shader.SetGlobalVectorArray(FakeLightPositionRadiusId, _fakeLightPositionRadius);
+            Shader.SetGlobalVectorArray(FakeLightColorId, _fakeLightColor);
+            Shader.SetGlobalVectorArray(FakeLightDirectionId, _fakeLightDirection);
+        }
 
-            _lightPool.End();
+        int CompareByDistance(TerrainLightPool a, TerrainLightPool b)
+        {
+            var aDistance = (a.Position - _sortCameraPosition).sqrMagnitude;
+            var bDistance = (b.Position - _sortCameraPosition).sqrMagnitude;
+            return aDistance.CompareTo(bDistance);
+        }
+
+        static Vector2 ResolveLightDirection(
+            in TerrainPoint point,
+            TerrainPointDefinition definition,
+            in TerrainPointLightAttachment attachment)
+        {
+            var mesh = definition.BaseMesh;
+            if (mesh == null)
+                return Vector2.zero;
+
+            var local = attachment.localPosition;
+            var extents = mesh.bounds.extents;
+            var sideX = extents.x > 0.001f ? Mathf.Abs(local.x) / extents.x : 0f;
+            var sideZ = extents.z > 0.001f ? Mathf.Abs(local.z) / extents.z : 0f;
+            var normal = sideX > sideZ
+                ? new Vector3(local.x < 0f ? -1f : 1f, 0f, 0f)
+                : new Vector3(0f, 0f, local.z < 0f ? -1f : 1f);
+
+            var world = point.Rotation * normal;
+            var flat = new Vector2(world.x, world.z);
+            return flat.sqrMagnitude > 0.0001f ? flat.normalized : Vector2.zero;
         }
 
         DefinitionBatch GetBatch(TerrainPointDefinition definition)
@@ -467,20 +546,20 @@ namespace ChasseGalerie.ProceduralTerrain
                 _impostorQuad = null;
             }
 
-            _lightPool?.Dispose();
+            Shader.SetGlobalFloat(FakeLightCountId, 0f);
             _batches.Clear();
             _batchList.Clear();
         }
 
-        static void DestroyObject(Object obj)
+        static void DestroyObject(UnityEngine.Object obj)
         {
             if (obj == null)
                 return;
 
             if (Application.isPlaying)
-                Object.Destroy(obj);
+                UnityEngine.Object.Destroy(obj);
             else
-                Object.DestroyImmediate(obj);
+                UnityEngine.Object.DestroyImmediate(obj);
         }
     }
 }

@@ -10,7 +10,6 @@ namespace ChasseGalerie.Gameplay
         private const int ConeSegments = 24;
         private const int SphereSegments = 16;
         private const int SphereRings = 10;
-        private const int MaxPointLights = 8;
 
         private readonly List<Material> _materials = new List<Material>();
         private Mesh _cone;
@@ -163,21 +162,6 @@ namespace ChasseGalerie.Gameplay
                 var bulb = AddPart("Light " + i, _sphere, bulbMaterial, local, Vector3.one * (bulbSize * 2f));
                 bulb.shadowCastingMode = ShadowCastingMode.Off;
                 bulb.receiveShadows = false;
-
-                if (i >= MaxPointLights)
-                    continue;
-
-                var lightObject = new GameObject("Light " + i);
-                lightObject.transform.SetParent(transform, false);
-                lightObject.transform.localPosition = local;
-
-                var light = lightObject.AddComponent<Light>();
-                light.type = LightType.Point;
-                light.color = config.StarColor;
-                light.intensity = config.LightIntensity;
-                light.range = Mathf.Max(1f, config.LightRange);
-                light.shadows = LightShadows.None;
-                light.renderMode = LightRenderMode.Auto;
             }
         }
 
@@ -187,18 +171,6 @@ namespace ChasseGalerie.Gameplay
             var star = AddPart("Star", _sphere, material, new Vector3(0f, apex, 0f), Vector3.one * (Mathf.Max(0.6f, config.TreeRadius * 0.11f) * 2f));
             star.shadowCastingMode = ShadowCastingMode.Off;
             star.receiveShadows = false;
-
-            var lightObject = new GameObject("Star Light");
-            lightObject.transform.SetParent(transform, false);
-            lightObject.transform.localPosition = new Vector3(0f, apex, 0f);
-
-            var light = lightObject.AddComponent<Light>();
-            light.type = LightType.Point;
-            light.color = config.StarColor;
-            light.intensity = config.LightIntensity * 1.5f;
-            light.range = Mathf.Max(1f, config.LightRange * 1.6f);
-            light.shadows = LightShadows.None;
-            light.renderMode = LightRenderMode.Auto;
         }
 
         private Renderer AddPart(string name, Mesh mesh, Material material, Vector3 localPosition, Vector3 localScale)

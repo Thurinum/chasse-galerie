@@ -133,9 +133,9 @@ namespace ChasseGalerie.ProceduralTerrain
         [Min(0f), Tooltip("Extra gap between monolith footprints inside a cluster, in metres.")]
         public float monolithMinSpacing = 14f;
 
-        [Header("Point Lights")]
-        [Range(0, 64)] public int maxPointLights = 32;
-        public float pointLightDistance = 120f;
+        [Header("Light Decals")]
+        [Min(0f), Tooltip("Distance at which fake light decals fade out. Buildings beyond the building LOD range use baked impostor lights.")]
+        public float lightDecalDistance = 360f;
 
         [Header("Villages")]
         [Tooltip("Gather buildings into deterministic villages laid out along a painted road network.")]
@@ -399,8 +399,7 @@ namespace ChasseGalerie.ProceduralTerrain
             _pointRenderer = new TerrainPointRenderer(
                 impostorShader,
                 gameObject.layer,
-                maxPointLights,
-                pointLightDistance);
+                lightDecalDistance);
             _occlusionCuller = new TerrainOcclusionCuller(this)
             {
                 NearDistance = occlusionNearDistance,
@@ -871,13 +870,13 @@ namespace ChasseGalerie.ProceduralTerrain
                 return;
 
             GeometryUtility.CalculateFrustumPlanes(camera, _frustumPlanes);
-            DrawChunkMeshes(camera, ignoreGameCameraVisibility);
             _pointRenderer.Render(
                 camera,
                 _frustumPlanes,
                 _activeTiles,
                 pointMeshDistance,
                 ignoreGameCameraVisibility);
+            DrawChunkMeshes(camera, ignoreGameCameraVisibility);
         }
 
         void DrawChunkMeshes(Camera camera, bool ignoreVisibility)
@@ -896,6 +895,8 @@ namespace ChasseGalerie.ProceduralTerrain
 
                 if (!ignoreVisibility && !chunk.Visible)
                     continue;
+
+                chunk.SetLightPools(_pointRenderer.LightPools);
 
                 Graphics.DrawMesh(
                     chunk.Mesh,

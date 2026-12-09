@@ -33,10 +33,18 @@ MonoBehaviour:
   randomSpawn: 1
   villageRole: 1
   useImpostor: 1
+  groundSink: 0
+  maxRenderDistance: 0
+  viewerClearRadius: 0
+  distanceFalloffStart: 0
+  distanceFalloffEnd: 0
+  distanceFalloffMin: 1
+  castsShadows: 1
+  ignoreOcclusion: 0
   lightAttachments:
-  - localPosition: {x: 0, y: 0.62, z: 0.95}
+  - localPosition: {x: 0.62, y: 0.34, z: 0.86}
     localEulerAngles: {x: 0, y: 0, z: 0}
-    color: {r: 1, g: 0.72, b: 0.32, a: 1}
+    color: {r: 1, g: 0.45, b: 0.12, a: 1}
     intensity: 3.5
     range: 4.5
     type: 2
@@ -44,4 +52,5 @@ MonoBehaviour:
     castShadows: 0
   impostorTexture: {fileID: 2800000, guid: 1a65f8eb48a0e6d41a0946be3740e153, type: 3}
   impostorEmissionTexture: {fileID: 2800000, guid: 5e13425f26c525947be64fe22d257aca, type: 3}
+  impostorNormalTexture: {fileID: 2800000, guid: 501c0a570afe2ec4ea1f48b8e70cda64, type: 3}
   impostorSize: {x: 2.4458954, y: 2.4458954}

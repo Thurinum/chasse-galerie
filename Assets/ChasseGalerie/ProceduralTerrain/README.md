@@ -36,7 +36,7 @@ Each tile has:
 - Spawn weight
 - Mesh LOD meshes and per-level distances
 - Baked impostor texture and world size, plus a `useImpostor` opt-out
-- Optional point-light attachments
+- Optional fake-light attachments, used for projected ground pools and window/door lighting (no realtime Lights)
 
 For each tile, points are placed with a uniform distribution and the palette's Markov sampler chooses each point's type. Base probabilities are normalized and the previous point's type gets a persistence boost. Trees, rocks and obstacles come from that sampler; buildings do not (see below), and a clearing removes trees around buildings and along roads.
 
@@ -69,7 +69,14 @@ Cities reuse the village pipeline: `ProceduralTerrainWorld` prepares them alongs
 
 `TerrainCityFactory.BuildMontreal` builds the shipped pair under `Cities`: `Montreal Island` and `Montreal South Shore`, both traced from real coordinates through `TerrainGeoProjection`. Blocks are rejected when their centre falls outside the spline, on water, or across too much relief; individual houses are re-tested against water, so the shoreline comes out ragged.
 
-Buildings use baked impostors for night lights: the impostor material samples `_EmissionMap` (baked from the definition's light attachments by `TerrainImpostorBaker`), and `ProceduralTerrainWorld` pushes a global `_TerrainNightFactor` derived from the sun elevation every tick, so windows light up only after dusk and the effect also works in the Scene view. Building definitions keep their LOD meshes to 140/250/360 m and switch to the emissive impostor beyond that.
+Buildings do not spawn realtime Lights. Each light attachment becomes a fake light:
+
+- Ground pools are projected per-pixel by `Terrain.shader`. Every chunk uploads up to 32 nearby pools through its `MaterialPropertyBlock`; the shader evaluates a distance-and-facing falloff, so the pool follows the terrain instead of floating on a quad.
+- Walls and doors are lit per-pixel by `ChasseGalerie/Lit` when `_RECEIVE_FAKE_LIGHTS` is enabled. The material receives the nearest pools as global uniforms and adds a normal-aware falloff to the surface colour.
+- Impostors use the baked `_EmissionMap` produced by `TerrainImpostorBaker` from the same attachments, gated on the global `_TerrainNightFactor`, so distant buildings keep cheap window lights without any per-pixel light loop.
+- `lightDecalDistance` on `ProceduralTerrainWorld` is the cutoff for collecting fake-light pools.
+
+Light colors, intensity, range and local position come from `TerrainPointDefinition`'s light attachments. They drive both the runtime fake lights and the baked impostor emission.
 
 ## Authored locations
 
@@ -106,7 +113,7 @@ Open any `TerrainPointDefinition` and press `Generate Impostor`. The editor rend
 
 `TerrainPointDefinition` also stores `lodMeshes` plus one `lodDistances` entry per level. A distance of `0` means "any distance", so the last level covers the far band. Press `Generate Far LODs` in the inspector to bake decimated copies of the base mesh into `Palette/Meshes/LODs` (vertex clustering with averaged normals and UVs), then clear `useImpostor` for definitions that should stay geometric at every distance.
 
-Buildings ship with three levels (base, 50%, 20%) switched at 160 m and 380 m and no impostor, so their silhouettes and lighting stay correct out to the fog wall. Trees keep billboard impostors because there are thousands of them.
+Buildings ship with three levels (base, 50%, 20%) switched at 140 m and 250 m and the baked impostor from 360 m, so their silhouettes stay correct out to the fog wall while their night lights stay cheap. Trees keep billboard impostors because there are thousands of them.
 
 ## Tuning
 

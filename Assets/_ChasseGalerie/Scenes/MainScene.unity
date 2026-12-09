@@ -20,9 +20,9 @@ RenderSettings:
   m_FogDensity: 0.0022
   m_LinearFogStart: 259.07202
   m_LinearFogEnd: 471.04
-  m_AmbientSkyColor: {r: 0.1, g: 0.24, b: 0.55, a: 1}
-  m_AmbientEquatorColor: {r: 0.62, g: 0.74, b: 0.88, a: 1}
-  m_AmbientGroundColor: {r: 0.482, g: 0.563, b: 0.652, a: 1}
+  m_AmbientSkyColor: {r: 0.046131875, g: 0.03594327, b: 0.08488181, a: 1}
+  m_AmbientEquatorColor: {r: 0.3108161, g: 0.15584846, b: 0.107169695, a: 1}
+  m_AmbientGroundColor: {r: 0.22117127, g: 0.11269392, b: 0.08041879, a: 1}
   m_AmbientIntensity: 1
   m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
@@ -383,14 +383,14 @@ MonoBehaviour:
   blendDistance: 4
   particleCount: 6000
   particleCountMultiplier: 1
-  particleRadius: 0.04
+  particleRadius: 0.01
   precipitationColor: {r: 0.93, g: 0.96, b: 1, a: 1}
   precipitationNightColor: {r: 0.34, g: 0.4, b: 0.52, a: 1}
   fallSpeed: 1.4
   wind: {x: 1.1, y: 0, z: 0.55}
   turbulence: 0.45
   rainStretch: 28
-  viewDistance: 14
+  viewDistance: 12
   precipitationDensityFloor: 0
   overrideFog: 0
   fogColor: {r: 0.66, g: 0.7, b: 0.76, a: 1}
@@ -915,8 +915,8 @@ Transform:
   m_GameObject: {fileID: 329044201}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -2585.8423, y: 6412, z: 9618.252}
-  m_LocalScale: {x: 4.3318205, y: 1, z: 4.3318205}
+  m_LocalPosition: {x: -2640.5322, y: 6412, z: 9479.495}
+  m_LocalScale: {x: 4.287659, y: 1, z: 4.287659}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1558261365}
@@ -2947,8 +2947,8 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 1
-  m_Color: {r: 1, g: 0.96, b: 0.88, a: 1}
-  m_Intensity: 1.35
+  m_Color: {r: 1, g: 0.52, b: 0.22, a: 1}
+  m_Intensity: 0
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -2957,7 +2957,7 @@ Light:
     m_Type: 2
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 0.85
+    m_Strength: 0.45
     m_Bias: 0.05
     m_NormalBias: 0.4
     m_NearPlane: 0.2
@@ -3010,7 +3010,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 811487632}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.6147761, y: -0.33285314, z: 0.3200322, w: 0.6394049}
+  m_LocalRotation: {x: -0.04642257, y: -0.46111584, z: -0.024166064, w: 0.88579524}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -3228,7 +3228,7 @@ MonoBehaviour:
     height: 7.5
   - definition: {fileID: 11400000, guid: 42baf4b7d1e71014da6d0b031539944b, type: 2}
     offset: {x: -21.340328, y: 14.8522835}
-    rotationY: 124.83686
+    rotationY: 300.35062
     height: 40
   - definition: {fileID: 11400000, guid: 39385dc2c22016e4ea7214fc7578c9c3, type: 2}
     offset: {x: -138.77263, y: -183.63866}
@@ -3340,7 +3340,7 @@ MonoBehaviour:
     height: 7.5
   - definition: {fileID: 11400000, guid: fec22f9f2cdf4c179c9d50c26c638df5, type: 2}
     offset: {x: -17.873981, y: 63.616096}
-    rotationY: 124.83686
+    rotationY: 46.223587
     height: 7.5
   - definition: {fileID: 11400000, guid: fec22f9f2cdf4c179c9d50c26c638df5, type: 2}
     offset: {x: 15.501528, y: 81.81158}
@@ -4375,7 +4375,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1148522521}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.32003218, y: 0.6394049, z: 0.614776, w: 0.33285314}
+  m_LocalRotation: {x: 0.024166064, y: 0.88579524, z: -0.04642257, w: 0.46111584}
   m_LocalPosition: {x: 0, y: 10, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -4393,7 +4393,7 @@ Light:
   serializedVersion: 12
   m_Type: 1
   m_Color: {r: 0.55, g: 0.65, b: 0.95, a: 1}
-  m_Intensity: 0
+  m_Intensity: 0.09407564
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -4613,8 +4613,7 @@ MonoBehaviour:
   monolithMinPerCluster: 3
   monolithMaxPerCluster: 7
   monolithMinSpacing: 14
-  maxPointLights: 32
-  pointLightDistance: 120
+  lightDecalDistance: 360
   villages: 1
   villageCellSize: 256
   villageChance: 0.0015
@@ -5640,7 +5639,7 @@ MonoBehaviour:
   windDirection: {x: 1, y: 0.35}
   windSpeedPerHour: 0.01
   windRotationDegreesPerHour: 1
-  timeOfDay: 11.85
+  timeOfDay: 5.6
   previewInEditor: 0
   previewHoursPerSecond: 0.5
 --- !u!114 &1610533371
@@ -6512,8 +6511,8 @@ Transform:
   m_GameObject: {fileID: 2078172398}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -2585.8423, y: 4929.5, z: 9618.252}
-  m_LocalScale: {x: 3.2940702, y: 1, z: 3.2940702}
+  m_LocalPosition: {x: -2640.5322, y: 4929.5, z: 9479.495}
+  m_LocalScale: {x: 3.2499094, y: 1, z: 3.2499094}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1558261365}

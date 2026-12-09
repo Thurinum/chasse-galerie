@@ -13,6 +13,7 @@ Shader "ChasseGalerie/Lit"
         _BumpScale ("Normal Scale", Float) = 1
         [HDR] _EmissionColor ("Emission", Color) = (0, 0, 0, 1)
         _EmissionMap ("Emission Map", 2D) = "white" {}
+        [Toggle(_RECEIVE_FAKE_LIGHTS)] _ReceiveFakeLights ("Receive Fake Lights", Float) = 0
         [Header(Snow Cap)]
         _SnowColor ("Snow Color", Color) = (0.86, 0.89, 0.95, 1)
         _SnowStrength ("Snow Strength", Range(0, 1)) = 0
@@ -49,6 +50,7 @@ Shader "ChasseGalerie/Lit"
 
             #pragma shader_feature_local_fragment _ALPHATEST_ON
             #pragma shader_feature_local_fragment _NORMALMAP
+            #pragma shader_feature_local_fragment _RECEIVE_FAKE_LIGHTS
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _LIGHT_COOKIES
             #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
@@ -62,6 +64,7 @@ Shader "ChasseGalerie/Lit"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Assets/ChasseGalerie/Rendering/Runtime/Resources/GradientFog.hlsl"
             #include "Assets/ChasseGalerie/Rendering/Runtime/Resources/CloudShadows.hlsl"
+            #include "Assets/ChasseGalerie/Rendering/Runtime/Resources/FakeLights.hlsl"
 
             TEXTURE2D(_BaseMap);
             SAMPLER(sampler_BaseMap);
@@ -78,6 +81,7 @@ Shader "ChasseGalerie/Lit"
                 half _Smoothness;
                 half _BumpScale;
                 half4 _EmissionColor;
+                half _ReceiveFakeLights;
                 half4 _SnowColor;
                 half _SnowStrength;
                 half _SnowStart;
@@ -173,6 +177,9 @@ Shader "ChasseGalerie/Lit"
 
                 half4 color = UniversalFragmentPBR(inputData, surfaceData);
                 color.rgb *= CloudShadowAttenuation(input.positionWS);
+                #ifdef _RECEIVE_FAKE_LIGHTS
+                    color.rgb += EvaluateFakeLights(input.positionWS, normalWS);
+                #endif
                 float viewDepth = -TransformWorldToView(input.positionWS).z;
                 color.rgb = ApplyGradientFogDistance(color.rgb, input.positionWS, inputData.viewDirectionWS, viewDepth);
                 color.a = 1.0h;
@@ -216,6 +223,7 @@ Shader "ChasseGalerie/Lit"
                 half _Smoothness;
                 half _BumpScale;
                 half4 _EmissionColor;
+                half _ReceiveFakeLights;
                 half4 _SnowColor;
                 half _SnowStrength;
                 half _SnowStart;
@@ -308,6 +316,7 @@ Shader "ChasseGalerie/Lit"
                 half _Smoothness;
                 half _BumpScale;
                 half4 _EmissionColor;
+                half _ReceiveFakeLights;
                 half4 _SnowColor;
                 half _SnowStrength;
                 half _SnowStart;

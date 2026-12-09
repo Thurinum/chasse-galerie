@@ -7,12 +7,17 @@ namespace ChasseGalerie.ProceduralTerrain
     public sealed class TerrainChunkMesh
     {
         public const int MaxRoadsPerChunk = 8;
+        public const int MaxLightPoolsPerChunk = 32;
         const float UnusedRoadHalfWidth = -100000f;
 
         static readonly int[] RoadSegmentIds = CreateRoadIds("_RoadSeg");
         static readonly int[] RoadWidthIds = CreateRoadIds("_RoadWidth");
         static readonly int RoadCountId = Shader.PropertyToID("_RoadCount");
         static readonly int TintId = Shader.PropertyToID("_Tint");
+        static readonly int LightPoolCountId = Shader.PropertyToID("_LightPoolCount");
+        static readonly int LightPoolPositionRadiusId = Shader.PropertyToID("_LightPoolPositionRadius");
+        static readonly int LightPoolColorId = Shader.PropertyToID("_LightPoolColor");
+        static readonly int LightPoolDirectionId = Shader.PropertyToID("_LightPoolDirection");
 
         public readonly Vector2Int Coordinate;
         public readonly List<TerrainTile> Tiles = new List<TerrainTile>();
@@ -30,6 +35,9 @@ namespace ChasseGalerie.ProceduralTerrain
         readonly float _tileSize;
         readonly Vector3 _origin;
         readonly Matrix4x4 _matrix;
+        readonly Vector4[] _lightPoolPositionRadius = new Vector4[MaxLightPoolsPerChunk];
+        readonly Vector4[] _lightPoolColor = new Vector4[MaxLightPoolsPerChunk];
+        readonly Vector4[] _lightPoolDirection = new Vector4[MaxLightPoolsPerChunk];
 
         public TerrainChunkMesh(Vector2Int coordinate, int tilesPerChunk, float tileSize)
         {
@@ -90,6 +98,62 @@ namespace ChasseGalerie.ProceduralTerrain
 
             RoadProperties.SetFloat(RoadCountId, count);
             HasRoads = true;
+        }
+
+        public void SetLightPools(IReadOnlyList<TerrainLightPool> pools)
+        {
+            if (RoadProperties == null)
+                RoadProperties = new MaterialPropertyBlock();
+
+            var count = 0;
+            if (pools != null)
+            {
+                for (var i = 0; i < pools.Count && count < MaxLightPoolsPerChunk; i++)
+                {
+                    var pool = pools[i];
+                    if (!Intersects(pool))
+                        continue;
+
+                    _lightPoolPositionRadius[count] = new Vector4(
+                        pool.Position.x,
+                        pool.Position.y,
+                        pool.Position.z,
+                        pool.Radius);
+                    _lightPoolColor[count] = new Vector4(
+                        pool.Color.r,
+                        pool.Color.g,
+                        pool.Color.b,
+                        1f);
+                    _lightPoolDirection[count] = new Vector4(
+                        pool.Direction.x,
+                        0f,
+                        pool.Direction.y,
+                        0f);
+                    count++;
+                }
+            }
+
+            for (var i = count; i < MaxLightPoolsPerChunk; i++)
+            {
+                _lightPoolPositionRadius[i] = Vector4.zero;
+                _lightPoolColor[i] = Vector4.zero;
+                _lightPoolDirection[i] = Vector4.zero;
+            }
+
+            RoadProperties.SetFloat(LightPoolCountId, count);
+            RoadProperties.SetVectorArray(LightPoolPositionRadiusId, _lightPoolPositionRadius);
+            RoadProperties.SetVectorArray(LightPoolColorId, _lightPoolColor);
+            RoadProperties.SetVectorArray(LightPoolDirectionId, _lightPoolDirection);
+        }
+
+        bool Intersects(in TerrainLightPool pool)
+        {
+            var bounds = Bounds;
+            var center = bounds.center;
+            var extents = bounds.extents;
+            return Mathf.Abs(pool.Position.x - center.x) <= extents.x + pool.Radius
+                && Mathf.Abs(pool.Position.z - center.z) <= extents.z + pool.Radius
+                && Mathf.Abs(pool.Position.y - center.y) <= extents.y + pool.Radius;
         }
 
         void ApplyTint()
