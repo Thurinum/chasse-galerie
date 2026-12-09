@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: ChasseGalerie.Gameplay::ChasseGalerie.Gameplay.Flock.GlowBirdConfig
   Prefab: {fileID: 5477496828000630097, guid: e7cb98ddc23bec045bc4eb02828337cc, type: 3}
   BirdPopMaterial: {fileID: 2100000, guid: cc1964171d480d244810e433902840a1, type: 2}
+  TrailLength: 4
+  TrailMinTime: 0.3
+  TrailMaxTime: 2
   MaxSpawnHeightAbovePlayer: 50
   CanopyHeight: 35
   MinSpawnInterval: 1
@@ -45,7 +48,7 @@ MonoBehaviour:
   BrakeLeadDistance: 30
   StateLeadDistance: 40
   StateLeadJitter: 10
-  StateTrailDistance: 4
+  StateTrailDistance: 1
   BrakeHoldTime: 2
   ArriveRadius: 12
   GrabRadius: 3.75

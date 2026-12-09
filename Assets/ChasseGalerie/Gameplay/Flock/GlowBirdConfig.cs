@@ -14,6 +14,16 @@ namespace ChasseGalerie.Gameplay.Flock
         [Tooltip("Material used for the bird pop smoke. Needs Universal Render Pipeline/Particles/Unlit with alpha blending.")]
         public Material BirdPopMaterial;
 
+        [Header("Trail")]
+        [Tooltip("Target length of the red trail behind each bird, in metres. The trail lifetime adapts to speed to hold this length.")]
+        [Min(0f)] public float TrailLength = 20f;
+
+        [Tooltip("Shortest trail lifetime, in seconds. Keeps a readable streak when the bird brakes.")]
+        [Min(0.05f)] public float TrailMinTime = 0.9f;
+
+        [Tooltip("Longest trail lifetime, in seconds.")]
+        [Min(0.05f)] public float TrailMaxTime = 4f;
+
         [Tooltip("Highest spawn height above the player, in metres.")]
         [Min(0f)] public float MaxSpawnHeightAbovePlayer = 50f;
 

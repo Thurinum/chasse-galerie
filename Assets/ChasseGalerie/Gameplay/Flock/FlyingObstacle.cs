@@ -17,6 +17,7 @@ namespace ChasseGalerie.Gameplay.Flock
         [Inject] private CanoeDriver _canoe;
 
         private Animator _animator;
+        private TrailRenderer _trail;
         private Rigidbody _playerBody;
         private SphereCollider _grabCollider;
         private BirdFlock _flock;
@@ -44,6 +45,7 @@ namespace ChasseGalerie.Gameplay.Flock
         private void Awake()
         {
             _animator = GetComponent<Animator>();
+            _trail = GetComponentInChildren<TrailRenderer>(true);
 
             if (_animator != null)
                 _animator.cullingMode = AnimatorCullingMode.CullCompletely;
@@ -179,6 +181,8 @@ namespace ChasseGalerie.Gameplay.Flock
             if (_velocity.sqrMagnitude > 0.0001f)
                 transform.rotation = Quaternion.LookRotation(_velocity, Vector3.up) * Quaternion.Euler(_config.FacingOffsetEuler);
 
+            UpdateTrailLength();
+
             if (IsInAttackArc(position, target) &&
                 SegmentHitsSphere(position, nextPosition, target, _config.HitRadius))
             {
@@ -202,6 +206,17 @@ namespace ChasseGalerie.Gameplay.Flock
             }
 
             _lastDistance = newDistance;
+        }
+
+        private void UpdateTrailLength()
+        {
+            if (_trail == null)
+                return;
+
+            var maxTime = Mathf.Max(0.05f, _config.TrailMaxTime);
+            var minTime = Mathf.Clamp(_config.TrailMinTime, 0.05f, maxTime);
+            var speed = Mathf.Max(0.1f, _velocity.magnitude);
+            _trail.time = Mathf.Clamp(_config.TrailLength / speed, minTime, maxTime);
         }
 
         private void UpdateAttackState(Vector3 position, Vector3 target)
