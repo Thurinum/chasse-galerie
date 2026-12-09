@@ -47,3 +47,23 @@ MonoBehaviour:
   DrinkVolume: 1
   DrinkCooldown: 3
   DrinkPitchJitter: 0.06
+  ObstacleImpactClip: {fileID: 8300000, guid: e3f8fc72f197d284183f6772ed0f5e2f, type: 3}
+  GroundImpactClip: {fileID: 8300000, guid: 73a13fa9d70bfbb4ab7fc042695b32f4, type: 3}
+  ImpactVolume: 0.9
+  ImpactVoices: 4
+  ImpactCooldown: 0.15
+  ImpactSpeedMin: 4
+  ImpactSpeedMax: 22
+  ImpactPitchJitter: 0.09
+  ImpactVolumeJitter: 0.1
+  ImpactMinDistance: 1.5
+  ImpactMaxDistance: 45
+  LeafRustleClips:
+  - {fileID: 8300000, guid: 8b3d0cfd97bf6db4ea96c337261c8862, type: 3}
+  - {fileID: 8300000, guid: 5b8ffa1a83b73a844a675d644a4a7c99, type: 3}
+  - {fileID: 8300000, guid: 6ca58a04c614b734f91ba51e7f64ea2c, type: 3}
+  LeafRustleVolume: 0.75
+  LeafRustleCooldown: 0.45
+  LeafRustleDuration: 1.6
+  LeafRustlePitchMin: 0.85
+  LeafRustlePitchMax: 1.15

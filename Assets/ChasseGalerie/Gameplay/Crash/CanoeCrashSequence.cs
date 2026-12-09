@@ -18,6 +18,7 @@ namespace ChasseGalerie.Gameplay
         private CanoeDriver _driver;
         private TerrainCollisionProbe _probe;
         private PlayerEjection _playerEjection;
+        private CanoeObstacleCollision _obstacleCollision;
         private Renderer[] _renderers;
         private Light[] _lights;
         private TerrainSurfaceSampler _sampler;
@@ -30,10 +31,13 @@ namespace ChasseGalerie.Gameplay
 
         public bool IsActive => _diving || _running || _finished;
 
+        public event System.Action<Vector3, float> GroundImpacted;
+
         private void Awake()
         {
             _driver = GetComponent<CanoeDriver>();
             _probe = GetComponent<TerrainCollisionProbe>();
+            _obstacleCollision = GetComponent<CanoeObstacleCollision>();
             _playerEjection = GetComponentInChildren<PlayerEjection>(true);
             _renderers = GetComponentsInChildren<Renderer>(true);
             _lights = GetComponentsInChildren<Light>(true);
@@ -103,6 +107,7 @@ namespace ChasseGalerie.Gameplay
             if (_playerEjection != null)
                 _playerEjection.Eject(body.linearVelocity);
 
+            GroundImpacted?.Invoke(body.position, body.linearVelocity.magnitude);
             ApplyImpactSpin();
             StartCoroutine(CrashRoutine());
         }
@@ -227,6 +232,9 @@ namespace ChasseGalerie.Gameplay
 
         private void Teleport()
         {
+            if (_obstacleCollision != null)
+                _obstacleCollision.MuteImpacts();
+
             var destination = hell.position;
             var rotation = hell.rotation;
 

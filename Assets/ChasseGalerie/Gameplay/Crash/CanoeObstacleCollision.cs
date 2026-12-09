@@ -10,10 +10,13 @@ namespace ChasseGalerie.Gameplay
         [SerializeField] private float minImpactSpeed = 2f;
         [SerializeField] private float vfxLifetime = 2f;
 
+        public event System.Action<Vector3, float> Impacted;
+
         private CanoeCrashSequence _crashSequence;
         private Rigidbody _body;
         private float _armedAt;
         private bool _triggered;
+        private bool _muted;
 
         private static Material _impactMaterial;
 
@@ -24,23 +27,35 @@ namespace ChasseGalerie.Gameplay
             _armedAt = Time.time + armDelay;
         }
 
-        public void OnTerrainPointEnter(TerrainPointHit hit)
+        public void MuteImpacts()
         {
-            if (_triggered || Time.time < _armedAt)
-                return;
-
-            if (_body.linearVelocity.magnitude < minImpactSpeed)
-                return;
-
-            _triggered = true;
-            SpawnVfx(hit);
-            _crashSequence.Begin();
+            _muted = true;
         }
 
-        private void SpawnVfx(TerrainPointHit hit)
+        public void OnTerrainPointEnter(TerrainPointHit hit)
         {
+            if (_muted || Time.time < _armedAt)
+                return;
+
+            var speed = _body.linearVelocity.magnitude;
+
+            if (speed < minImpactSpeed)
+                return;
+
             var position = hit.WorldBounds.ClosestPoint(transform.position);
 
+            if (!_triggered)
+            {
+                _triggered = true;
+                SpawnVfx(position);
+                _crashSequence.Begin();
+            }
+
+            Impacted?.Invoke(position, speed);
+        }
+
+        private void SpawnVfx(Vector3 position)
+        {
             if (impactVfx != null)
             {
                 var instance = Instantiate(impactVfx, position, Quaternion.identity);

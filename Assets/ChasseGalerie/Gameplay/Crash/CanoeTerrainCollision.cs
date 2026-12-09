@@ -15,13 +15,17 @@ namespace ChasseGalerie.Gameplay
         [SerializeField, Range(0f, 0.25f)] private float hullInset = 0.06f;
         [SerializeField] private float hullLift = 0.05f;
 
+        public event System.Action<Vector3, float> Impacted;
+
         private CanoeCrashSequence _crashSequence;
+        private Rigidbody _body;
         private float _armedAt;
         private bool _triggered;
 
         private void Awake()
         {
             _crashSequence = GetComponent<CanoeCrashSequence>();
+            _body = GetComponent<Rigidbody>();
             _armedAt = Time.time + Mathf.Max(0f, armDelay);
 
             if (probe == null)
@@ -48,6 +52,9 @@ namespace ChasseGalerie.Gameplay
                 return;
 
             _triggered = true;
+
+            var speed = _body != null ? _body.linearVelocity.magnitude : 0f;
+            Impacted?.Invoke(contact.WorldPosition, speed);
             _crashSequence.Begin();
         }
 

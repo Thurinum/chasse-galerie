@@ -89,5 +89,52 @@ namespace ChasseGalerie.Gameplay.Audio
         [Min(0f)] public float DrinkCooldown = 3f;
 
         [Range(0f, 0.5f)] public float DrinkPitchJitter = 0.06f;
+
+        [Header("Impact")]
+        [Tooltip("Played when the canoe strikes a tree or another obstacle point.")]
+        public AudioClip ObstacleImpactClip;
+
+        [Tooltip("Played when the canoe strikes the ground.")]
+        public AudioClip GroundImpactClip;
+
+        [Range(0f, 1f)] public float ImpactVolume = 0.9f;
+
+        [Tooltip("Number of thud voices, so rapid tree hits do not cut each other off.")]
+        [Range(1, 8)] public int ImpactVoices = 4;
+
+        [Tooltip("Seconds before another impact of the same kind can retrigger.")]
+        [Min(0f)] public float ImpactCooldown = 0.15f;
+
+        [Tooltip("Impact speed that maps to the quietest hit.")]
+        [Min(0f)] public float ImpactSpeedMin = 4f;
+
+        [Tooltip("Impact speed that maps to the loudest hit.")]
+        [Min(0f)] public float ImpactSpeedMax = 22f;
+
+        [Range(0f, 0.5f)] public float ImpactPitchJitter = 0.09f;
+
+        [Range(0f, 0.5f)] public float ImpactVolumeJitter = 0.1f;
+
+        [Tooltip("Distance at which an impact starts to fade with distance.")]
+        [Min(0.1f)] public float ImpactMinDistance = 1.5f;
+
+        [Tooltip("Distance at which an impact becomes inaudible.")]
+        [Min(1f)] public float ImpactMaxDistance = 45f;
+
+        [Header("Leaves")]
+        [Tooltip("Rustle one-shots played when the canoe clips a tree.")]
+        public AudioClip[] LeafRustleClips;
+
+        [Range(0f, 1f)] public float LeafRustleVolume = 0.75f;
+
+        [Tooltip("Seconds before another rustle can play while ploughing through trees.")]
+        [Min(0f)] public float LeafRustleCooldown = 0.45f;
+
+        [Tooltip("Length of the rustle window cut from the leaf loop, in seconds.")]
+        [Min(0.1f)] public float LeafRustleDuration = 1.6f;
+
+        [Range(0.5f, 2f)] public float LeafRustlePitchMin = 0.85f;
+
+        [Range(0.5f, 2f)] public float LeafRustlePitchMax = 1.15f;
     }
 }
