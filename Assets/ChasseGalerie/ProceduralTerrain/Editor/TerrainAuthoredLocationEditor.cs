@@ -26,7 +26,7 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
                 if (GUILayout.Button("Snap To Geographic Anchor"))
                     SnapToAnchor(location, world);
                 if (GUILayout.Button("Refresh Terrain"))
-                    world.RefreshAuthoredLocations();
+                    RefreshTerrain(location, world);
             }
 
             if (world == null)
@@ -35,6 +35,16 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
             EditorGUILayout.LabelField(
                 $"{location.Placements.Length} placements, {location.InsideScatter.Length} inside rules, {location.SurroundingScatter.Length} surrounding rules",
                 EditorStyles.miniLabel);
+        }
+
+        static void RefreshTerrain(TerrainAuthoredLocation location, ProceduralTerrainWorld world)
+        {
+            if (!Application.isPlaying)
+                world.EditorTick();
+
+            location.Invalidate();
+            world.RefreshAuthoredLocations();
+            SceneView.RepaintAll();
         }
 
         static void SnapToAnchor(TerrainAuthoredLocation location, ProceduralTerrainWorld world)
@@ -57,6 +67,7 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
 
             Undo.RecordObject(location.transform, "Snap authored location");
             location.transform.position = worldPosition;
+            location.Invalidate();
             EditorUtility.SetDirty(location.transform);
         }
 
@@ -95,6 +106,7 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
                 selected.offset = new Vector2(local.x, local.z);
                 placements[_placementIndex] = selected;
                 location.SetContent(placements, location.InsideScatter, location.SurroundingScatter);
+                location.Invalidate();
                 EditorUtility.SetDirty(location);
             }
 
@@ -109,6 +121,7 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
                 selected.rotationY = rotation.eulerAngles.y;
                 placements[_placementIndex] = selected;
                 location.SetContent(placements, location.InsideScatter, location.SurroundingScatter);
+                location.Invalidate();
                 EditorUtility.SetDirty(location);
             }
         }

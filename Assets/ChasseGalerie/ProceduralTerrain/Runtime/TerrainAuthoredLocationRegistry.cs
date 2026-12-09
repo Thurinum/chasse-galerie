@@ -58,6 +58,16 @@ namespace ChasseGalerie.ProceduralTerrain
             }
         }
 
+        public void PrepareDirty(Transform terrainRoot)
+        {
+            for (var i = 0; i < _all.Count; i++)
+            {
+                var location = _all[i];
+                if (location != null && !location.IsPrepared)
+                    location.Prepare(terrainRoot);
+            }
+        }
+
         public List<TerrainAuthoredLocation> GetLocations(Vector2Int tile)
         {
             return _tiles.TryGetValue(tile, out var list) ? list : None;

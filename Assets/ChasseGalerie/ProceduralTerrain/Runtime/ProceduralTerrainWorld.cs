@@ -345,7 +345,9 @@ namespace ChasseGalerie.ProceduralTerrain
 
         void PrepareAuthoredLocations()
         {
-            _authoredRegistry = new TerrainAuthoredLocationRegistry();
+            if (_authoredRegistry == null)
+                _authoredRegistry = new TerrainAuthoredLocationRegistry();
+
             var locations = FindObjectsByType<TerrainAuthoredLocation>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
             _authoredRegistry.Build(locations, transform, tileSize);
 
@@ -372,7 +374,7 @@ namespace ChasseGalerie.ProceduralTerrain
 
         public void RefreshAuthoredLocations()
         {
-            if (!_initialized)
+            if (!EnsureInitialized())
                 return;
 
             PrepareAuthoredLocations();
@@ -922,6 +924,8 @@ namespace ChasseGalerie.ProceduralTerrain
             if (_pointGenerator == null || tile.HeightMap == null)
                 return;
 
+            _authoredRegistry?.PrepareDirty(transform);
+
             var skirtDepth = Mathf.Max(0.5f, tileSize * 0.025f);
             var points = _pointGenerator.Generate(tile.Coordinate, tile.HeightMap, skirtDepth);
 
@@ -1287,6 +1291,8 @@ namespace ChasseGalerie.ProceduralTerrain
         {
             if (_villageGenerator == null && _authoredRegistry == null)
                 return;
+
+            _authoredRegistry?.PrepareDirty(transform);
 
             var span = Mathf.Max(1, chunkTiles) * tileSize;
             var padding = Mathf.Max(

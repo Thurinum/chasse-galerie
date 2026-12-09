@@ -60,6 +60,10 @@ namespace ChasseGalerie.ProceduralTerrain
         [NonSerialized] bool _hasStreet;
         [NonSerialized] bool _refreshPending;
         [NonSerialized] float _refreshAt;
+        [NonSerialized] Vector3 _checkedPosition;
+        [NonSerialized] Quaternion _checkedRotation;
+        [NonSerialized] Vector3 _checkedScale;
+        [NonSerialized] bool _hasTransformCheck;
 
         public TerrainAuthoredPlacement[] Placements => placements;
         public TerrainAuthoredScatterRule[] InsideScatter => insideScatter;
@@ -97,6 +101,11 @@ namespace ChasseGalerie.ProceduralTerrain
 
         void OnValidate()
         {
+            Invalidate();
+        }
+
+        public void Invalidate()
+        {
             _prepared = false;
             RequestRefresh();
         }
@@ -104,6 +113,8 @@ namespace ChasseGalerie.ProceduralTerrain
         void OnEnable()
         {
             SubscribeToSplines();
+            _hasTransformCheck = false;
+            Invalidate();
         }
 
         void OnDisable()
@@ -113,6 +124,9 @@ namespace ChasseGalerie.ProceduralTerrain
 
         void Update()
         {
+            if (!Application.isPlaying && HasTransformChanged())
+                Invalidate();
+
             if (!_refreshPending || Time.realtimeSinceStartup < _refreshAt)
                 return;
 
@@ -152,8 +166,33 @@ namespace ChasseGalerie.ProceduralTerrain
 
         void OnSplineChanged()
         {
-            _prepared = false;
-            RequestRefresh();
+            Invalidate();
+        }
+
+        bool HasTransformChanged()
+        {
+            var position = transform.position;
+            var rotation = transform.rotation;
+            var scale = transform.lossyScale;
+
+            if (!_hasTransformCheck)
+            {
+                _checkedPosition = position;
+                _checkedRotation = rotation;
+                _checkedScale = scale;
+                _hasTransformCheck = true;
+                return false;
+            }
+
+            if ((_checkedPosition - position).sqrMagnitude < 0.0001f &&
+                Quaternion.Angle(_checkedRotation, rotation) < 0.01f &&
+                (_checkedScale - scale).sqrMagnitude < 0.000001f)
+                return false;
+
+            _checkedPosition = position;
+            _checkedRotation = rotation;
+            _checkedScale = scale;
+            return true;
         }
 
         void RequestRefresh()
