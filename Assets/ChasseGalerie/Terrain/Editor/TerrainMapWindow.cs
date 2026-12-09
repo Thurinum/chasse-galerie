@@ -14,6 +14,9 @@ namespace ChasseGalerie.Terrain.EditorTools
         const double WorldScanInterval = 1.0;
         const double GoogleMapsWidth = 1900.0;
         const double GoogleMapsHeight = 1000.0;
+        const float SelectionMarkerRadius = 7f;
+        const float SelectionGrabRadius = 13f;
+        const float SelectionSurfaceMaxOffset = 50f;
         static readonly int DragControlHint = "TerrainMapWindow.Drag".GetHashCode();
 
         [SerializeField] TerrainPack pack;
@@ -54,6 +57,15 @@ namespace ChasseGalerie.Terrain.EditorTools
         bool _dragging;
         Vector2 _dragStart;
         Vector2 _lastPanMouse;
+
+        bool _movingSelection;
+        bool _selectionUndoRecorded;
+        Transform _selectionTarget;
+        Vector2 _selectionStartMap;
+        Vector3 _selectionStartLocal;
+        Vector2 _selectionGrabOffset;
+        float _selectionHeightOffset;
+        bool _selectionFollowsSurface;
 
         Transform _canoeSource;
         float _canoeLengthMetres = 6f;
@@ -124,6 +136,7 @@ namespace ChasseGalerie.Terrain.EditorTools
             _viewArea = area;
             if (Event.current.type == EventType.Repaint) DrawMap(area);
             HandleInput(area);
+            UpdateSelectionCursor(area);
             DrawHud(area);
         }
 
@@ -204,6 +217,7 @@ namespace ChasseGalerie.Terrain.EditorTools
             if (_showVillages) DrawVillages(area);
             if (_showSites) DrawSites(area);
             DrawViewerMarker(area);
+            DrawSelectionMarker(area);
         }
 
         void DrawVillages(Rect area)
@@ -311,6 +325,180 @@ namespace ChasseGalerie.Terrain.EditorTools
 
             Handles.color = previousColor;
             Handles.EndGUI();
+        }
+
+        void DrawSelectionMarker(Rect area)
+        {
+            if (Application.isPlaying || world == null)
+                return;
+
+            var target = Selection.activeTransform;
+            if (!IsMapSelection(target))
+                return;
+
+            var screen = SelectionScreenPosition(target, area);
+            if (!area.Contains(screen))
+                return;
+
+            Handles.BeginGUI();
+            var previous = Handles.color;
+
+            Handles.color = new Color(0.25f, 0.85f, 1f, _movingSelection ? 0.35f : 0.18f);
+            Handles.DrawSolidDisc(screen, Vector3.forward, SelectionMarkerRadius + 6f);
+
+            Handles.color = _movingSelection ? Color.white : new Color(0.35f, 0.9f, 1f, 0.95f);
+            DrawCircle(screen, SelectionMarkerRadius, 40);
+
+            var tick = SelectionMarkerRadius + 4f;
+            Handles.DrawLine(
+                new Vector3(screen.x - tick, screen.y),
+                new Vector3(screen.x - SelectionMarkerRadius, screen.y));
+            Handles.DrawLine(
+                new Vector3(screen.x + SelectionMarkerRadius, screen.y),
+                new Vector3(screen.x + tick, screen.y));
+            Handles.DrawLine(
+                new Vector3(screen.x, screen.y - tick),
+                new Vector3(screen.x, screen.y - SelectionMarkerRadius));
+            Handles.DrawLine(
+                new Vector3(screen.x, screen.y + SelectionMarkerRadius),
+                new Vector3(screen.x, screen.y + tick));
+
+            Handles.color = new Color(1f, 1f, 1f, 0.95f);
+            Handles.DrawSolidDisc(screen, Vector3.forward, 2.5f);
+
+            Handles.color = previous;
+            Handles.EndGUI();
+
+            var label = new GUIContent(target.name);
+            var style = EditorStyles.whiteMiniLabel;
+            var size = style.CalcSize(label);
+            var labelRect = new Rect(
+                screen.x - size.x * 0.5f,
+                screen.y + SelectionMarkerRadius + 5f,
+                size.x,
+                size.y);
+            EditorGUI.DropShadowLabel(labelRect, label, style);
+        }
+
+        Vector2 SelectionScreenPosition(Transform target, Rect area)
+        {
+            var local = world.transform.InverseTransformPoint(target.position);
+            return WorldToScreen(new Vector2(local.x, local.z), area);
+        }
+
+        static bool IsMapSelection(Transform target)
+        {
+            if (target == null)
+                return false;
+
+            var scene = target.gameObject.scene;
+            return scene.IsValid();
+        }
+
+        void UpdateSelectionCursor(Rect area)
+        {
+            if (_movingSelection)
+            {
+                EditorGUIUtility.AddCursorRect(area, MouseCursor.MoveArrow);
+                return;
+            }
+
+            if (Application.isPlaying || world == null)
+                return;
+
+            var target = Selection.activeTransform;
+            if (!IsMapSelection(target))
+                return;
+
+            var screen = SelectionScreenPosition(target, area);
+            var rect = new Rect(
+                screen.x - SelectionGrabRadius,
+                screen.y - SelectionGrabRadius,
+                SelectionGrabRadius * 2f,
+                SelectionGrabRadius * 2f);
+            if (!rect.Contains(Event.current.mousePosition))
+                return;
+
+            EditorGUIUtility.AddCursorRect(rect, MouseCursor.MoveArrow);
+        }
+
+        bool BeginSelectionMove(Rect area, Vector2 mousePosition)
+        {
+            if (Application.isPlaying || world == null)
+                return false;
+
+            var target = Selection.activeTransform;
+            if (!IsMapSelection(target) || target == world.transform)
+                return false;
+
+            var local = world.transform.InverseTransformPoint(target.position);
+            var mapPosition = new Vector2(local.x, local.z);
+            if ((mousePosition - WorldToScreen(mapPosition, area)).sqrMagnitude >
+                SelectionGrabRadius * SelectionGrabRadius)
+                return false;
+
+            _movingSelection = true;
+            _selectionUndoRecorded = false;
+            _selectionTarget = target;
+            _selectionStartMap = mapPosition;
+            _selectionStartLocal = local;
+            _selectionGrabOffset = ScreenToWorld(mousePosition, area) - mapPosition;
+            _selectionFollowsSurface = TrySurfaceWorldHeight(mapPosition, out var surface) &&
+                                       Mathf.Abs(target.position.y - surface) <= SelectionSurfaceMaxOffset;
+            _selectionHeightOffset = _selectionFollowsSurface ? target.position.y - surface : 0f;
+
+            return true;
+        }
+
+        void MoveSelection(Vector2 mapPosition)
+        {
+            var target = _selectionTarget;
+            if (target == null)
+            {
+                _movingSelection = false;
+                return;
+            }
+
+            var local = _selectionStartLocal + new Vector3(
+                mapPosition.x - _selectionGrabOffset.x - _selectionStartMap.x,
+                0f,
+                mapPosition.y - _selectionGrabOffset.y - _selectionStartMap.y);
+
+            var position = world.transform.TransformPoint(local);
+            if (_selectionFollowsSurface &&
+                TrySurfaceWorldHeight(new Vector2(local.x, local.z), out var surface))
+                position.y = surface + _selectionHeightOffset;
+
+            if (!_selectionUndoRecorded)
+            {
+                Undo.RecordObject(target, "Move selected object");
+                _selectionUndoRecorded = true;
+            }
+
+            target.position = position;
+            EditorUtility.SetDirty(target);
+        }
+
+        void EndSelectionMove()
+        {
+            _movingSelection = false;
+            _selectionUndoRecorded = false;
+            _selectionTarget = null;
+        }
+
+        bool TrySurfaceWorldHeight(Vector2 mapPosition, out float worldHeight)
+        {
+            worldHeight = 0f;
+            if (pack == null || world == null)
+                return false;
+
+            pack.EnsureLoaded();
+            if (!pack.IsLoaded)
+                return false;
+
+            var local = new Vector3(mapPosition.x, SurfaceHeight(mapPosition), mapPosition.y);
+            worldHeight = world.transform.TransformPoint(local).y;
+            return true;
         }
 
         static void DrawCircle(Vector2 centre, float radius, int segments)
@@ -484,6 +672,31 @@ namespace ChasseGalerie.Terrain.EditorTools
             var current = Event.current;
             var controlId = GUIUtility.GetControlID(DragControlHint, FocusType.Passive);
 
+            if (_movingSelection)
+            {
+                if (current.type == EventType.MouseDrag && current.button == 0)
+                {
+                    MoveSelection(ScreenToWorld(current.mousePosition, area));
+                    current.Use();
+                    Repaint();
+                    return;
+                }
+
+                if (current.type == EventType.MouseUp && current.button == 0)
+                {
+                    EndSelectionMove();
+                    if (GUIUtility.hotControl == controlId) GUIUtility.hotControl = 0;
+                    current.Use();
+                    return;
+                }
+
+                if (current.type == EventType.MouseLeaveWindow || current.type == EventType.Ignore)
+                {
+                    EndSelectionMove();
+                    return;
+                }
+            }
+
             if (current.type == EventType.MouseUp && current.button == 0)
             {
                 _mouseDown = false;
@@ -549,6 +762,15 @@ namespace ChasseGalerie.Terrain.EditorTools
 
             if (current.type == EventType.MouseDown && current.button == 0)
             {
+                if (BeginSelectionMove(area, current.mousePosition))
+                {
+                    _mouseDown = false;
+                    _dragging = false;
+                    GUIUtility.hotControl = controlId;
+                    current.Use();
+                    return;
+                }
+
                 if (current.clickCount >= 2)
                 {
                     _mouseDown = false;
@@ -799,6 +1021,8 @@ namespace ChasseGalerie.Terrain.EditorTools
         void DrawHud(Rect area)
         {
             var text = "Scroll to zoom  ·  Drag to pan  ·  Double-click or middle-click to teleport";
+            if (!Application.isPlaying && Selection.activeTransform != null)
+                text += "  ·  Drag the marker to move the selection";
             if (world != null && _showTiles)
                 text += "  ·  " + world.ActiveTileCount + " tiles";
 
