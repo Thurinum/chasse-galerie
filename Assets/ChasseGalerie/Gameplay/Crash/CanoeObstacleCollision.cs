@@ -9,22 +9,20 @@ namespace ChasseGalerie.Gameplay
         [SerializeField] private float armDelay = 1f;
         [SerializeField] private float minImpactSpeed = 2f;
         [SerializeField] private float vfxLifetime = 2f;
+
         [Header("Tree brush")]
         [SerializeField, Range(0f, 1f)] private float treeSpeedRetention = 0.92f;
-        [SerializeField, Min(0f)] private float treeAngularKick = 0.35f;
+        [SerializeField, Min(0f)] private float treeAngularKick = 0.75f;
         [SerializeField, Min(0f)] private float treeCooldown = 0.3f;
-        [SerializeField, Min(0f)] private float treePitchKick = 0.25f;
+        [SerializeField, Min(0f)] private float treePitchKick = 0.75f;
         [SerializeField, Min(1)] private int treeMaxStacks = 6;
         [SerializeField, Min(0.1f)] private float treeStackRecoverSeconds = 1.5f;
         [SerializeField, Range(0f, 0.2f)] private float treeRetentionLossPerStack = 0.03f;
         [SerializeField, Min(0f)] private float treePitchGainPerStack = 0.35f;
         [SerializeField, Range(0f, 1f)] private float treePitchDownBias = 0.8f;
 
-        public event System.Action<Vector3, float> TreeBrushed;
-
-        private float _nextTreeBrushAt;
-
         public event System.Action<Vector3, float> Impacted;
+        public event System.Action<Vector3, float> TreeBrushed;
 
         private CanoeCrashSequence _crashSequence;
         private Rigidbody _body;
@@ -32,7 +30,7 @@ namespace ChasseGalerie.Gameplay
         private bool _triggered;
         private bool _muted;
         private float _treeStack;
-        private float _lastTreeBrushAt;
+        private float _lastTreeBrushAt = float.NegativeInfinity;
 
         private static Material _impactMaterial;
 
@@ -58,13 +56,13 @@ namespace ChasseGalerie.Gameplay
             if (speed < minImpactSpeed)
                 return;
 
+            var position = hit.WorldBounds.ClosestPoint(transform.position);
+
             if (hit.Type == TerrainPointType.Tree)
             {
-                BrushTree(hit, speed);
+                BrushTree(position, speed);
                 return;
             }
-
-            var position = hit.WorldBounds.ClosestPoint(transform.position);
 
             if (!_triggered)
             {
@@ -76,31 +74,30 @@ namespace ChasseGalerie.Gameplay
             Impacted?.Invoke(position, speed);
         }
 
-        private void BrushTree(TerrainPointHit hit, float speed)
+        private void BrushTree(Vector3 position, float speed)
         {
-            if (Time.time < _nextTreeBrushAt)
+            float elapsed = Time.time - _lastTreeBrushAt;
+
+            if (elapsed < treeCooldown)
             {
                 return;
             }
 
-            _nextTreeBrushAt = Time.time + treeCooldown;
-
-            float drained = (Time.time - _lastTreeBrushAt) / treeStackRecoverSeconds;
-            _treeStack = Mathf.Min(treeMaxStacks, Mathf.Max(0f, _treeStack - drained) + 1f);
             _lastTreeBrushAt = Time.time;
 
+            _treeStack = Mathf.Min(treeMaxStacks, Mathf.Max(0f, _treeStack - elapsed / treeStackRecoverSeconds) + 1f);
+
             float extraStacks = _treeStack - 1f;
-            Vector3 position = hit.WorldBounds.ClosestPoint(transform.position);
             float side = transform.InverseTransformPoint(position).x >= 0f ? 1f : -1f;
-
-            _body.linearVelocity *= Mathf.Clamp01(treeSpeedRetention - treeRetentionLossPerStack * extraStacks);
-
-            _body.AddTorque(transform.up * (-side * treeAngularKick), ForceMode.VelocityChange);
-            _body.AddTorque(transform.forward * (side * treeAngularKick * 0.5f), ForceMode.VelocityChange);
-
             float pitchRange = treePitchKick * (1f + treePitchGainPerStack * extraStacks);
             float pitch = Random.Range(-pitchRange * (1f - treePitchDownBias), pitchRange);
-            _body.AddTorque(transform.right * pitch, ForceMode.VelocityChange);
+
+            _body.linearVelocity *= Mathf.Clamp01(treeSpeedRetention - treeRetentionLossPerStack * extraStacks);
+            _body.AddTorque(
+                transform.up * (-side * treeAngularKick) +
+                transform.forward * (side * treeAngularKick * 0.5f) +
+                transform.right * pitch,
+                ForceMode.VelocityChange);
 
             TreeBrushed?.Invoke(position, speed);
         }
