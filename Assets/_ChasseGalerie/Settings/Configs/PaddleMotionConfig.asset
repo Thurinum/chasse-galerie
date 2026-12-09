@@ -20,14 +20,18 @@ MonoBehaviour:
   TurnTolerance: 0.4
   MinSteerForce: 80
   SteerSmoothing: 0.1
-  MaxBladeForce: 3500
+  MaxBladeForce: 35000
   MaxForwardSpeed: 80
   MaxSteerTorque: 900
+  OarSteerAuthority: 0.35
   BackstrokeMargin: 0.15
   BrakeGrip: 1100
   MaxBrakeForce: 2800
   MaxReverseSpeed: 8
-  DeskBladeGrip: 150
-  DeskBladeDrag: 70
-  RealisticBladeGrip: 300
-  RealisticBladeDrag: 60
+  IdleDrag: 0.7
+  IdleDragDelay: 0.6
+  IdleDragRamp: 1.2
+  DeskBladeGrip: 1500
+  DeskBladeDrag: 700
+  RealisticBladeGrip: 3000
+  RealisticBladeDrag: 600

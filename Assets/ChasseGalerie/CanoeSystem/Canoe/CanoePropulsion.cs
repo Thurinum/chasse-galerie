@@ -7,9 +7,12 @@ namespace ChasseGalerie
     {
         [Inject] private PaddleMotionConfig _motion;
 
+        private const float IdleInputThreshold = 0.01f;
+
         private float _paddle;
         private float _turn;
         private float _steerTorque;
+        private float _idleTime;
 
         public float Paddle
         {
@@ -38,6 +41,8 @@ namespace ChasseGalerie
             var forward = body.transform.forward;
             float forwardSpeed = Vector3.Dot(body.linearVelocity, forward);
 
+            ApplyIdleDrag(body, paddle, dt);
+
             if (paddle > 0f && forwardSpeed < _motion.MaxForwardSpeed * SpeedLimitScale)
             {
                 float magnitude = StrokeForce(paddle * _motion.FullStrokeSpeed);
@@ -63,6 +68,24 @@ namespace ChasseGalerie
             body.AddTorque(Vector3.up * _steerTorque, ForceMode.Force);
         }
 
+        private void ApplyIdleDrag(Rigidbody body, float paddle, float dt)
+        {
+            if (Mathf.Abs(paddle) > IdleInputThreshold)
+                _idleTime = 0f;
+            else
+                _idleTime += dt;
+
+            float ramp = Mathf.Clamp01((_idleTime - _motion.IdleDragDelay) / Mathf.Max(0.01f, _motion.IdleDragRamp));
+
+            if (ramp <= 0f)
+                return;
+
+            var localVelocity = body.transform.InverseTransformDirection(body.linearVelocity);
+            var drag = new Vector3(-localVelocity.x, 0f, -localVelocity.z) * (_motion.IdleDrag * ramp);
+
+            body.AddForce(body.transform.TransformDirection(drag), ForceMode.Acceleration);
+        }
+
         private float StrokeForce(float handSpeed) => BladeForce(handSpeed, _motion.StrokeGain, _motion.BladeDrag, _motion.BladeGrip, _motion.MaxBladeForce);
         private float BrakeForce(float handSpeed) => BladeForce(handSpeed, _motion.StrokeGain, _motion.BladeDrag, _motion.BrakeGrip, _motion.MaxBrakeForce);
 
@@ -80,10 +103,11 @@ namespace ChasseGalerie
                 return 0f;
 
             float net = StrokeForce(leftEffort) - StrokeForce(rightEffort);
+            float authority = Mathf.Clamp01(_motion.OarSteerAuthority);
 
             return Mathf.Abs(net) < _motion.MinSteerForce
                 ? 0f
-                : Mathf.Clamp(net * _motion.SteerArm, -_motion.MaxSteerTorque, _motion.MaxSteerTorque) / _motion.MaxSteerTorque;
+                : Mathf.Clamp(net * _motion.SteerArm, -_motion.MaxSteerTorque, _motion.MaxSteerTorque) / _motion.MaxSteerTorque * authority;
         }
     }
 }
