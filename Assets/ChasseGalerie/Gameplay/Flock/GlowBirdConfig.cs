@@ -125,36 +125,36 @@ namespace ChasseGalerie.Gameplay.Flock
 
         [Header("Impact")]
         [Tooltip("Roll spin added to the canoe, in radians per second.")]
-        [Min(0f)] public float SideRollImpulse = 9f;
+        [Min(0f)] public float SideRollImpulse = 2f;
 
         [Tooltip("Pitch spin added to the canoe, in radians per second.")]
-        [Min(0f)] public float SidePitchImpulse = 5f;
+        [Min(0f)] public float SidePitchImpulse = 0.5f;
 
         [Tooltip("Extra pitch spin when the bird comes in from above, in radians per second.")]
-        [Min(0f)] public float TopPitchImpulse = 7f;
+        [Min(0f)] public float TopPitchImpulse = 1f;
 
         [Tooltip("Linear velocity added to the canoe along the impact direction, in metres per second.")]
-        [Min(0f)] public float LinearImpulse = 24f;
+        [Min(0f)] public float LinearImpulse = 2f;
 
         [Tooltip("Downward velocity added to the canoe on a hit from above, in metres per second.")]
-        [Min(0f)] public float TopDownImpulse = 12f;
+        [Min(0f)] public float TopDownImpulse = 0.1f;
 
         [Tooltip("Multiplier applied to the whole impact, spin included.")]
-        [Min(0f)] public float ImpactForceMultiplier = 2f;
+        [Min(0f)] public float ImpactForceMultiplier = 1f;
 
         [Tooltip("Hard cap on the canoe speed produced by a bird hit, in metres per second.")]
-        [Min(1f)] public float MaxImpactSpeed = 90f;
+        [Min(1f)] public float MaxImpactSpeed = 8f;
 
         [Tooltip("Yaw spin added to the canoe on a hit, in radians per second.")]
-        [Min(0f)] public float YawSpinImpulse = 10f;
+        [Min(0f)] public float YawSpinImpulse = 2.5f;
 
         [Tooltip("Random spin added around every axis, in radians per second.")]
-        [Min(0f)] public float RandomSpinImpulse = 6f;
+        [Min(0f)] public float RandomSpinImpulse = 1.5f;
 
         [Tooltip("Seconds the canoe's auto-levelling and angular drag are weakened after a hit.")]
-        [Min(0f)] public float DestabilizeDuration = 3f;
+        [Min(0f)] public float DestabilizeDuration = 1.5f;
 
         [Tooltip("Scale applied to auto-levelling while destabilized. Lower forces the player to stabilize.")]
-        [Range(0f, 1f)] public float DestabilizeLevelScale = 0.15f;
+        [Range(0f, 1f)] public float DestabilizeLevelScale = 0.2f;
     }
 }
