@@ -49,11 +49,11 @@ MonoBehaviour:
   ArriveRadius: 12
   GrabRadius: 3.75
   GrabSetupDistance: 12
-  SideRollImpulse: 22.5
-  SidePitchImpulse: 14.14
-  TopPitchImpulse: 18.78
-  LinearImpulse: 24
-  TopDownImpulse: 28.9
+  SideRollImpulse: 20
+  SidePitchImpulse: 20
+  TopPitchImpulse: 10
+  LinearImpulse: 20
+  TopDownImpulse: 10
   ImpactForceMultiplier: 2
   MaxImpactSpeed: 90
   YawSpinImpulse: 10
