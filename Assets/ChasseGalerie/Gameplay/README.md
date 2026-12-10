@@ -94,9 +94,10 @@ The model itself supplies `StrokeMultiplier`, `SpeedLimitMultiplier`, `SteerAuth
 - `RoomAcoustics` drives the single scene `MetaXRAudioRoomAcousticProperties` (listener-locked), switching between serialized `exterior` and `interior` presets (size, six material presets, clutter) when an `AmbienceVolume` weight crosses `switchThreshold`; `IsInterior` reports the state.
 - `PaddleAudio` is an `IInitializable`/`IDisposable` service that creates two air and two accent 3D sources and plays them on `OarController.StrokeStarted(int side, float speed)`, positioned by `PaddleSideOffset`/`PaddleForwardOffset` with speed-mapped pitch and volume; the accent is skipped below `PaddleAccentThreshold`.
 - `DrinkAudio` plays a 3D clip at `AlcoholismComponent.MouthPosition` on `DrinkStarted`, throttled by `DrinkCooldown` with `DrinkPitchJitter`.
+- `ChurchBellToll` plays `AudioConfig.ChurchBellClip` once at the start of the run, when the clock strikes midnight; it holds for `ChurchBellHoldSeconds`, fades over `ChurchBellFadeOutSeconds`, and stops when the run ends.
 - `ImpactAudio` also owns the flock audio: a small pooled set of crow and whoosh sources (`BirdVoices`), throttled globally by `BirdCrowCooldown` / `BirdWhooshCooldown` and played at priority 200. The flock no longer creates one source per bird, so bird count cannot exhaust the voice budget; when voices run out, birds are virtualized before ambience or impacts. `AudioConfig` holds the clips and tuning.
 
-`PaddleAudio` and `DrinkAudio` are bound with `BindInterfacesAndSelfTo(...).AsSingle().NonLazy()`; `SoundAmbience` is bound from the hierarchy.
+`PaddleAudio`, `DrinkAudio` and `ChurchBellToll` are bound with `BindInterfacesAndSelfTo(...).AsSingle().NonLazy()`; `SoundAmbience` is bound from the hierarchy.
 
 ## Storm, time of day, feedback
 
@@ -173,6 +174,7 @@ Event flow:
 | `Audio/AmbienceVolume.cs` | Box region weight for audio layers. |
 | `Audio/PaddleAudio.cs` | Stroke-triggered one-shots. |
 | `Audio/DrinkAudio.cs` | Gulp one-shot at the mouth. |
+| `Audio/ChurchBellToll.cs` | Midnight church bell toll at the start of the run. |
 | `Audio/AudioConfig.cs` | Clips and audio tuning. |
 | `Storm/SkyStorm.cs` | Storm capture, turbulence, descent, release. |
 | `Storm/StormConfig.cs` | Storm tuning. |

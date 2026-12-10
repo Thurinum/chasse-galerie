@@ -23,6 +23,7 @@ namespace ChasseGalerie.Gameplay
             Container.BindInterfacesAndSelfTo<FlyingObstacleController>().AsSingle().NonLazy();
             Container.BindInterfacesAndSelfTo<PaddleAudio>().AsSingle().NonLazy();
             Container.BindInterfacesAndSelfTo<DrinkAudio>().AsSingle().NonLazy();
+            Container.BindInterfacesAndSelfTo<ChurchBellToll>().AsSingle().NonLazy();
             Container.BindInterfacesAndSelfTo<ImpactAudio>().AsSingle().NonLazy();
             Container.Bind<CanoeControlMode>()
                 .FromMethod(ctx => new CanoeControlMode

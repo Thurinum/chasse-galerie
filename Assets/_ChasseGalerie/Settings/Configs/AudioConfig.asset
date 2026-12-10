@@ -20,6 +20,10 @@ MonoBehaviour:
   PaddleClip: {fileID: 8300000, guid: 8f808ce68723cfa45bcc458726daa08e, type: 3}
   PaddleAccentClip: {fileID: 8300000, guid: 461ec5af598a84f499ce6cd3bac5eebc, type: 3}
   DrinkClip: {fileID: 8300000, guid: c4c9201a584542a4884b2ee01397ba8e, type: 3}
+  ChurchBellClip: {fileID: 8300000, guid: d25a3f4e30f39c24d93bc9eb165f8861, type: 3}
+  ChurchBellVolume: 0.8
+  ChurchBellHoldSeconds: 10
+  ChurchBellFadeOutSeconds: 2
   AmbienceFadeTime: 3
   AmbienceOverlayFadeTime: 0.6
   AmbienceDriftDepth: 0.1

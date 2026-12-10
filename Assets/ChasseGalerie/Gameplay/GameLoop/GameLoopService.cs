@@ -1,4 +1,5 @@
 using System;
+using ChasseGalerie.Gameplay.Audio;
 using UnityEngine;
 using Zenject;
 
@@ -15,6 +16,7 @@ namespace ChasseGalerie.Gameplay
     public sealed class GameLoopService : MonoBehaviour
     {
         [Inject] private GameLoopConfig _config;
+        [Inject] private ChurchBellToll _churchBells;
 
         [SerializeField] private GoalVolume goalVolume;
         [SerializeField] private TimeOfDayController timeOfDay;
@@ -43,6 +45,7 @@ namespace ChasseGalerie.Gameplay
             _elapsed = 0f;
             Progress = 0f;
             timeOfDay.SetTimeOfDay(_config.StartHour);
+            _churchBells?.Toll();
             _state = GameLoopState.Running;
             ClockUpdated?.Invoke(0f);
         }
@@ -54,7 +57,7 @@ namespace ChasseGalerie.Gameplay
 
             if (crashSequence != null && crashSequence.IsActive)
             {
-                _state = GameLoopState.Lost;
+                FinishRun(GameLoopState.Lost);
                 return;
             }
 
@@ -97,19 +100,25 @@ namespace ChasseGalerie.Gameplay
         public void NotifyGoalReached()
         {
             if (_state == GameLoopState.Running)
-                _state = GameLoopState.Completed;
+                FinishRun(GameLoopState.Completed);
         }
 
         private void ResolveDeadline()
         {
             if (goalVolume != null && goalVolume.Reached)
             {
-                _state = GameLoopState.Completed;
+                FinishRun(GameLoopState.Completed);
                 return;
             }
 
-            _state = GameLoopState.Lost;
+            FinishRun(GameLoopState.Lost);
             crashSequence.Begin();
+        }
+
+        private void FinishRun(GameLoopState state)
+        {
+            _state = state;
+            _churchBells?.Stop();
         }
     }
 }

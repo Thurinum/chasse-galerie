@@ -16,6 +16,18 @@ namespace ChasseGalerie.Gameplay.Audio
         public AudioClip PaddleAccentClip;
         public AudioClip DrinkClip;
 
+        [Header("Church Bell")]
+        [Tooltip("Tolled once when the clock strikes midnight at the start of the run.")]
+        public AudioClip ChurchBellClip;
+
+        [Range(0f, 1f)] public float ChurchBellVolume = 0.8f;
+
+        [Tooltip("Seconds the bell tolls at full volume before it starts to fade out.")]
+        [Min(0f)] public float ChurchBellHoldSeconds = 10f;
+
+        [Tooltip("Seconds the bell takes to fade out once the hold time is over.")]
+        [Min(0f)] public float ChurchBellFadeOutSeconds = 2f;
+
         [Header("Ambience")]
         [Tooltip("Seconds the bed takes to fade in or out.")]
         [Min(0f)] public float AmbienceFadeTime = 3f;
