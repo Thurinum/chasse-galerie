@@ -43,7 +43,7 @@ namespace ChasseGalerie.Gameplay
         [Min(0.05f)] public float GustInterval = 0.3f;
 
         [Header("Pitch Guidance")]
-        [Tooltip("Nose-down pitch in degrees the storm smoothly steers the canoe toward. Roll and yaw are left untouched.")]
+        [Tooltip("Nose-down bias added to the player's pitch target, in degrees. With the default 30 degrees of max pitch, pulling fully back holds level flight. Roll and yaw are left untouched.")]
         [Min(0f)] public float PitchDownAngle = 30f;
 
         [Tooltip("Spring pulling the pitch toward the nose-down angle.")]

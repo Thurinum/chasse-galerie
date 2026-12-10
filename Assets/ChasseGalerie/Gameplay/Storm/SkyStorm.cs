@@ -13,6 +13,7 @@ namespace ChasseGalerie.Gameplay
     {
         [Inject] private StormConfig _config;
         [Inject] private CanoeDriver _driver;
+        [Inject] private CanoeLiftConfig _lift;
         [Inject] private CanoeCrashSequence _crash;
         [Inject] private ProceduralTerrainWorld _terrain;
 
@@ -168,7 +169,10 @@ namespace ChasseGalerie.Gameplay
         {
             var forward = body.transform.forward;
             var pitchAngle = Mathf.Asin(Mathf.Clamp(forward.y, -1f, 1f));
-            var targetPitch = -_config.PitchDownAngle * Mathf.Deg2Rad;
+            var playerTarget = _driver != null && _lift != null
+                ? _driver.Attitude.PitchInput * _lift.MaxPitch * Mathf.Deg2Rad
+                : 0f;
+            var targetPitch = playerTarget - _config.PitchDownAngle * Mathf.Deg2Rad;
             var pitchRate = body.transform.InverseTransformDirection(body.angularVelocity).x;
 
             var torque = (pitchAngle - targetPitch) * _config.PitchGuidanceSpring
