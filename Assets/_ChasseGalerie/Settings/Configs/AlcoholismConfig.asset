@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: AlcoholismConfig
   m_EditorClassIdentifier: CanoeSystem::ChasseGalerie.AlcoholismConfig
   DrinkRate: 0.28
-  SoberRate: 0.06
+  SoberRate: 0.02
   LevelSmoothing: 3
   SipDistance: 0.16
   SipTiltDegrees: 55

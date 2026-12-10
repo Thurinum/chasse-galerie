@@ -13,7 +13,7 @@ namespace ChasseGalerie
         private float _strokeNoise;
         private float _noiseSeed;
         private float _noiseTime;
-
+    
         public float Level => _level;
         public float Smoothed => _smoothed;
         public bool IsDrunk => _level > 0.01f;
