@@ -24,6 +24,13 @@ namespace ChasseGalerie
 
         public bool IsDestabilized => Time.time < _destabilizedUntil;
 
+        public float MaxImpactSpinRate(float maxDegrees)
+        {
+            var drag = Mathf.Min(_config.YawDrag, Mathf.Min(_config.PitchDrag, _config.RollDrag));
+            var decay = Mathf.Max(0.01f, drag * Mathf.Clamp01(_config.DestabilizeDragScale));
+            return Mathf.Max(0f, maxDegrees) * Mathf.Deg2Rad * decay;
+        }
+
         public void Destabilize(Rigidbody body, float duration, float levelScale)
         {
             _destabilizedUntil = Mathf.Max(_destabilizedUntil, Time.time + Mathf.Max(0f, duration));

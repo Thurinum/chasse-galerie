@@ -44,6 +44,13 @@ MonoBehaviour:
   WhooshSpeedMax: 32
   WhooshPitchMin: 0.88
   WhooshPitchMax: 1.12
+  CueClip: {fileID: 8300000, guid: 2f73daac97f049d7864892ec7a0efe27, type: 3}
+  CueCooldown: 0.8
+  CueMinDistance: 4
+  CueMaxDistance: 160
+  CueVolume: 0.9
+  CuePitchMin: 0.92
+  CuePitchMax: 1.08
   PaddleVolume: 0.85
   PaddleAccentVolume: 0.5
   PaddleAccentThreshold: 0.25

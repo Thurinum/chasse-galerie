@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: PlayerConfig
   m_EditorClassIdentifier: ChasseGalerie.Gameplay::ChasseGalerie.Gameplay.PlayerConfig
   AlignSpawnHeading: 0
-  UseDesktopControls: 1
+  UseDesktopControls: 0
   DesktopThrottle: 0.5
   DesktopTurn: 1
   WheelPitchStep: 0.1

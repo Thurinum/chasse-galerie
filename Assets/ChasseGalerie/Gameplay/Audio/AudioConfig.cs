@@ -85,6 +85,24 @@ namespace ChasseGalerie.Gameplay.Audio
 
         [Range(0.5f, 1.5f)] public float WhooshPitchMax = 1.12f;
 
+        [Tooltip("Spatial 3D cue played at the bird when it turns back and joins the curtain heading for the canoe. Leave empty to disable the cue.")]
+        public AudioClip CueClip;
+
+        [Tooltip("Seconds between bird cues across the whole flock.")]
+        [Min(0f)] public float CueCooldown = 0.8f;
+
+        [Tooltip("Distance at which the bird cue starts to fade with distance.")]
+        [Min(0.1f)] public float CueMinDistance = 4f;
+
+        [Tooltip("Distance at which the bird cue becomes inaudible. Keep it above the circling distance so the approach always reads.")]
+        [Min(1f)] public float CueMaxDistance = 160f;
+
+        [Range(0f, 1f)] public float CueVolume = 0.9f;
+
+        [Range(0.5f, 1.5f)] public float CuePitchMin = 0.92f;
+
+        [Range(0.5f, 1.5f)] public float CuePitchMax = 1.08f;
+
         [Header("Paddle")]
         [Range(0f, 1f)] public float PaddleVolume = 0.85f;
 

@@ -206,8 +206,10 @@ namespace ChasseGalerie
 
             HandLocal = handLocal;
             HandVelocity = _smoothedHandVelocity;
-            ForwardSpeed = Vector3.Dot(_smoothedHandVelocity, canoe.forward);
-            LateralSpeed = Vector3.Dot(_smoothedHandVelocity, canoe.right);
+
+            var worldVelocity = canoe.TransformDirection(_smoothedHandVelocity);
+            ForwardSpeed = Vector3.Dot(worldVelocity, canoe.forward);
+            LateralSpeed = Vector3.Dot(worldVelocity, canoe.right);
         }
 
         private void UpdateTarget(Vector3 handLocal)

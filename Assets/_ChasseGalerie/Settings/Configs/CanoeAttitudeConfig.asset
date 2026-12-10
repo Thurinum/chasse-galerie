@@ -20,5 +20,5 @@ MonoBehaviour:
   RestabilizeDelay: 1
   LevelSpring: 6
   LevelDamping: 4.5
-  DestabilizeAngularMultiplier: 4
-  DestabilizeDragScale: 0.25
+  DestabilizeAngularMultiplier: 2
+  DestabilizeDragScale: 0.45

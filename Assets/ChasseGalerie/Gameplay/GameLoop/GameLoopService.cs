@@ -27,6 +27,8 @@ namespace ChasseGalerie.Gameplay
 
         public float Progress { get; private set; }
 
+        public bool Paused { get; set; }
+
         public event Action<float> ClockUpdated;
 
         private void Awake()
@@ -53,6 +55,9 @@ namespace ChasseGalerie.Gameplay
         private void Update()
         {
             if (_state != GameLoopState.Running)
+                return;
+
+            if (Paused)
                 return;
 
             if (crashSequence != null && crashSequence.IsActive)

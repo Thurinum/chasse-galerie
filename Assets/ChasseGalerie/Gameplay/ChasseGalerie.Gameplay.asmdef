@@ -9,6 +9,7 @@
         "Unity.XR.Interaction.Toolkit",
         "Unity.InputSystem",
         "Unity.RenderPipelines.Core.Runtime",
+        "UnityEngine.UI",
         "ConfigRegistry",
         "Meta.XR.Audio"
     ],

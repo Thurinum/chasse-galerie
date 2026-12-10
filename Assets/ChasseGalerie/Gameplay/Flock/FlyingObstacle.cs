@@ -25,20 +25,14 @@ namespace ChasseGalerie.Gameplay.Flock
         private Vector3 _previousTargetPosition;
         private Vector3 _targetVelocity;
         private bool _hasTargetSample;
-        private bool _launched;
         private bool _crowPlayed;
+        private bool _cuePlayed;
         private bool _whooshPlayed;
         private bool _grabReady;
-        private bool _braking;
         private float _lastDistance = -1f;
-        private float _currentSpeed;
-        private float _brakeUntil;
         private float _attackSide = 1f;
         private float _clearanceOffset;
         private float _lateralOffset;
-        private float _stateLead;
-        private float _brakeAltitude;
-        private Vector3 _brakeDirection = Vector3.forward;
 
         public Vector3 Velocity => _velocity;
 
@@ -60,23 +54,17 @@ namespace ChasseGalerie.Gameplay.Flock
 
         private void OnEnable()
         {
-            _launched = false;
             _hasTargetSample = false;
             _crowPlayed = false;
+            _cuePlayed = false;
             _whooshPlayed = false;
             _grabReady = false;
-            _braking = false;
-            _brakeUntil = 0f;
             _lastDistance = -1f;
             _targetVelocity = Vector3.zero;
             _playerBody = null;
-            _currentSpeed = 0f;
             _attackSide = 1f;
             _clearanceOffset = 0f;
             _lateralOffset = 0f;
-            _stateLead = 0f;
-            _brakeAltitude = 0f;
-            _brakeDirection = Vector3.forward;
 
             if (_animator != null)
                 _animator.Play("Fly", 0, 0f);
@@ -92,14 +80,6 @@ namespace ChasseGalerie.Gameplay.Flock
             if (_playerBody == null && _player != null)
                 _playerBody = _player.GetComponentInParent<Rigidbody>();
 
-            var target = TargetPosition();
-            var jitter = Mathf.Max(0f, _config.StateLeadJitter);
-            _stateLead = Mathf.Max(0f, _config.StateLeadDistance + Random.Range(-jitter, jitter));
-            _braking = !IsBehind(transform.position, target);
-
-            if (_braking)
-                BeginBrake(target);
-
             if (flock != null && !flock.Birds.Contains(this))
                 flock.Birds.Add(this);
         }
@@ -107,7 +87,6 @@ namespace ChasseGalerie.Gameplay.Flock
         public void Launch(Vector3 initialVelocity)
         {
             _velocity = initialVelocity;
-            _launched = true;
         }
 
         private void FixedUpdate()
@@ -124,10 +103,12 @@ namespace ChasseGalerie.Gameplay.Flock
                 return;
 
             var target = TargetPosition();
+            var previousTarget = _previousTargetPosition;
 
             if (!_hasTargetSample)
             {
                 _previousTargetPosition = target;
+                previousTarget = target;
                 _hasTargetSample = true;
             }
 
@@ -137,54 +118,48 @@ namespace ChasseGalerie.Gameplay.Flock
             if (_playerBody == null)
                 _playerBody = _player.GetComponentInParent<Rigidbody>();
 
-            if (!_launched)
-            {
-                var direction = target - transform.position;
-
-                if (direction.sqrMagnitude < 0.0001f)
-                    direction = transform.forward;
-
-                _velocity = direction.normalized * _config.Speed;
-                _launched = true;
-            }
+            var position = transform.position;
+            var forward = FlatForward();
 
             if (!_crowPlayed)
             {
                 _crowPlayed = true;
-                _impactAudio?.PlayBirdCrow(transform.position);
+                _impactAudio?.PlayBirdCrow(position);
             }
 
-            var position = transform.position;
-            var distance = (target - position).magnitude;
+            if (!_cuePlayed && (target - position).magnitude <= Mathf.Max(0f, _config.CueDistance))
+            {
+                _cuePlayed = true;
+                _impactAudio?.PlayBirdCue(position);
+            }
 
-            if (!_grabReady && distance <= _config.GrabSetupDistance)
+            if (!_grabReady && (target - position).magnitude <= _config.GrabSetupDistance)
                 SetupGrab();
 
-            UpdateAttackState(position, target);
+            if (PassedBehind(position, target, forward))
+            {
+                _flock?.Remove(this);
+                Destroy(gameObject);
+                return;
+            }
 
-            var targetSpeed = ResolveSpeed();
-            _currentSpeed = _currentSpeed <= 0f
-                ? targetSpeed
-                : Mathf.MoveTowards(_currentSpeed, targetSpeed, _config.MaxAcceleration * dt);
-
-            var acceleration = Steering(position, _velocity, target, _currentSpeed);
+            var acceleration = Steering(position, _velocity, target, forward);
             var nextPosition = position + _velocity * dt + acceleration * (0.5f * dt * dt);
-            var nextAcceleration = Steering(nextPosition, _velocity + acceleration * dt, target, _currentSpeed);
+            var nextAcceleration = Steering(nextPosition, _velocity + acceleration * dt, target, forward);
 
             _velocity += (acceleration + nextAcceleration) * (0.5f * dt);
 
-            if (_velocity.sqrMagnitude > _currentSpeed * _currentSpeed)
-                _velocity = _velocity.normalized * _currentSpeed;
+            var maxSpeed = Mathf.Max(2f, Mathf.Max(0f, _config.AdvanceSpeed) + Mathf.Max(0f, _config.AltitudeSpeed));
+
+            if (_velocity.sqrMagnitude > maxSpeed * maxSpeed)
+                _velocity = _velocity.normalized * maxSpeed;
 
             transform.position = nextPosition;
-
-            if (_velocity.sqrMagnitude > 0.0001f)
-                transform.rotation = Quaternion.LookRotation(_velocity, Vector3.up) * Quaternion.Euler(_config.FacingOffsetEuler);
-
+            UpdateRotation();
             UpdateTrailLength();
 
-            if (IsInAttackArc(position, target) &&
-                SegmentHitsSphere(position, nextPosition, target, _config.HitRadius))
+            if (IsInAttackArc(position, target, forward) &&
+                SegmentHitsSphere(position - previousTarget, nextPosition - target, Vector3.zero, _config.HitRadius))
             {
                 ApplyImpact();
                 BirdPopVfx.Spawn(transform.position, _config.BirdPopMaterial);
@@ -208,118 +183,57 @@ namespace ChasseGalerie.Gameplay.Flock
             _lastDistance = newDistance;
         }
 
-        private void UpdateTrailLength()
+        private bool PassedBehind(Vector3 position, Vector3 target, Vector3 forward)
         {
-            if (_trail == null)
-                return;
+            var offset = position - target;
+            offset.y = 0f;
 
-            var maxTime = Mathf.Max(0.05f, _config.TrailMaxTime);
-            var minTime = Mathf.Clamp(_config.TrailMinTime, 0.05f, maxTime);
-            var speed = Mathf.Max(0.1f, _velocity.magnitude);
-            _trail.time = Mathf.Clamp(_config.TrailLength / speed, minTime, maxTime);
+            return Vector3.Dot(offset, forward) < -Mathf.Max(0f, _config.DespawnBehindDistance);
         }
 
-        private void UpdateAttackState(Vector3 position, Vector3 target)
+        private Vector3 Steering(Vector3 position, Vector3 velocity, Vector3 target, Vector3 forward)
         {
-            var ahead = AheadDistance(position, target);
-
-            if (_braking)
-            {
-                if (Time.time >= _brakeUntil && ahead < -_config.StateTrailDistance)
-                    _braking = false;
-                return;
-            }
-
-            if (ahead <= _stateLead)
-                return;
-
-            BeginBrake(target);
+            var desired = AdvanceDesired(position, target, forward);
+            var acceleration = (desired - velocity) * _config.AdvanceSteering;
+            return Vector3.ClampMagnitude(acceleration, Mathf.Max(0f, _config.AdvanceMaxAcceleration));
         }
 
-        private void BeginBrake(Vector3 target)
+        private Vector3 AdvanceDesired(Vector3 position, Vector3 target, Vector3 forward)
         {
-            _braking = true;
-            _brakeUntil = Time.time + Mathf.Max(0f, _config.BrakeHoldTime);
-            _brakeDirection = FlatForward();
-            _brakeAltitude = target.y + _attackSide * Mathf.Max(0f, _config.BrakeClearance);
-        }
+            var lane = ApproachPoint(target, forward) - position;
 
-        private float ResolveSpeed()
-        {
-            var playerSpeed = _playerBody != null ? _playerBody.linearVelocity.magnitude : _targetVelocity.magnitude;
+            if (lane.sqrMagnitude < 0.0001f)
+                lane = forward;
 
-            if (_braking)
-                return Mathf.Max(_config.MinBrakeSpeed, playerSpeed * _config.BrakeSpeedMultiplier);
-
-            return Mathf.Max(_config.Speed, playerSpeed * _config.RushSpeedMultiplier + _config.RushSpeedBonus);
-        }
-
-        private Vector3 Steering(Vector3 position, Vector3 velocity, Vector3 target, float speed)
-        {
-            var desired = _braking
-                ? BrakeDesired(position, velocity, speed)
-                : RushDesired(position, velocity, target, speed);
-            var acceleration = (desired - velocity) * _config.SteeringResponsiveness;
-            return Vector3.ClampMagnitude(acceleration, _config.MaxAcceleration);
-        }
-
-        private Vector3 RushDesired(Vector3 position, Vector3 velocity, Vector3 target, float speed)
-        {
-            var forward = FlatForward();
-            var right = Vector3.Cross(Vector3.up, forward);
-            var clearance = Mathf.Max(_config.BrakeClearance, _config.RushClearance + _clearanceOffset);
-            var aim = target
-                + forward * _config.RushLeadDistance
-                + right * _lateralOffset
-                + Vector3.up * (_attackSide * clearance);
-
-            var toAim = aim - position;
-            var distance = toAim.magnitude;
-            var arrive = Mathf.Max(1f, _config.ArriveRadius);
-            var arriveSpeed = speed * Mathf.Clamp01(distance / arrive);
-            var direction = distance > 0.001f ? toAim / distance : velocity.normalized;
-            direction += BoidsDirection(position);
+            var direction = lane.normalized + BoidsDirection(position);
 
             if (direction.sqrMagnitude < 0.0001f)
-                direction = velocity.sqrMagnitude > 0.0001f ? velocity.normalized : forward;
+                direction = forward;
 
-            var playerVelocity = _playerBody != null ? _playerBody.linearVelocity : _targetVelocity;
-            var desired = playerVelocity + direction.normalized * arriveSpeed;
-
-            if (desired.sqrMagnitude > speed * speed)
-                desired = desired.normalized * speed;
+            var desired = direction.normalized * Mathf.Max(0f, _config.AdvanceSpeed);
+            desired.y = Mathf.Clamp(target.y - position.y, -1f, 1f) * Mathf.Max(0f, _config.AltitudeSpeed);
 
             return desired;
         }
 
-        private Vector3 BrakeDesired(Vector3 position, Vector3 velocity, float speed)
+        private Vector3 ApproachPoint(Vector3 target, Vector3 forward)
         {
-            var lookAhead = Mathf.Max(1f, _config.BrakeLeadDistance);
-            var aim = new Vector3(
-                position.x + _brakeDirection.x * lookAhead,
-                _brakeAltitude,
-                position.z + _brakeDirection.z * lookAhead);
+            var right = Vector3.Cross(Vector3.up, forward);
+            var clearance = Mathf.Max(0f, _config.CurtainClearance + _clearanceOffset);
 
-            var direction = aim - position;
-            direction += BoidsDirection(position);
-
-            if (direction.sqrMagnitude < 0.0001f)
-                direction = velocity.sqrMagnitude > 0.0001f ? velocity.normalized : _brakeDirection;
-
-            return direction.normalized * speed;
+            return target
+                   + right * (_lateralOffset * Mathf.Clamp01(_config.AdvanceAimKeep))
+                   + Vector3.up * (_attackSide * clearance);
         }
 
         private Vector3 BoidsDirection(Vector3 position)
         {
-            if (_flock == null || _flock.Birds.Count <= 1)
+            if (_flock == null || _flock.Birds.Count <= 1 || _config.SeparationWeight <= 0f)
                 return Vector3.zero;
 
             var neighborRadiusSquared = _config.NeighborRadius * _config.NeighborRadius;
             var separationRadiusSquared = _config.SeparationDistance * _config.SeparationDistance;
             var separation = Vector3.zero;
-            var alignment = Vector3.zero;
-            var cohesion = Vector3.zero;
-            var count = 0;
 
             for (var i = 0; i < _flock.Birds.Count; i++)
             {
@@ -335,32 +249,32 @@ namespace ChasseGalerie.Gameplay.Flock
                     continue;
 
                 if (squaredDistance < separationRadiusSquared)
-                    separation += offset / Mathf.Sqrt(squaredDistance);
-
-                alignment += other.Velocity;
-                cohesion += other.transform.position;
-                count++;
+                    separation += offset / squaredDistance;
             }
 
-            if (count == 0)
+            if (separation.sqrMagnitude < 0.000001f)
                 return Vector3.zero;
 
-            var direction = Vector3.zero;
+            return separation.normalized * _config.SeparationWeight;
+        }
 
-            if (separation.sqrMagnitude > 0.000001f)
-                direction += separation.normalized * _config.SeparationWeight;
+        private void UpdateTrailLength()
+        {
+            if (_trail == null)
+                return;
 
-            var averageVelocity = alignment / count;
+            var maxTime = Mathf.Max(0.05f, _config.TrailMaxTime);
+            var minTime = Mathf.Clamp(_config.TrailMinTime, 0.05f, maxTime);
+            var speed = Mathf.Max(0.1f, _velocity.magnitude);
+            _trail.time = Mathf.Clamp(_config.TrailLength / speed, minTime, maxTime);
+        }
 
-            if (averageVelocity.sqrMagnitude > 0.000001f)
-                direction += averageVelocity.normalized * _config.AlignmentWeight;
+        private void UpdateRotation()
+        {
+            if (_velocity.sqrMagnitude < 0.0001f)
+                return;
 
-            var cohesionDirection = cohesion / count - position;
-
-            if (cohesionDirection.sqrMagnitude > 0.000001f)
-                direction += cohesionDirection.normalized * _config.CohesionWeight;
-
-            return direction;
+            transform.rotation = Quaternion.LookRotation(_velocity, Vector3.up) * Quaternion.Euler(_config.FacingOffsetEuler);
         }
 
         private void SetupGrab()
@@ -448,12 +362,15 @@ namespace ChasseGalerie.Gameplay.Flock
                 UnityEngine.Random.Range(-1f, 1f),
                 UnityEngine.Random.Range(-1f, 1f),
                 UnityEngine.Random.Range(-1f, 1f)) * _config.RandomSpinImpulse;
-            var angular = new Vector3(pitch, -side * _config.YawSpinImpulse, roll) + randomSpin;
-            var impulse = direction * _config.LinearImpulse + Vector3.down * (top * _config.TopDownImpulse);
             var impactScale = Mathf.Max(0f, _config.ImpactForceMultiplier);
+            var angular = (new Vector3(pitch, -side * _config.YawSpinImpulse, roll) + randomSpin) * impactScale;
+            var impulse = direction * _config.LinearImpulse + Vector3.down * (top * _config.TopDownImpulse);
+
+            if (_canoe != null && _config.MaxImpactSpinDegrees > 0f)
+                angular = Vector3.ClampMagnitude(angular, _canoe.Attitude.MaxImpactSpinRate(_config.MaxImpactSpinDegrees));
 
             var currentSpeed = body.linearVelocity.magnitude;
-            body.angularVelocity += body.transform.TransformDirection(angular) * impactScale;
+            body.angularVelocity += body.transform.TransformDirection(angular);
             body.linearVelocity = Vector3.ClampMagnitude(
                 body.linearVelocity + impulse * impactScale,
                 Mathf.Max(currentSpeed, _config.MaxImpactSpeed));
@@ -476,19 +393,7 @@ namespace ChasseGalerie.Gameplay.Flock
             return flat.sqrMagnitude > 0.0001f ? flat.normalized : Vector3.forward;
         }
 
-        private bool IsBehind(Vector3 position, Vector3 target)
-        {
-            return AheadDistance(position, target) < 0f;
-        }
-
-        private float AheadDistance(Vector3 position, Vector3 target)
-        {
-            var offset = position - target;
-            offset.y = 0f;
-            return Vector3.Dot(offset, FlatForward());
-        }
-
-        private bool IsInAttackArc(Vector3 position, Vector3 target)
+        private bool IsInAttackArc(Vector3 position, Vector3 target, Vector3 forward)
         {
             var offset = position - target;
             offset.y = 0f;
@@ -497,7 +402,7 @@ namespace ChasseGalerie.Gameplay.Flock
                 return true;
 
             var arc = Mathf.Clamp(_config.AttackArcDegrees, 0f, 180f) * Mathf.Deg2Rad;
-            return Vector3.Dot(offset.normalized, FlatForward()) >= Mathf.Cos(arc);
+            return Vector3.Dot(offset.normalized, forward) >= Mathf.Cos(arc);
         }
 
         private static bool SegmentHitsSphere(Vector3 from, Vector3 to, Vector3 center, float radius)

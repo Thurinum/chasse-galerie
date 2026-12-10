@@ -17,50 +17,41 @@ MonoBehaviour:
   TrailLength: 4
   TrailMinTime: 0.3
   TrailMaxTime: 2
-  MaxSpawnHeightAbovePlayer: 50
-  CanopyHeight: 35
-  MinSpawnInterval: 1
-  MaxSpawnInterval: 3
+  SpawnDistance: 0
+  SpawnHeightSpread: 8
+  MinHeightAboveGround: 3
+  MinSpawnInterval: 0.5
+  MaxSpawnInterval: 1.5
   MinFlockSize: 1
-  MaxFlockSize: 10
-  FlockSpacing: 12
-  MinDirectionChange: 120
-  MaxBirds: 15
-  Speed: 22
-  MaxAcceleration: 120
-  SteeringResponsiveness: 8
+  MaxFlockSize: 2
+  MaxBirds: 10
   HitRadius: 1.5
   FacingOffsetEuler: {x: 0, y: 0, z: 0}
   AttackArcDegrees: 120
+  AdvanceSpeed: 4
+  AltitudeSpeed: 10
+  AdvanceSteering: 1.2
+  AdvanceMaxAcceleration: 6
+  AdvanceAimKeep: 0.6
+  CurtainHalfWidth: 35
+  CurtainClearance: 0
+  CurtainClearanceJitter: 1.2
+  DespawnBehindDistance: 150
+  CueDistance: 90
   NeighborRadius: 20
-  SeparationDistance: 8
+  SeparationDistance: 12
   SeparationWeight: 1.8
-  AlignmentWeight: 0.8
-  CohesionWeight: 0.6
-  RushSpeedMultiplier: 1.6
-  RushSpeedBonus: 12
-  RushClearance: 5
-  RushClearanceJitter: 2
-  RushLeadDistance: 40
-  BrakeSpeedMultiplier: 0.3
-  MinBrakeSpeed: 2
-  BrakeClearance: 0
-  BrakeLeadDistance: 30
-  StateLeadDistance: 40
-  StateLeadJitter: 10
-  StateTrailDistance: 1
-  BrakeHoldTime: 2
-  ArriveRadius: 12
   GrabRadius: 3.75
   GrabSetupDistance: 12
-  SideRollImpulse: 20
-  SidePitchImpulse: 20
-  TopPitchImpulse: 10
-  LinearImpulse: 20
-  TopDownImpulse: 10
-  ImpactForceMultiplier: 2
-  MaxImpactSpeed: 90
-  YawSpinImpulse: 10
-  RandomSpinImpulse: 6
-  DestabilizeDuration: 3
-  DestabilizeLevelScale: 0.15
+  MaxImpactSpinDegrees: 95
+  SideRollImpulse: 0.7
+  SidePitchImpulse: 0.3
+  TopPitchImpulse: 0.6
+  LinearImpulse: 6
+  TopDownImpulse: 1.5
+  ImpactForceMultiplier: 1
+  MaxImpactSpeed: 40
+  YawSpinImpulse: 0.45
+  RandomSpinImpulse: 0.15
+  DestabilizeDuration: 1.8
+  DestabilizeLevelScale: 0.35

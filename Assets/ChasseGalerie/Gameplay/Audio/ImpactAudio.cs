@@ -16,6 +16,7 @@ namespace ChasseGalerie.Gameplay.Audio
         private AudioSource[] _leaves = Array.Empty<AudioSource>();
         private AudioSource[] _birdCrow = Array.Empty<AudioSource>();
         private AudioSource[] _birdWhoosh = Array.Empty<AudioSource>();
+        private AudioSource[] _birdCue = Array.Empty<AudioSource>();
         private CanoeObstacleCollision _obstacleCollision;
         private CanoeTerrainCollision _terrainCollision;
         private int _nextObstacle;
@@ -23,10 +24,12 @@ namespace ChasseGalerie.Gameplay.Audio
         private int _nextLeaf;
         private int _nextBirdCrow;
         private int _nextBirdWhoosh;
+        private int _nextBirdCue;
         private float _nextGroundAt;
         private float _nextLeafAt;
         private float _nextBirdCrowAt;
         private float _nextBirdWhooshAt;
+        private float _nextBirdCueAt;
 
         public void Initialize()
         {
@@ -46,6 +49,9 @@ namespace ChasseGalerie.Gameplay.Audio
 
             if (_config.WhooshLowClip != null || _config.WhooshHighClip != null || _config.WhooshLowerClip != null)
                 _birdWhoosh = CreateBirdPool("Bird Whoosh", birdVoices, _config.WhooshMinMissDistance, _config.WhooshAudibleDistance);
+
+            if (_config.CueClip != null)
+                _birdCue = CreateBirdPool("Bird Cue", birdVoices, _config.CueMinDistance, _config.CueMaxDistance);
 
             _obstacleCollision = _canoe != null ? _canoe.GetComponent<CanoeObstacleCollision>() : null;
             _terrainCollision = _canoe != null ? _canoe.GetComponent<CanoeTerrainCollision>() : null;
@@ -189,6 +195,23 @@ namespace ChasseGalerie.Gameplay.Audio
             source.clip = clip;
             source.pitch = UnityEngine.Random.Range(_config.WhooshPitchMin, _config.WhooshPitchMax);
             source.volume = Mathf.Clamp01(_config.WhooshVolume * strength);
+            source.Play();
+        }
+
+        public void PlayBirdCue(Vector3 position)
+        {
+            if (_config == null || _birdCue.Length == 0 || _config.CueClip == null || Time.time < _nextBirdCueAt)
+                return;
+
+            _nextBirdCueAt = Time.time + Mathf.Max(0f, _config.CueCooldown);
+
+            var source = _birdCue[_nextBirdCue];
+            _nextBirdCue = (_nextBirdCue + 1) % _birdCue.Length;
+
+            source.transform.position = position;
+            source.clip = _config.CueClip;
+            source.pitch = UnityEngine.Random.Range(_config.CuePitchMin, _config.CuePitchMax);
+            source.volume = Mathf.Clamp01(_config.CueVolume);
             source.Play();
         }
 

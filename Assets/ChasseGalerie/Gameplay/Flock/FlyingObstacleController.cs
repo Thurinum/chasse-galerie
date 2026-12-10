@@ -9,13 +9,12 @@ namespace ChasseGalerie.Gameplay.Flock
     {
         [Inject] private DiContainer _container;
         [Inject] private PlayerCharacter _player;
+        [Inject] private CanoeDriver _canoe;
         [Inject] private ProceduralTerrainWorld _terrain;
         [Inject] private GlowBirdConfig _config;
 
         private readonly List<BirdFlock> _flocks = new List<BirdFlock>();
         private float _nextFlockTime;
-        private float _lastFlockAngle;
-        private bool _hasLastFlockAngle;
 
         public void Initialize()
         {
@@ -31,36 +30,12 @@ namespace ChasseGalerie.Gameplay.Flock
                 return;
 
             ScheduleNextFlock();
-            SpawnFlock(_terrain.FogClipSphere);
+            SpawnFlock();
         }
 
-        public FlyingObstacle SpawnOnSphere(ClipSphere sphere)
+        public void SpawnFlock()
         {
-            if (!TryGetHead(out var head) || AvailableBirds() <= 0)
-                return null;
-
-            var flock = CreateFlock();
-            _flocks.Add(flock);
-
-            GetHeightRange(head, out var minY, out var maxY);
-            var angle = Random.Range(0f, Mathf.PI * 2f);
-            var bird = SpawnAt(sphere, angle, Random.Range(minY, maxY), head);
-
-            if (bird != null)
-            {
-                bird.Configure(
-                    flock,
-                    Random.value < 0.5f ? 1f : -1f,
-                    Random.Range(-_config.RushClearanceJitter, _config.RushClearanceJitter),
-                    0f);
-            }
-
-            return bird;
-        }
-
-        public void SpawnFlock(ClipSphere sphere)
-        {
-            if (!TryGetHead(out var head))
+            if (!TryGetHead(out var head) || _config.Prefab == null)
                 return;
 
             var capacity = AvailableBirds();
@@ -75,33 +50,76 @@ namespace ChasseGalerie.Gameplay.Flock
             var flock = CreateFlock();
             _flocks.Add(flock);
 
-            var centerAngle = NextFlockAngle();
-            var spacingAngle = Mathf.Max(0f, _config.FlockSpacing) / Mathf.Max(1f, sphere.Radius);
-            GetHeightRange(head, out var minY, out var maxY);
-
             for (var i = 0; i < count; i++)
-            {
-                var offset = i - (count - 1) * 0.5f + Random.Range(-0.1f, 0.1f);
-                var angle = centerAngle + offset * spacingAngle;
-
-                var y = count > 1
-                    ? Mathf.Lerp(minY, maxY, Mathf.Clamp01((i + 0.5f + Random.Range(-0.35f, 0.35f)) / count))
-                    : Random.Range(minY, maxY);
-
-                var bird = SpawnAt(sphere, angle, y, head);
-
-                if (bird == null)
-                    continue;
-
-                bird.Configure(
-                    flock,
-                    (i & 1) == 0 ? 1f : -1f,
-                    Random.Range(-_config.RushClearanceJitter, _config.RushClearanceJitter),
-                    Random.Range(-_config.FlockSpacing * 0.5f, _config.FlockSpacing * 0.5f));
-            }
+                SpawnOne(flock, head);
         }
 
-        int AvailableBirds()
+        public FlyingObstacle SpawnOnSphere(ClipSphere sphere)
+        {
+            if (!TryGetHead(out var head) || AvailableBirds() <= 0)
+                return null;
+
+            var flock = CreateFlock();
+            _flocks.Add(flock);
+
+            return SpawnOne(flock, head);
+        }
+
+        private FlyingObstacle SpawnOne(BirdFlock flock, Vector3 head)
+        {
+            var halfWidth = Mathf.Max(0f, _config.CurtainHalfWidth);
+            var spread = Mathf.Max(0f, _config.SpawnHeightSpread);
+            var lane = Random.Range(-halfWidth, halfWidth);
+            var clearance = Random.Range(-_config.CurtainClearanceJitter, _config.CurtainClearanceJitter);
+            var distance = SpawnDistance() * Random.Range(0.8f, 1.25f);
+            var forward = FlatForward();
+            var right = Vector3.Cross(Vector3.up, forward);
+
+            var position = head + forward * distance + right * lane;
+            var ground = _terrain != null ? _terrain.SampleWorldHeight(position.x, position.z) : head.y;
+            position.y = Mathf.Max(ground + Mathf.Max(0f, _config.MinHeightAboveGround), head.y + Random.Range(-spread, spread));
+
+            var toPlayer = head - position;
+            var rotation = toPlayer.sqrMagnitude > 0.0001f
+                ? Quaternion.LookRotation(toPlayer, Vector3.up) * Quaternion.Euler(_config.FacingOffsetEuler)
+                : Quaternion.identity;
+
+            var bird = _container.InstantiatePrefabForComponent<FlyingObstacle>(
+                _config.Prefab,
+                position,
+                rotation,
+                null);
+
+            if (bird == null)
+                return null;
+
+            bird.Configure(
+                flock,
+                Random.value < 0.5f ? 1f : -1f,
+                clearance,
+                lane);
+
+            return bird;
+        }
+
+        private Vector3 FlatForward()
+        {
+            var source = _canoe != null && _canoe.Body != null
+                ? _canoe.Body.transform.forward
+                : (_player != null ? _player.transform.forward : Vector3.forward);
+            var flat = new Vector3(source.x, 0f, source.z);
+            return flat.sqrMagnitude > 0.0001f ? flat.normalized : Vector3.forward;
+        }
+
+        private float SpawnDistance()
+        {
+            if (_config.SpawnDistance > 0f)
+                return _config.SpawnDistance;
+
+            return _terrain != null ? Mathf.Max(1f, _terrain.FogClipSphere.Radius) : 150f;
+        }
+
+        private int AvailableBirds()
         {
             var alive = 0;
 
@@ -122,60 +140,24 @@ namespace ChasseGalerie.Gameplay.Flock
             return Mathf.Max(0, _config.MaxBirds - alive);
         }
 
-        static bool IsDestroyed(FlyingObstacle bird)
+        private static bool IsDestroyed(FlyingObstacle bird)
         {
             return bird == null;
         }
 
-        BirdFlock CreateFlock()
+        private BirdFlock CreateFlock()
         {
             return new BirdFlock();
         }
 
-        FlyingObstacle SpawnAt(ClipSphere sphere, float angle, float y, Vector3 head)
-        {
-            var position = new Vector3(
-                sphere.Center.x + Mathf.Cos(angle) * sphere.Radius,
-                y,
-                sphere.Center.z + Mathf.Sin(angle) * sphere.Radius);
-
-            var toPlayer = head - position;
-            var rotation = toPlayer.sqrMagnitude > 0.0001f
-                ? Quaternion.LookRotation(toPlayer, Vector3.up) * Quaternion.Euler(_config.FacingOffsetEuler)
-                : Quaternion.identity;
-
-            return _container.InstantiatePrefabForComponent<FlyingObstacle>(
-                _config.Prefab,
-                position,
-                rotation,
-                null);
-        }
-
-        float NextFlockAngle()
-        {
-            if (!_hasLastFlockAngle)
-            {
-                _hasLastFlockAngle = true;
-                _lastFlockAngle = Random.Range(0f, Mathf.PI * 2f);
-                return _lastFlockAngle;
-            }
-
-            var minChange = Mathf.Clamp(_config.MinDirectionChange, 0f, 180f) * Mathf.Deg2Rad;
-            var maxChange = Mathf.PI * 2f - minChange;
-            var change = maxChange > minChange ? Random.Range(minChange, maxChange) : minChange;
-            var sign = Random.value < 0.5f ? -1f : 1f;
-            _lastFlockAngle = Mathf.Repeat(_lastFlockAngle + sign * change, Mathf.PI * 2f);
-            return _lastFlockAngle;
-        }
-
-        void ScheduleNextFlock()
+        private void ScheduleNextFlock()
         {
             var min = Mathf.Max(0f, _config.MinSpawnInterval);
             var max = Mathf.Max(min, _config.MaxSpawnInterval);
             _nextFlockTime = Time.time + Random.Range(min, max);
         }
 
-        bool TryGetHead(out Vector3 head)
+        private bool TryGetHead(out Vector3 head)
         {
             head = Vector3.zero;
 
@@ -184,13 +166,6 @@ namespace ChasseGalerie.Gameplay.Flock
 
             head = _player.Head != null ? _player.Head.position : _player.transform.position;
             return true;
-        }
-
-        void GetHeightRange(Vector3 head, out float minY, out float maxY)
-        {
-            var ground = _terrain != null ? _terrain.SampleWorldHeight(head.x, head.z) : head.y;
-            minY = ground + Mathf.Max(0f, _config.CanopyHeight);
-            maxY = Mathf.Max(minY, head.y + Mathf.Max(0f, _config.MaxSpawnHeightAbovePlayer));
         }
     }
 }

@@ -21,6 +21,7 @@ All audio below was downloaded from [Pixabay](https://pixabay.com/sound-effects/
 | `u_a4gfvwagf1-crow-sound-effect-hd-336784.mp3` | Crow Sound Effect HD | u_a4gfvwagf1 | [link](https://pixabay.com/sound-effects/nature-crow-sound-effect-hd-336784/) |
 | `soundsforyou-flock-of-crows-ravens-cawing-129073.mp3` | Flock of Crows \| Ravens Cawing | SoundsForYou | [link](https://pixabay.com/sound-effects/nature-flock-of-crows-ravens-cawing-129073/) |
 | `u_xg7ssi08yr-crows-387253.mp3` | Crows | u_xg7ssi08yr | [link](https://pixabay.com/sound-effects/nature-crows-387253/) |
+| `dragon-studio-pterodactyl-call-382716.mp3` | Pterodactyl Call | DRAGON-STUDIO | [link](https://pixabay.com/sound-effects/film-special-effects-pterodactyl-call-382716/) |
 | `dragon-studio-heavy-blizzard-wind-gust-515271.mp3` | Heavy Blizzard Wind Gust | DRAGON-STUDIO | [link](https://pixabay.com/sound-effects/horror-heavy-blizzard-wind-gust-515271/) |
 | `alex_jauk-hell-fire-ambience-halloween-259549.mp3` | Hell Fire Ambience Halloween | Alex_Jauk | [link](https://pixabay.com/sound-effects/horror-hell-fire-ambience-halloween-259549/) |
 | `homarov-hell-sounds-12417.mp3` | Hell sounds | Homarov | [link](https://pixabay.com/sound-effects/horror-hell-sounds-12417/) |
