@@ -9,12 +9,12 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
 {
     public static class TerrainGroundCoverFactory
     {
-        const string TextureFolder = "Assets/ChasseGalerie/ProceduralTerrain/Palette/Textures";
-        const string MeshFolder = "Assets/ChasseGalerie/ProceduralTerrain/Palette/Meshes";
-        const string MaterialFolder = "Assets/ChasseGalerie/ProceduralTerrain/Palette/Materials";
-        const string PointFolder = "Assets/ChasseGalerie/ProceduralTerrain/Palette/Points";
-        const string PalettePath = "Assets/ChasseGalerie/ProceduralTerrain/Palette/TerrainPointPalette.asset";
-        const string TerrainMaterialPath = "Assets/ChasseGalerie/ProceduralTerrain/Palette/Materials/M_Terrain.asset";
+        const string TextureFolder = "Assets/_ChasseGalerie/Environment/GroundCover";
+        const string MeshFolder = "Assets/_ChasseGalerie/Environment/GroundCover";
+        const string MaterialFolder = "Assets/_ChasseGalerie/Environment/GroundCover";
+        const string PointFolder = "Assets/_ChasseGalerie/Environment/GroundCover";
+        const string PalettePath = "Assets/_ChasseGalerie/Environment/Terrain/TerrainPointPalette.asset";
+        const string TerrainMaterialPath = "Assets/_ChasseGalerie/Environment/Terrain/M_Terrain.asset";
 
         [MenuItem("Tools/Chasse Galerie/Terrain/Generate Ground Cover")]
         public static void Generate()

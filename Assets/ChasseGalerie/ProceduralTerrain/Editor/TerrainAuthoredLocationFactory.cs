@@ -11,8 +11,6 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
     public static class TerrainAuthoredLocationFactory
     {
         const string RootName = "Authored Locations";
-        const string DefinitionFolder = "Assets/ChasseGalerie/ProceduralTerrain/Palette/Props/Definitions";
-        const string PointFolder = "Assets/ChasseGalerie/ProceduralTerrain/Palette/Points";
 
         const double CampLatitude = 45.8600;
         const double CampLongitude = -75.9200;
@@ -349,13 +347,27 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
 
         static TerrainPointDefinition LoadPoint(string name)
         {
-            return AssetDatabase.LoadAssetAtPath<TerrainPointDefinition>(PointFolder + "/" + name + ".asset");
+            return FindDefinition(name, "Assets/_ChasseGalerie/Environment");
         }
 
         static TerrainPointDefinition LoadProp(string name)
         {
-            var prop = AssetDatabase.LoadAssetAtPath<TerrainPointDefinition>(DefinitionFolder + "/" + name + ".asset");
+            var prop = FindDefinition(name, "Assets/_ChasseGalerie/Environment/Props");
             return prop != null ? prop : LoadPoint(name);
+        }
+
+        static TerrainPointDefinition FindDefinition(string name, string folder)
+        {
+            var guids = AssetDatabase.FindAssets("t:TerrainPointDefinition " + name, new[] { folder });
+            for (var i = 0; i < guids.Length; i++)
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guids[i]);
+                var file = path.Substring(path.LastIndexOf('/') + 1);
+                if (file == name + ".asset")
+                    return AssetDatabase.LoadAssetAtPath<TerrainPointDefinition>(path);
+            }
+
+            return null;
         }
     }
 }

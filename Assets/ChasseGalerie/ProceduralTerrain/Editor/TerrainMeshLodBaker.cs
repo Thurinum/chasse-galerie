@@ -240,11 +240,10 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
         {
             var sourcePath = AssetDatabase.GetAssetPath(definition);
             var sourceFolder = string.IsNullOrEmpty(sourcePath)
-                ? "Assets/ChasseGalerie/ProceduralTerrain/Palette/Points"
+                ? "Assets/_ChasseGalerie/Environment"
                 : Path.GetDirectoryName(sourcePath) ?? "Assets";
 
-            var paletteRoot = Path.GetDirectoryName(sourceFolder) ?? "Assets";
-            return Path.Combine(paletteRoot, "Meshes", "LODs").Replace('\\', '/');
+            return Path.Combine(sourceFolder, "LODs").Replace('\\', '/');
         }
 
         static string SanitizeFileName(string name)

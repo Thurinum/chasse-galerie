@@ -10,17 +10,17 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
 {
     public static class TerrainTreeSpeciesBuilder
     {
-        const string ArtFolder = "Assets/_ChasseGalerie/Art";
-        const string PalettePath = "Assets/ChasseGalerie/ProceduralTerrain/Palette/TerrainPointPalette.asset";
-        const string PointsFolder = "Assets/ChasseGalerie/ProceduralTerrain/Palette/Points";
-        const string TreesFolder = "Assets/ChasseGalerie/ProceduralTerrain/Palette/Points/Trees";
-        const string MaterialsFolder = "Assets/ChasseGalerie/ProceduralTerrain/Palette/Materials";
-        const string ForestFolder = "Assets/ChasseGalerie/ProceduralTerrain/Forest";
-        const string ResourcesFolder = "Assets/ChasseGalerie/ProceduralTerrain/Resources";
+        const string ArtFolder = "Assets/_ChasseGalerie/Environment/Trees/Shared";
+        const string PalettePath = "Assets/_ChasseGalerie/Environment/Terrain/TerrainPointPalette.asset";
+        const string PointsFolder = "Assets/_ChasseGalerie/Environment/Trees";
+        const string TreesFolder = "Assets/_ChasseGalerie/Environment/Trees";
+        const string SharedFolder = TreesFolder + "/Shared";
+        const string ForestFolder = "Assets/_ChasseGalerie/Environment/Terrain/Forest";
+        const string ResourcesFolder = "Assets/_ChasseGalerie/Environment/Terrain/Resources";
         const string ForestBytesPath = ForestFolder + "/ChasseGalerie Story.forest.bytes";
         const string ForestPackPath = ResourcesFolder + "/ChasseGalerie Forest.asset";
         const string OldTreeDefinition = PointsFolder + "/Tree_01.asset";
-        const string OldTreeMesh = "Assets/ChasseGalerie/ProceduralTerrain/Palette/Meshes/SM_Tree_01.asset";
+        const string OldTreeMesh = PointsFolder + "/SM_Tree_01.asset";
         const string OldTreeImpostor = PointsFolder + "/Impostors/Tree_01_Impostor.png";
         const string OldTreeEmission = PointsFolder + "/Impostors/Tree_01_Emission.png";
 
@@ -47,7 +47,7 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
                 return;
             }
 
-            var bark = CreateMaterial(MaterialsFolder + "/M_Tree_Bark.mat", barkSource, Color.Lerp(Color.white, new Color(0.42f, 0.38f, 0.33f), 0.55f));
+            var bark = CreateMaterial(SharedFolder + "/M_Tree_Bark.mat", barkSource, Color.Lerp(Color.white, new Color(0.42f, 0.38f, 0.33f), 0.55f));
             var palette = AssetDatabase.LoadAssetAtPath<TerrainPointPalette>(PalettePath);
             if (palette == null)
             {
@@ -62,8 +62,10 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
                 if (string.IsNullOrEmpty(info.Code))
                     continue;
 
+                EnsureFolder(SpeciesFolder(species));
+
                 var leaf = CreateMaterial(
-                    MaterialsFolder + "/M_Tree_" + species + ".mat",
+                    SpeciesFolder(species) + "/M_Tree_" + species + ".mat",
                     leafSource,
                     info.Color);
 
@@ -84,6 +86,11 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
             AssignForestToWorld();
             AssetDatabase.SaveAssets();
             Debug.Log("Rebuilt " + treeDefinitions.Count + " tree species definitions.");
+        }
+
+        static string SpeciesFolder(TerrainTreeSpecies species)
+        {
+            return TreesFolder + "/" + species;
         }
 
         static Mesh LoadMesh(string path)
@@ -130,7 +137,7 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
             Material bark,
             Material leaf)
         {
-            var path = TreesFolder + "/Tree_" + species + ".asset";
+            var path = SpeciesFolder(species) + "/Tree_" + species + ".asset";
             var definition = AssetDatabase.LoadAssetAtPath<TerrainPointDefinition>(path);
             if (definition == null)
             {

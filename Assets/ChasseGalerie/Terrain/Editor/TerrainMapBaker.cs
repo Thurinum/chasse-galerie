@@ -6,8 +6,8 @@ namespace ChasseGalerie.Terrain.EditorTools
 {
     public static class TerrainMapBaker
     {
-        public const string AssetPath = "Assets/ChasseGalerie/ProceduralTerrain/Heightmaps/ChasseGalerie.map.asset";
-        const string PackPath = "Assets/ChasseGalerie/ProceduralTerrain/Heightmaps/ChasseGalerie Pack.asset";
+        public const string AssetPath = "Assets/_ChasseGalerie/Environment/Terrain/Heightmaps/ChasseGalerie.map.asset";
+        const string PackPath = "Assets/_ChasseGalerie/Environment/Terrain/Heightmaps/ChasseGalerie Pack.asset";
 
         [MenuItem("Chasse Galerie/Terrain/Bake World Map")]
         public static void Bake()

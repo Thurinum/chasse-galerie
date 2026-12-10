@@ -21,7 +21,7 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
 
             var sourcePath = AssetDatabase.GetAssetPath(definition);
             var folder = string.IsNullOrEmpty(sourcePath)
-                ? "Assets/ChasseGalerie/ProceduralTerrain/Palette/Points/Impostors"
+                ? "Assets/_ChasseGalerie/Environment"
                 : Path.Combine(Path.GetDirectoryName(sourcePath) ?? "Assets", "Impostors").Replace('\\', '/');
             EnsureFolder(folder);
 

@@ -6,7 +6,7 @@ Runtime, streaming, GPU-tessellated terrain with deterministic decoration and im
 
 - Runtime: `Runtime/` (`ChasseGalerie.ProceduralTerrain`).
 - Editor tools: `Editor/` (world inspector, point definition/palette inspectors, impostor baker, live editor streaming).
-- Runtime data: `Palette/` (palette, point definitions, meshes, materials, textures, impostors).
+- Runtime data: `Assets/_ChasseGalerie/Environment/` (terrain palette, point definitions, meshes, materials, impostor textures), grouped by identity.
 - Docs: `Docs/AuthoredLocations.md` (authoring workflow, field reference, limits and troubleshooting).
 
 ## Runtime overview
@@ -111,7 +111,7 @@ Open any `TerrainPointDefinition` and press `Generate Impostor`. The editor rend
 
 ## Far LODs
 
-`TerrainPointDefinition` also stores `lodMeshes` plus one `lodDistances` entry per level. A distance of `0` means "any distance", so the last level covers the far band. Press `Generate Far LODs` in the inspector to bake decimated copies of the base mesh into `Palette/Meshes/LODs` (vertex clustering with averaged normals and UVs), then clear `useImpostor` for definitions that should stay geometric at every distance.
+`TerrainPointDefinition` also stores `lodMeshes` plus one `lodDistances` entry per level. A distance of `0` means "any distance", so the last level covers the far band. Press `Generate Far LODs` in the inspector to bake decimated copies of the base mesh into the `LODs` folder next to the point definition (vertex clustering with averaged normals and UVs), then clear `useImpostor` for definitions that should stay geometric at every distance.
 
 Buildings ship with three levels (base, 50%, 20%) switched at 140 m and 250 m and the baked impostor from 360 m, so their silhouettes stay correct out to the fog wall while their night lights stay cheap. Trees keep billboard impostors because there are thousands of them.
 

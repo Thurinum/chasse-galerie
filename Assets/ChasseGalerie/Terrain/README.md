@@ -54,13 +54,13 @@ Height is in metres. X is east, Z is north; texel (0,0) and the pack origin are 
 
 The pack is authored outside Unity. `TerrainPack.pack` is documented as "produced by the geotiff importer", no script in this repo calls `TerrainPackWriter`, and the shipped `.bytes` files are checked in. `TerrainPackWriter` and `TerrainChunkCodec.Encode` define the contract if a pack is rebuilt: chunks are appended (Deflate when smaller), the directory is written, then the header is back-filled.
 
-`TerrainMapBaker` is a consumer, not a pack producer. Its `Bake` menu loads `Assets/ChasseGalerie/ProceduralTerrain/Heightmaps/ChasseGalerie Pack.asset`, calls `Build(pack, 8)`, samples `HasChunkAt` and `SampleHeight` at pixel centres, shades with neighbour height differences, tints by `MinHeight`..`MaxHeight`, and writes `Heightmaps/ChasseGalerie.map.asset` (copying into the existing asset when present). Uncovered pixels are dark grey.
+`TerrainMapBaker` is a consumer, not a pack producer. Its `Bake` menu loads `Assets/_ChasseGalerie/Environment/Terrain/Environment/Terrain/Heightmaps/ChasseGalerie Pack.asset`, calls `Build(pack, 8)`, samples `HasChunkAt` and `SampleHeight` at pixel centres, shades with neighbour height differences, tints by `MinHeight`..`MaxHeight`, and writes `Environment/Terrain/Heightmaps/ChasseGalerie.map.asset` (copying into the existing asset when present). Uncovered pixels are dark grey.
 
 `TerrainMapWindow` workflow: assign or auto-find the first `TerrainPack` and first `ProceduralTerrainWorld`; it reuses `ChasseGalerie.map.asset` when present, otherwise builds an in-memory map at 2–32 pixels per chunk. It overlays water (using `WaterTiles` and `world.waterSurfaceOffset`), chunk grid, active streaming tiles and villages. Scroll zooms, drag pans, double-click or middle-click teleports the viewer to `pack.SampleHeight` at that point. Toolbar buttons: Fit, Refresh, Google Maps, Grid, Tiles, Villages, Follow.
 
 Water companion generation is the Python tool in [Tools/WaterBake/README.md](../../../Tools/WaterBake/README.md): `bake_water.py` reads the same DTM and writes `.water.bytes`, assigned to `Terrain Pack > Water Tile Data`.
 
-Wiring: `ProceduralTerrainWorld.heightmapSource` is assigned `ChasseGalerie Pack.asset` in `Assets/_ChasseGalerie/Scenes/MainScene.unity` and `Canoe.unity`. When null, the world falls back to the procedural `TerrainHeightField`. On initialize the world publishes `_TerrainHeightRange` from the source's `MinHeight`/`MaxHeight` and reads `pack.WaterTiles`.
+Wiring: `ProceduralTerrainWorld.heightmapSource` is assigned `ChasseGalerie Pack.asset` in `Assets/_ChasseGalerie/Scenes/MainScene.unity` and `Canoe/Canoe.unity`. When null, the world falls back to the procedural `TerrainHeightField`. On initialize the world publishes `_TerrainHeightRange` from the source's `MinHeight`/`MaxHeight` and reads `pack.WaterTiles`.
 
 ## Water
 
@@ -92,7 +92,7 @@ Constraints: the bake tile size must equal `ProceduralTerrainWorld.tileSize` (bo
 - The pack is a `TextAsset` held fully in memory (34.5 MB shipped). There is no streaming of pack bytes.
 - The chunk water flag and the four reserved payload floats are not read by `TerrainPack`; water comes only from the companion file.
 - A version 1 water file has no mask, so `SampleCoverage` returns 1 and every listed tile is treated as fully wet.
-- `TerrainMapBaker` hardcodes `ChasseGalerie Pack.asset` and 8 pixels per chunk; pointing it at another pack still overwrites `Heightmaps/ChasseGalerie.map.asset`.
+- `TerrainMapBaker` hardcodes `ChasseGalerie Pack.asset` and 8 pixels per chunk; pointing it at another pack still overwrites `Environment/Terrain/Heightmaps/ChasseGalerie.map.asset`.
 - Authored locations outside the pack log a warning at startup, and generated points outside `HasData` are removed.
 
 ## Key files

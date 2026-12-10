@@ -6,7 +6,7 @@ Weather, fog, clouds and precipitation layer built on URP 17.3 (Unity 6000.3.26f
 
 - `Runtime/` — assembly `ChasseGalerie.Rendering` (`rootNamespace` `ChasseGalerie.Rendering`, no assembly references, `autoReferenced` on). Contains `WeatherSystem`, `WeatherVolume`, `WeatherNightSource`, `GradientFog`, `GradientFogSettings`, `CloudSystem`, `CloudLayer`, `CloudShadows`, `CloudState`, `PrecipitationRenderer`, `PrecipitationMeshBuilder`, `PrecipitationState`, `FogVolumeAnimator`, `SpaceEnvironment`.
 - `Editor/` — assembly `ChasseGalerie.Rendering.Editor` (editor-only, references `ChasseGalerie.Rendering` and both Artifice Toolkit assemblies). Contains `ChasseGalerieLitShaderGUI`, `ChasseGalerieMaterialMigration` (plus the `ChasseGalerieMaterialPolicy` postprocessor) and `ChasseGalerieMaterialValidatorModule`.
-- `Runtime/Resources/` — `GradientFog.hlsl`, `CloudShadows.hlsl`, `CloudPlane.shader` + `CloudPlane.mat`, `WeatherPrecipitation.shader`, `ChasseGalerieLit.shader`.
+- `Assets/_ChasseGalerie/Rendering/Resources/` — `GradientFog.hlsl`, `CloudShadows.hlsl`, `CloudPlane.shader` + `CloudPlane.mat`, `WeatherPrecipitation.shader`, `ChasseGalerieLit.shader`.
 - `Resources/` — `DrunkenVision.shader` + `M_DrunkenVision.mat`, a full-screen blit effect driven by the `FullScreenPassRendererFeature` entries inside `Standalone Preset.asset` and `Android Preset.asset`. It sits outside both asmdefs and is not referenced by any code in this assembly.
 
 Consumers: `ChasseGalerie.Gameplay` and `ChasseGalerie.ProceduralTerrain` reference the runtime assembly. The dependency direction is one-way; nothing here references them.
@@ -126,11 +126,11 @@ To author a zone: place a `Weather Volume`, size the box around the area, raise 
 | `Runtime/PrecipitationRenderer.cs` | Owns the precipitation mesh, material and renderer; writes shader globals |
 | `Runtime/PrecipitationMeshBuilder.cs` | Deterministic fan mesh with seed and meta UV channels |
 | `Runtime/PrecipitationState.cs` | Precipitation parameter struct and interpolation |
-| `Runtime/Resources/GradientFog.hlsl` | Sky/fog/scatter/ambient functions and distance fade |
-| `Runtime/Resources/CloudShadows.hlsl` | `CloudShadowAttenuation` |
-| `Runtime/Resources/CloudPlane.shader` | Far-plane layered cloud pass |
-| `Runtime/Resources/WeatherPrecipitation.shader` | Vertex-animated precipitation billboards |
-| `Runtime/Resources/ChasseGalerieLit.shader` | Project opaque lit shader, includes fog and cloud shadows |
+| `Assets/_ChasseGalerie/Rendering/Resources/GradientFog.hlsl` | Sky/fog/scatter/ambient functions and distance fade |
+| `Assets/_ChasseGalerie/Rendering/Resources/CloudShadows.hlsl` | `CloudShadowAttenuation` |
+| `Assets/_ChasseGalerie/Rendering/Resources/CloudPlane.shader` | Far-plane layered cloud pass |
+| `Assets/_ChasseGalerie/Rendering/Resources/WeatherPrecipitation.shader` | Vertex-animated precipitation billboards |
+| `Assets/_ChasseGalerie/Rendering/Resources/ChasseGalerieLit.shader` | Project opaque lit shader, includes fog and cloud shadows |
 | `Editor/ChasseGalerieLitShaderGUI.cs` | Custom inspector for `ChasseGalerie/Lit` |
 | `Editor/ChasseGalerieMaterialMigration.cs` | Shader conversion, keyword sync, import postprocessor, menu items |
 | `Editor/ChasseGalerieMaterialValidatorModule.cs` | Artifice validator module for material policy |

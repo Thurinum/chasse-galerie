@@ -171,7 +171,7 @@ Store the road segments in the prepared data rather than resampling per tile, or
 | `Runtime/TerrainPointGenerator.cs` | Per-tile point assembly and culling |
 | `Runtime/TerrainVillage.cs` | `TerrainRoadSegment`, procedural village data |
 | `Runtime/TerrainChunkMesh.cs` | Eight-slot road upload |
-| `Runtime/Resources/Terrain.shader` | Per-pixel road painting |
+| `Assets/_ChasseGalerie/Rendering/Resources/Terrain.shader` | Per-pixel road painting |
 | `Editor/TerrainAuthoredLocationFactory.cs` | Generates the shipped locations |
 | `Editor/TerrainAuthoredLocationEditor.cs` | Inspector buttons and placement handles |
 

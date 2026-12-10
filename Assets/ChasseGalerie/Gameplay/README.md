@@ -118,7 +118,7 @@ Interplay: in play mode the loop is the only clock writer through `SetTimeOfDay`
 
 `ConfigInstaller` reads a serialized `ConfigRegistry`, creates one `ConfigService` from `registry.Configs`, binds it as a single non-lazy instance, then binds every config by its concrete type (skipping nulls and `[RegisterConfig(EditorOnly = true)]`) with `IfNotBound()`.
 
-`GameplayInstaller` binds `TimeOfDayController`, `ScreenFader`, `GameLoopService`, `CanoeCrashSequence`, `CandleBurn`, `GoalVolume`, `PlayerCharacter`, `AlcoholismComponent`, `CanoeDriver` and `SoundAmbience` from the hierarchy as singles, binds the `PaddleAudio`/`DrinkAudio` services non-lazily, and constructs `CanoeControlMode` from `PlayerConfig.UseDesktopControls`. Both installers sit on the `DI` GameObject in `Assets/_ChasseGalerie/Scenes/Canoe.unity` and `MainScene.unity`.
+`GameplayInstaller` binds `TimeOfDayController`, `ScreenFader`, `GameLoopService`, `CanoeCrashSequence`, `CandleBurn`, `GoalVolume`, `PlayerCharacter`, `AlcoholismComponent`, `CanoeDriver` and `SoundAmbience` from the hierarchy as singles, binds the `PaddleAudio`/`DrinkAudio` services non-lazily, and constructs `CanoeControlMode` from `PlayerConfig.UseDesktopControls`. Both installers sit on the `DI` GameObject in `Assets/_ChasseGalerie/Scenes/Canoe/Canoe.unity` and `MainScene.unity`.
 
 Config assets live in `Assets/_ChasseGalerie/Settings/Configs/`, with `GameLoopConfig`, `DestinationConfig`, `PlayerConfig`, `StormConfig` and `AudioConfig` added by this assembly (`AlcoholismConfig` and the canoe configs come from `CanoeSystem`). The registry asset is `Assets/_ChasseGalerie/Settings/GameConfig.asset`.
 

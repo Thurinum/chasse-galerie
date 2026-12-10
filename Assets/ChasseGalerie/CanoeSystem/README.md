@@ -9,7 +9,7 @@ The canoe is a single dynamic `Rigidbody` driven by two hand-held oars in VR or 
 - `Oar/` — `Oar` (one MonoBehaviour per oar), `OarController` (stroke aggregation), `OarConfig`.
 - `Config/` — `PaddleMotionConfig`, `AlcoholismConfig`.
 - `CanoeInstaller.cs` — Zenject `MonoInstaller` that registers the simulation singletons.
-- Runtime vs config: `CanoeDriver` and `Oar` are the only MonoBehaviours here; the rest are plain classes bound as singletons that read `ScriptableObject` configs injected from the config registry. Scene wiring lives in `Assets/_ChasseGalerie/Scenes/Canoe.unity` and `MainScene.unity`: the canoe root carries the `Rigidbody` and `CanoeDriver`, two `Oar` objects are its children, and a `DI` object carries `CanoeInstaller`, `ConfigInstaller` and `GameplayInstaller`.
+- Runtime vs config: `CanoeDriver` and `Oar` are the only MonoBehaviours here; the rest are plain classes bound as singletons that read `ScriptableObject` configs injected from the config registry. Scene wiring lives in `Assets/_ChasseGalerie/Scenes/Canoe/Canoe.unity` and `MainScene.unity`: the canoe root carries the `Rigidbody` and `CanoeDriver`, two `Oar` objects are its children, and a `DI` object carries `CanoeInstaller`, `ConfigInstaller` and `GameplayInstaller`.
 
 ## Data flow
 

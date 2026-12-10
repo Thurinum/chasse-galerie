@@ -7,17 +7,13 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
 {
     public static class TerrainPropFactory
     {
-        const string Root = "Assets/ChasseGalerie/ProceduralTerrain/Palette/Props";
-        const string MeshFolder = Root + "/Meshes";
-        const string MaterialFolder = Root + "/Materials";
-        const string DefinitionFolder = Root + "/Definitions";
+        const string Root = "Assets/_ChasseGalerie/Environment/Props";
+        const string MaterialFolder = Root;
 
         public static void GenerateAll()
         {
             EnsureFolder(Root);
-            EnsureFolder(MeshFolder);
             EnsureFolder(MaterialFolder);
-            EnsureFolder(DefinitionFolder);
 
             var wood = CreateMaterial("M_Prop_Wood", new Color(0.38f, 0.25f, 0.15f));
             var darkWood = CreateMaterial("M_Prop_WoodDark", new Color(0.24f, 0.16f, 0.1f));
@@ -59,6 +55,17 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
             Debug.Log("Terrain props generated under " + Root);
         }
 
+        static string IdentityFolder(string name)
+        {
+            var identity = name;
+            if (identity.StartsWith("SM_Prop_"))
+                identity = identity.Substring("SM_Prop_".Length);
+            else if (identity.StartsWith("Prop_"))
+                identity = identity.Substring("Prop_".Length);
+
+            return Root + "/" + identity;
+        }
+
         static Material CreateMaterial(string name, Color color)
         {
             var path = MaterialFolder + "/" + name + ".mat";
@@ -80,7 +87,8 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
 
         static Mesh SaveMesh(Mesh mesh, string name)
         {
-            var path = MeshFolder + "/" + name + ".asset";
+            EnsureFolder(IdentityFolder(name));
+            var path = IdentityFolder(name) + "/" + name + ".asset";
             var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
             if (existing == null)
             {
@@ -104,7 +112,8 @@ namespace ChasseGalerie.ProceduralTerrain.Editor
 
         static void CreateDefinition(string name, Mesh mesh, Material[] materials, TerrainPointLightAttachment? light, float minHeight, float maxHeight)
         {
-            var path = DefinitionFolder + "/" + name + ".asset";
+            EnsureFolder(IdentityFolder(name));
+            var path = IdentityFolder(name) + "/" + name + ".asset";
             var definition = AssetDatabase.LoadAssetAtPath<TerrainPointDefinition>(path);
             var created = definition == null;
             if (created)

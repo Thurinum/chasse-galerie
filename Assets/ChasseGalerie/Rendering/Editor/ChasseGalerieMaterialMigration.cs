@@ -11,7 +11,7 @@ namespace ChasseGalerie.Rendering.Editor
     public static class ChasseGalerieMaterialMigration
     {
         public const string LitShaderName = "ChasseGalerie/Lit";
-        const string LitShaderPath = "Assets/ChasseGalerie/Rendering/Runtime/Resources/ChasseGalerieLit.shader";
+        const string LitShaderPath = "Assets/_ChasseGalerie/Rendering/Resources/ChasseGalerieLit.shader";
         public const string AutoConvertPref = "ChasseGalerie.Materials.AutoConvert";
 
         static readonly string[] ReplacedShaderNames =
