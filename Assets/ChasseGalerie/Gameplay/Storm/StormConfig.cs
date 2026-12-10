@@ -20,14 +20,14 @@ namespace ChasseGalerie.Gameplay
         [Range(0f, 1f)] public float SnowDensityFloor = 0.73f;
 
         [Header("Return")]
-        [Tooltip("Seconds the canoe tumbles before the storm starts carrying it down.")]
-        [Min(0f)] public float TumbleSeconds = 1.5f;
+        [Tooltip("Seconds the storm steers the canoe nose-down before it starts carrying it down.")]
+        [Min(0f)] public float PitchDownSeconds = 1.5f;
 
         [Tooltip("Downward acceleration applied while the storm carries the canoe down.")]
-        [Min(0f)] public float DescentAcceleration = 120f;
+        [Min(0f)] public float DescentAcceleration = 12f;
 
         [Tooltip("Downward speed the storm steers the canoe toward.")]
-        [Min(0f)] public float MaxDescentSpeed = 55f;
+        [Min(0f)] public float MaxDescentSpeed = 20f;
 
         [Tooltip("Safety net: the canoe is released after this many seconds even if it never reaches the canopy.")]
         [Min(1f)] public float TimeoutSeconds = 15f;
@@ -36,19 +36,20 @@ namespace ChasseGalerie.Gameplay
         [Min(0f)] public float ReleaseDescentSpeed = 4f;
 
         [Header("Turbulence")]
-        [Tooltip("Random torque applied to the canoe while the storm has control.")]
-        [Min(0f)] public float TumbleTorque = 22f;
-
         [Tooltip("Strength of the wind gusts pushing the canoe around.")]
         [Min(0f)] public float GustForce = 18f;
 
         [Tooltip("Seconds between new gust directions.")]
         [Min(0.05f)] public float GustInterval = 0.3f;
 
-        [Tooltip("How strongly the storm levels the hull during the descent.")]
-        [Min(0f)] public float DescentLevelTorque = 3f;
+        [Header("Pitch Guidance")]
+        [Tooltip("Nose-down pitch in degrees the storm smoothly steers the canoe toward. Roll and yaw are left untouched.")]
+        [Min(0f)] public float PitchDownAngle = 30f;
 
-        [Tooltip("Damping applied to the hull's spin during the descent.")]
-        [Min(0f)] public float DescentAngularDamping = 0.4f;
+        [Tooltip("Spring pulling the pitch toward the nose-down angle.")]
+        [Min(0f)] public float PitchGuidanceSpring = 8f;
+
+        [Tooltip("Damping applied to the canoe's pitch rotation so the guidance settles smoothly.")]
+        [Min(0f)] public float PitchGuidanceDamping = 4f;
     }
 }

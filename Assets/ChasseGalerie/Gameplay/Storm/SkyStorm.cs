@@ -77,8 +77,9 @@ namespace ChasseGalerie.Gameplay
             }
 
             ApplyTurbulence(_body);
+            ApplyPitchGuidance(_body);
 
-            if (!_returning && Time.time - _enteredAt >= _config.TumbleSeconds)
+            if (!_returning && Time.time - _enteredAt >= _config.PitchDownSeconds)
                 _returning = true;
 
             if (_returning)
@@ -158,10 +159,22 @@ namespace ChasseGalerie.Gameplay
                     direction = Vector3.forward;
 
                 _gust = direction.normalized * Random.Range(0.4f, 1f);
-                body.AddTorque(Random.onUnitSphere * _config.TumbleTorque, ForceMode.Acceleration);
             }
 
             body.AddForce(_gust * _config.GustForce, ForceMode.Acceleration);
+        }
+
+        private void ApplyPitchGuidance(Rigidbody body)
+        {
+            var forward = body.transform.forward;
+            var pitchAngle = Mathf.Asin(Mathf.Clamp(forward.y, -1f, 1f));
+            var targetPitch = -_config.PitchDownAngle * Mathf.Deg2Rad;
+            var pitchRate = body.transform.InverseTransformDirection(body.angularVelocity).x;
+
+            var torque = (pitchAngle - targetPitch) * _config.PitchGuidanceSpring
+                         - pitchRate * _config.PitchGuidanceDamping;
+
+            body.AddTorque(body.transform.right * torque, ForceMode.Acceleration);
         }
 
         private void ApplyDescent(Rigidbody body)
@@ -178,17 +191,6 @@ namespace ChasseGalerie.Gameplay
 
             var flat = new Vector3(velocity.x, 0f, velocity.z);
             body.AddForce(-flat * 0.4f, ForceMode.Acceleration);
-
-            var up = transform.up;
-            var levelAxis = Vector3.Cross(up, Vector3.up);
-
-            if (levelAxis.sqrMagnitude > 0.0001f)
-            {
-                var angle = Vector3.Angle(up, Vector3.up) * Mathf.Deg2Rad;
-                body.AddTorque(levelAxis.normalized * angle * _config.DescentLevelTorque, ForceMode.Acceleration);
-            }
-
-            body.AddTorque(-body.angularVelocity * _config.DescentAngularDamping, ForceMode.Acceleration);
         }
 
         private void Release()
@@ -211,7 +213,6 @@ namespace ChasseGalerie.Gameplay
                 var velocity = _body.linearVelocity;
                 velocity.y = Mathf.Max(velocity.y, -_config.ReleaseDescentSpeed);
                 _body.linearVelocity = velocity;
-                _body.angularVelocity *= 0.25f;
             }
         }
 

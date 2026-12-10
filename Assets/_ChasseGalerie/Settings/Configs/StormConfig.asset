@@ -16,13 +16,13 @@ MonoBehaviour:
   DangerMargin: 30
   ReleaseMargin: 6
   SnowDensityFloor: 0.73
-  TumbleSeconds: 1.5
-  DescentAcceleration: 120
-  MaxDescentSpeed: 55
+  PitchDownSeconds: 1.5
+  DescentAcceleration: 12
+  MaxDescentSpeed: 20
   TimeoutSeconds: 15
   ReleaseDescentSpeed: 4
-  TumbleTorque: 22
   GustForce: 18
   GustInterval: 0.3
-  DescentLevelTorque: 3
-  DescentAngularDamping: 0.4
+  PitchDownAngle: 30
+  PitchGuidanceSpring: 8
+  PitchGuidanceDamping: 4

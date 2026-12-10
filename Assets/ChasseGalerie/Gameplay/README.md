@@ -101,7 +101,7 @@ The model itself supplies `StrokeMultiplier`, `SpeedLimitMultiplier`, `SteerAuth
 
 ## Storm, time of day, feedback
 
-`SkyStorm` (`[DefaultExecutionOrder(300)]`, requires `WeatherVolume`) injects `StormConfig`, `CanoeDriver` and `CanoeCrashSequence`. It arms when the canoe is outside the volume and calls `Begin()` when the canoe is inside (`EvaluateWeight >= 0.95`) and no crash is active. `Begin()` disables the driver and records the entry time. While active it applies random gusts every `GustInterval` (`GustForce`, `TumbleTorque`), then after `TumbleSeconds` starts `ApplyDescent`: downward acceleration capped at `MaxDescentSpeed`, horizontal drag, levelling torque and angular damping. It releases at `SafeAltitude` (220 m) or `TimeoutSeconds`, restoring the driver and clamping the descent speed to `ReleaseDescentSpeed`. It never calls the crash sequence itself; a storm descent can still end in a terrain crash.
+`SkyStorm` (`[DefaultExecutionOrder(300)]`, requires `WeatherVolume`) injects `StormConfig`, `CanoeDriver`, `CanoeCrashSequence` and `ProceduralTerrainWorld`. Each `FixedUpdate` it tracks a terrain-relative danger altitude (`TreeCanopyHeight + DangerMargin`) and safe altitude (`TreeCanopyHeight + ReleaseMargin`) and moves its `WeatherVolume` to match. When the canoe reaches the danger altitude and no crash is active, `Begin()` disables the driver and records the entry time. While active it applies wind gusts every `GustInterval` (`GustForce`) and `ApplyPitchGuidance` steers the nose toward `PitchDownAngle` with `PitchGuidanceSpring` / `PitchGuidanceDamping` around the hull's right axis only, leaving roll and yaw untouched. After `PitchDownSeconds` it starts `ApplyDescent`: downward acceleration capped at `MaxDescentSpeed` plus horizontal drag. It releases at the safe altitude or after `TimeoutSeconds`, restoring the driver and clamping the descent speed to `ReleaseDescentSpeed`. It never calls the crash sequence itself; a storm descent can still end in a terrain crash.
 
 `TimeOfDayController` is `[ExecuteAlways]` and serializes `timeOfDay` (0–24). `SetTimeOfDay` wraps the hour, moves the sun and moon, blends night/day/sunset sky colors, stars, cloud lighting and drift, ambient trilight, sun/moon light intensity and shadows, and updates `GradientFog`. In edit mode it previews at `previewHoursPerSecond`. `Hour` exposes the current value and `TimeSeeked` is raised by `SetPreviewTime`, which the custom inspector uses for runtime seeking.
 
@@ -176,7 +176,7 @@ Event flow:
 | `Audio/DrinkAudio.cs` | Gulp one-shot at the mouth. |
 | `Audio/ChurchBellToll.cs` | Midnight church bell toll at the start of the run. |
 | `Audio/AudioConfig.cs` | Clips and audio tuning. |
-| `Storm/SkyStorm.cs` | Storm capture, turbulence, descent, release. |
+| `Storm/SkyStorm.cs` | Storm capture, gusts, pitch guidance, descent, release. |
 | `Storm/StormConfig.cs` | Storm tuning. |
 | `TimeOfDay/TimeOfDayController.cs` | Sky, sun, moon, stars, clouds, ambient, fog. |
 | `Feedback/ScreenFader.cs` | Unscaled-time camera fade. |
