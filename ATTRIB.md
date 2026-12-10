@@ -33,6 +33,14 @@ All audio below was downloaded from [Pixabay](https://pixabay.com/sound-effects/
 | `dragon-studio-impact-thud-372473.mp3` | Impact Thud | DRAGON-STUDIO | [link](https://pixabay.com/sound-effects/film-special-effects-impact-thud-372473/) |
 | `dragon-studio-heavy-boulder-thud-515257.mp3` | Heavy Boulder Thud | DRAGON-STUDIO | [link](https://pixabay.com/sound-effects/film-special-effects-heavy-boulder-thud-515257/) |
 
+## Textures (Pixabay)
+
+Downloaded from [Pixabay](https://pixabay.com/photos/) under the [Pixabay Content License](https://pixabay.com/service/license-summary/).
+
+| File | Title | Creator | Source |
+| --- | --- | --- | --- |
+| `moon.jpeg` | Full moon in dark sky | [jwvein](https://pixabay.com/users/jwvein/) | [link](https://pixabay.com/photos/moon-full-mystical-mysterious-7845194/) |
+
 ## Creators
 
 | Creator | Profile |
@@ -50,6 +58,7 @@ All audio below was downloaded from [Pixabay](https://pixabay.com/sound-effects/
 | Alex_Jauk | https://pixabay.com/users/alex_jauk-16800354/ |
 | Homarov | https://pixabay.com/users/homarov-24877266/ |
 | loswin23 | https://pixabay.com/users/loswin23-15879800/ |
+| jwvein | https://pixabay.com/users/jwvein/ |
 
 ## 3D assets (Unity Asset Store)
 
